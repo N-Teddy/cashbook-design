@@ -3,7 +3,8 @@ const header = document.querySelector('header'),
 let recoveryProfile = 'My shop',
   extra = 0,
   activeShop = false;
-let current = 'daily',
+const initialScreen = location.hash.slice(1);
+let current = Object.hasOwn(pages, initialScreen) ? initialScreen : 'daily',
   mode = 'gallery',
   account = 1,
   fromSettings = false,
@@ -22,7 +23,7 @@ function device(id) {
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
     content = appView(id, state);
-    if (mode === 'view' && state.base === 'home' && account !== 1)
+    if (mode === 'view' && !people.has(id) && !organize.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
         .replace(icon('mobile'), icon(kinds[account][0]));
@@ -70,7 +71,7 @@ function render() {
   } else {
     main.innerHTML = `<div class="preview">${btn(icon('back'), 'prev', 'move')}${device(current)}${btn(icon('next'), 'next', 'move')}</div>
    <div class="controls">${btn(icon('back', 17), 'prev', 'smallmove')}<select aria-label="Choose screen">${sections.map((g) => `<optgroup label="${g.name}">${g.ids.map((id) => `<option value="${id}" ${id === current ? 'selected' : ''}>${num(all.indexOf(id))} · ${pages[id].name}</option>`).join('')}</optgroup>`).join('')}</select>${btn(icon('next', 17), 'next', 'smallmove')}</div>`;
-    main.querySelector('select').onchange = (e) => go(e.target.value);
+    main.querySelector('.controls select').onchange = (e) => go(e.target.value);
     if (current === 'country') {
       const list = main.querySelector('.choices');
       const filter = (query) => {
@@ -162,6 +163,7 @@ function go(to, inside = false) {
     current = 'intro0';
   } else if (to.startsWith('section')) {
     current = sections[Number(to.slice(7))].ids[0];
+    if (mode === 'view') routeApp('view', false);
   } else if (to === 'gallery' || to === 'view') {
     mode = to;
   } else {
@@ -199,7 +201,7 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('resize', resize);
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('select, input')) return;
+  if (e.target.matches('select, input, textarea')) return;
   if (e.key === 'Escape') {
     if (mode === 'view' && ['switchPin', 'switchScan'].includes(current)) go('switch', true);
     else if (mode === 'view' && panels.includes(current))

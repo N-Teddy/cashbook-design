@@ -125,9 +125,9 @@ const sectionLine = (label, more = '', to = '') =>
   `<div class="sectionLine"><h2>${label}</h2>${more ? link(more, to) : ''}</div>`;
 const smallIcon = (name, tint) => `<i class="token ${tint}">${icon(name)}</i>`;
 const goHome = 'returnHome';
-function tabs() {
+function tabs(active = 'Home') {
   const tab = (ico, text) =>
-    `<button class="tab" ${text === 'Home' ? 'aria-current="page" data-go="returnHome"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
+    `<button class="tab" ${text === active ? 'aria-current="page"' : ''} ${text === 'Home' ? 'data-go="returnHome"' : text === 'People' ? 'data-go="people"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
   return `<nav aria-label="Main">${tab('home', 'Home')}${tab('ledger', 'Ledger')}
  <button class="compose" aria-label="Add transaction" data-go="quickAdd">${icon('plus', 29)}</button>
  ${tab('wallet', 'Account')}${tab('people', 'People')}</nav>`;
@@ -147,7 +147,7 @@ function transactions(data, hide, unit) {
 }
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
-  return btn(smallIcon(ico, tint) + label, id === 'tools' ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
@@ -318,6 +318,8 @@ function popup(id) {
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (organize.has(id)) return organize.view(id, state);
+  if (people.has(id)) return people.view(id, state);
   if (id === 'tools' || id === 'customize') {
     const edit = id === 'customize';
     return `<div class="desk">${deskTitle(edit ? 'Quick access' : 'All tools', edit ? '' : link('Edit shortcuts', 'customize'), edit ? 'tools' : goHome)}
@@ -401,6 +403,8 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  if (!inside || organize.has(current) || organize.has(to)) to = organize.route(to, inside);
+  if (people.has(to) || people.has(current) || !inside) to = people.route(to, inside);
   if (!inside) {
     demo = sceneState(to === 'view' ? current : to);
     draft = null;
@@ -484,6 +488,8 @@ function bindApp() {
   const phone = main.querySelector('.app');
   if (!phone) return;
   if (demo.theme === 'Dark') phone.classList.add('night');
+  if (organize.has(current)) return organize.bind(phone);
+  if (people.has(current)) return people.bind(phone);
   if (current === 'recent') demo.offset = 9999;
   const scrolling = phone.querySelector('.homeScroll');
   if (scrolling) {
