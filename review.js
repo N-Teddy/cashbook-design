@@ -23,10 +23,10 @@ function device(id) {
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
     content = appView(id, state);
-    if (mode === 'view' && !people.has(id) && !organize.has(id) && state.base === 'home' && account !== 1)
+    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
-        .replace(icon('mobile'), icon(kinds[account][0]));
+        .replace(accountArt('mobile'), accountArt(kinds[account][0]));
   }
   if (mode === 'view') {
     if (id === 'profile') content = profileForm(selectedCountry, photoUrl);
@@ -55,17 +55,50 @@ function device(id) {
   }
   return `<div class="frame"><article class="phone ${p.cls}" data-id="${id}">${statusbar}<div class="body">${content}</div><div class="handle"></div></article></div>`;
 }
+function groupBar(section) {
+  const arrow = (step, label) =>
+    `<button class="groupArrow" data-step="${step}" aria-label="${label}" aria-controls="groups">${icon(step < 0 ? 'back' : 'next', 17)}</button>`;
+  const buttons = sections.map(({name}, i) =>
+    `<button data-go="section${i}" ${i === section ? 'class="active" aria-current="page"' : ''}>${name}</button>`,
+  ).join('');
+  return `<nav class="groupBar" aria-label="Page groups">${arrow(-1, 'Scroll to earlier groups')}<div id="groups" class="tabs">${buttons}</div>${arrow(1, 'Scroll to later groups')}</nav>`;
+}
+function bindGroupBar() {
+  const strip = header.querySelector('.tabs');
+  const [left, right] = header.querySelectorAll('.groupArrow');
+  function update() {
+    const end = strip.scrollWidth - strip.clientWidth;
+    left.disabled = strip.scrollLeft <= 1;
+    right.disabled = strip.scrollLeft >= end - 1;
+    strip.parentElement.classList.toggle('fits', end <= 1);
+  }
+  for (const arrow of [left, right]) {
+    arrow.onclick = () => strip.scrollBy({
+      left: Number(arrow.dataset.step) * Math.max(100, strip.clientWidth * 0.75),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
+  strip.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const before = strip.scrollLeft;
+    strip.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    if (before !== strip.scrollLeft) event.preventDefault();
+  }, { passive: false });
+  strip.onscroll = update;
+  strip.querySelector('.active').scrollIntoView({ block: 'nearest', inline: 'center' });
+  update();
+}
 function render() {
   let { section, name } = pages[current];
   const group = sections[section];
   header.innerHTML =
     btn(logo, 'start', 'brand') +
-    `<div class="tabs">${sections.map(({ name }, i) => btn(name, 'section' + i, i === section ? 'active' : '')).join('')}</div>` +
+    groupBar(section) +
     (mode === 'gallery'
       ? btn(icon('play', 16) + 'Preview', 'view', 'view')
       : btn(icon('grid', 16) + 'Gallery', 'gallery', 'view'));
   document.body.className = mode;
-  header.querySelector('.active').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  bindGroupBar();
   if (mode === 'gallery') {
     main.innerHTML = `<div class="grid">${group.ids.map((id, i) => `<div class="card">${btn(`<span>${num(all.indexOf(id))}</span>${pages[id].name}${icon('expand', 17)}`, id, 'caption')}${device(id)}<button class="open" data-go="${id}" aria-label="Preview ${pages[id].name}"></button></div>`).join('')}</div>`;
   } else {
@@ -199,7 +232,11 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-go]');
   if (el) go(el.dataset.go, !!el.closest('article'));
 });
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => {
+  resize();
+  header.querySelector('.active').scrollIntoView({ block: 'nearest', inline: 'center' });
+  header.querySelector('.tabs').onscroll();
+});
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('select, input, textarea')) return;
   if (e.key === 'Escape') {
@@ -210,6 +247,14 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (e.target.closest('.groupBar')) {
+      e.preventDefault();
+      const buttons = [...header.querySelectorAll('.tabs button')];
+      const index = buttons.indexOf(e.target);
+      const next = (index < 0 ? pages[current].section : index) + dir;
+      buttons[Math.max(0, Math.min(buttons.length - 1, next))].focus();
+      return;
+    }
     go(
       mode === 'view'
         ? dir > 0
@@ -220,3 +265,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 render();
+document.fonts.ready.then(() => {
+  header.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  header.querySelector('.tabs').onscroll();
+});

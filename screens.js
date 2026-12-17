@@ -469,7 +469,7 @@ page(
 function bio(profile, h, to, back, label) {
   return `<div class="shade">${logo}${title(profile)}</div><section class="sheet"><div class="handle"></div>${mark}<small>Cashbook · ${profile}</small><h2>${h}</h2>${btn(icon('finger', 62), to, 'scan')}<p>Touch the fingerprint sensor</p>${link(label, back)}</section>`;
 }
-group('Accounts');
+group('Account setup');
 const kinds = [
   ['cash', 'Cash'],
   ['mobile', 'Mobile money'],
@@ -479,6 +479,12 @@ const kinds = [
   ['card', 'Credit card'],
   ['bag', 'Investment'],
 ];
+const accountTypesByIcon = new Map(kinds);
+const accountArt = (ico) => `<img class="accountArt" src="images/accounts/${ico}.png" alt="">`;
+const accountStamp = (ico, tint) =>
+  accountTypesByIcon.has(ico)
+    ? `<i class="token ${tint}">${accountArt(ico)}</i>`
+    : smallIcon(ico, tint);
 function types(more = false) {
   return (
     barTop(more ? 'home' : 'security', more ? '' : step(3)) +
@@ -488,7 +494,7 @@ function types(more = false) {
         ? 'Where else do you keep money?'
         : 'Where do you keep your money? Choose one to start recording transactions.',
     ) +
-    `<div class="types">${kinds.map(([ico, n], i) => btn(tile(ico, ['', 'warm', 'blue'][i % 3]) + n, more ? 'extra' + i : i === 1 ? 'account' : 'kind' + i, 'type')).join('')}</div>`
+    `<div class="types">${kinds.map(([ico, n], i) => btn(accountArt(ico) + n, more ? 'extra' + i : i === 1 ? 'account' : 'kind' + i, 'type')).join('')}</div>`
   );
 }
 page('type', 'Choose account type', types());
@@ -512,7 +518,7 @@ function details(i, more = false) {
         ? 'Add another account to Personal.'
         : 'Your first account will be the default for new entries in Personal.',
     ) +
-    row(ico, n, 'Personal · XAF', more ? 'add' : 'type', 'warm', arrowDown) +
+    btn(accountArt(ico) + `<span>${n}<small>Personal · XAF</small></span>` + arrowDown, more ? 'add' : 'type', 'row') +
     field('Account name', name) +
     field('Starting balance', more ? '0' : '25,000', '', 'XAF') +
     '<small>Enter the amount you have today, or start at zero.</small>' +

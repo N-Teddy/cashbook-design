@@ -100,19 +100,60 @@ header {
 .brand .logo {
   font-size: 23px;
 }
+.groupBar {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+.groupArrow {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #edf3eb;
+}
+.groupArrow:hover:enabled {
+  background: #dcebdd;
+}
+.groupArrow:disabled {opacity: .4}
+.groupBar.fits .groupArrow {visibility: hidden}
 .tabs {
+  --fade-start: 0px;
+  --fade-end: 0px;
   display: flex;
   align-self: stretch;
   gap: clamp(18px, 2vw, 36px);
-  overflow: auto;
-  scrollbar-width: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 20px;
+  mask-image: linear-gradient(to right, transparent, black var(--fade-start), black calc(100% - var(--fade-end)), transparent);
+  scrollbar-width: thin;
+  scrollbar-color: #83a597 #edf1ec;
+  padding: 0 5px;
 }
+.groupArrow:enabled + .tabs {
+  --fade-start: 20px;
+}
+.tabs:has(+ .groupArrow:enabled) {
+  --fade-end: 20px;
+}
+.tabs::-webkit-scrollbar {height: 5px}
+.tabs::-webkit-scrollbar-thumb {background: #83a597; border-radius: 10px}
+.tabs::-webkit-scrollbar-track {background: #edf1ec}
 .tabs button {
+  flex: none;
   position: relative;
   color: #647068;
   white-space: nowrap;
   font-weight: 600;
   font-size: 14px;
+}
+.tabs button:focus-visible {
+  outline-offset: -3px;
 }
 .tabs button.active,
 .tabs button:hover,
@@ -249,17 +290,16 @@ button.view {
   header {
     height: 104px;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
     padding: 7px 22px 0;
   }
   .brand {
     justify-self: start;
   }
-  .tabs {
+  .groupBar {
     grid-column: 1/-1;
     grid-row: 2;
-    justify-content: space-between;
   }
   button.view {
     padding: 10px 17px;
@@ -837,6 +877,7 @@ small {
   gap: 12px;
 }
 .type {
+  gap: 4px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 19px;
@@ -844,6 +885,31 @@ small {
   height: 111px;
   font-size: 15px;
   font-weight: 700;
+}
+.type:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 15px;
+  height: 88px;
+}
+.accountArt {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex: none;
+}
+.row > .accountArt,
+.pOption > .accountArt {
+  width: 58px;
+  height: 58px;
+}
+.token .accountArt {
+  width: 82%;
+  height: 82%;
+}
+.oIcons .accountArt {
+  width: 38px;
+  height: 38px;
 }
 .photo {
   position: relative;
@@ -1011,10 +1077,7 @@ small {
 }
 
 @media (max-width: 650px) {
-  .tabs {
-    mask-image: linear-gradient(90deg, black 95%, transparent);
-    padding-right: 16px;
-  }
+  .groupBar {gap: 6px}
   .card {
     scroll-margin-top: 117px;
   }

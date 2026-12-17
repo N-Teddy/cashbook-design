@@ -457,7 +457,7 @@ const people = (() => {
   const tooLow = (s, index = s.account) => !entry(s).incoming && s.value > available(s, index);
   function accountField(s, incoming) {
     const [ico, name, , shade] = accounts(s)[s.account];
-    const content = smallIcon(ico, shade) + `<b>${name}</b><span>${money(s, available(s))}</span>`;
+    const content = accountStamp(ico, shade) + `<b>${name}</b><span>${money(s, available(s))}</span>`;
     const control =
       accounts(s).length === 1
         ? `<div class="box pAccountField">${content}</div>`
@@ -472,7 +472,7 @@ const people = (() => {
       const selected = !blocked && index === s.account;
       const status = blocked ? '<small>Insufficient funds</small>' : '';
       return `<button class="pRow pAccountRow" data-go="accountChoice:${index}" aria-pressed="${selected}" ${blocked ? 'disabled' : ''}>
-        ${smallIcon(ico, shade)}<span>${name}<small>${type}</small></span>
+        ${accountStamp(ico, shade)}<span>${name}<small>${type}</small></span>
         <span class="pFunds">${money(s, available(s, index))}${status}</span>
         ${blocked ? icon('lock', 17) : `<span class="pRadio">${selected ? icon('check', 14) : ''}</span>`}</button>`;
     });

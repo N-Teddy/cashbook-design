@@ -127,7 +127,7 @@ const smallIcon = (name, tint) => `<i class="token ${tint}">${icon(name)}</i>`;
 const goHome = 'returnHome';
 function tabs(active = 'Home') {
   const tab = (ico, text) =>
-    `<button class="tab" ${text === active ? 'aria-current="page"' : ''} ${text === 'Home' ? 'data-go="returnHome"' : text === 'People' ? 'data-go="people"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
+    `<button class="tab" ${text === active ? 'aria-current="page"' : ''} ${text === 'Home' ? 'data-go="returnHome"' : text === 'People' ? 'data-go="people"' : text === 'Account' ? 'data-go="accounts"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
   return `<nav aria-label="Main">${tab('home', 'Home')}${tab('ledger', 'Ledger')}
  <button class="compose" aria-label="Add transaction" data-go="quickAdd">${icon('plus', 29)}</button>
  ${tab('wallet', 'Account')}${tab('people', 'People')}</nav>`;
@@ -147,7 +147,7 @@ function transactions(data, hide, unit) {
 }
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'accounts'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
@@ -171,16 +171,16 @@ function homeSurface(state) {
   const data = state.large ? largeBalance : variants[state.base];
   const cards = data.accounts
     .map(
-      ([ico, label, sum, tint]) =>
-        `<div class="mini ${tint} ${sum.length > 10 ? 'long' : ''}"><span>${smallIcon(ico, tint)}${label}</span>
- ${amount(state.hidden ? '••••••' : sum, state.unit, 20, sum.length > 10 ? 173 : 101)}</div>`,
+      ([ico, label, sum, tint], i) =>
+        `<button data-go="accountCard:${i}" class="mini ${tint} ${sum.length > 10 ? 'long' : ''}"><span>${accountStamp(ico, tint)}${label}</span>
+ ${amount(state.hidden ? '••••••' : sum, state.unit, 20, sum.length > 10 ? 173 : 101)}</button>`,
     )
     .join('');
   return `<div class="homeScroll">
  <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>${data.title}</h1><small>Thursday, 17 December</small></div></div>
  ${balance(state, data)}
- ${sectionLine('My accounts', '+ Add', 'add')}
- <div class="rail">${cards}${btn(icon('plus', 19) + 'Add account', 'add', 'newCard')}</div>
+ ${sectionLine('My accounts', '+ Add', 'aType')}
+ <div class="rail">${cards}${btn(icon('plus', 19) + 'Add account', 'aType', 'newCard')}</div>
  ${sectionLine('Quick access')}
  <div class="shortcuts">${[...state.shortcuts, 'tools'].map(shortcut).join('')}</div>
  ${sectionLine('Recent transactions')}
@@ -311,13 +311,14 @@ function popup(id) {
           ['user', 'Lend money', 'lilac'],
           ['people', 'Borrow money', 'stone'],
         ]
-          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, '', 'shortcut'))
+          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ico === 'swap' ? 'aTransfer' : '', 'shortcut'))
           .join('')}</div>`
   }</div>`;
 }
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (accountViews.has(id)) return accountViews.view(id, state);
   if (organize.has(id)) return organize.view(id, state);
   if (people.has(id)) return people.view(id, state);
   if (id === 'tools' || id === 'customize') {
@@ -403,6 +404,7 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  to = accountViews.route(to, inside);
   if (!inside || organize.has(current) || organize.has(to)) to = organize.route(to, inside);
   if (people.has(to) || people.has(current) || !inside) to = people.route(to, inside);
   if (!inside) {
@@ -488,6 +490,7 @@ function bindApp() {
   const phone = main.querySelector('.app');
   if (!phone) return;
   if (demo.theme === 'Dark') phone.classList.add('night');
+  if (accountViews.has(current)) return accountViews.bind(phone);
   if (organize.has(current)) return organize.bind(phone);
   if (people.has(current)) return people.bind(phone);
   if (current === 'recent') demo.offset = 9999;
