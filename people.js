@@ -540,7 +540,7 @@ const people = (() => {
     if (!data) return '';
     const f = data.options.find((x) => x.id === s.fund);
     const text =
-      smallIcon(f?.ico || 'coin', f?.tint || 'stone') +
+      (f ? fundViews.mark(f) : smallIcon('coin', 'stone')) +
       `<b>${escape(f?.name || 'Unallocated')}</b><span>${money(s, f?.value ?? data.free)}</span>`;
     return `<div class="field">${incoming ? 'Allocate to' : 'Money source'} · Optional${btn(text + icon('down', 16), incoming ? 'pFundIn' : 'pFunds', 'box pAccountField')}</div>`;
   }
@@ -552,7 +552,7 @@ const people = (() => {
       .map((x) => {
         const low = !incoming && x.value < s.value;
         const selected = x.id === s.fund;
-        return `<button class="pRow pAccountRow" aria-pressed="${selected}" ${low ? 'disabled' : ''} data-go="peopleFund:${x.id ?? 'none'}">${smallIcon(x.ico, x.tint)}<span>${escape(x.name)}</span><span class="pFunds">${money(s, x.value)}${low ? '<small>Insufficient funds</small>' : ''}</span><span class="pRadio">${selected ? icon('check', 14) : ''}</span></button>`;
+        return `<button class="pRow pAccountRow" aria-pressed="${selected}" ${low ? 'disabled' : ''} data-go="peopleFund:${x.id ?? 'none'}">${fundViews.mark(x)}<span>${escape(x.name)}</span><span class="pFunds">${money(s, x.value)}${low ? '<small>Insufficient funds</small>' : ''}</span><span class="pRadio">${selected ? icon('check', 14) : ''}</span></button>`;
       })
       .join('');
     return sheet(

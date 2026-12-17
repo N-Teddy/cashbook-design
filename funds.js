@@ -357,7 +357,13 @@ const fundViews = (() => {
   const msg = (text, err = false) =>
     `<div class="pNotice ${err ? 'pError' : ''}">${icon(err ? 'warn' : 'shield', 18)}<span>${text}</span></div>`;
   const blank = (ico, h, p) => `<div class="oEmpty">${smallIcon(ico, 'mint')}<h2>${h}</h2><p>${p}</p></div>`;
-  const mark = (f) => smallIcon(f.ico, f.tint);
+  const artNames = new Map(kinds.map(([name, ico]) => [ico, name.toLowerCase()]));
+  const fundArt = (ico, size = 24) =>
+    artNames.has(ico)
+      ? `<img class="fArt" src="images/funds/${artNames.get(ico)}.png" alt="">`
+      : icon(ico, size);
+  const mark = (f) => `<i class="token ${f.tint}">${fundArt(f.ico, 22)}</i>`;
+  const emptyArt = '<img class="fEmptyArt" src="images/funds/empty.png" alt="">';
   const star = '<span class="aDefault">' + icon('star', 12) + 'Default</span>';
   const count = (s, f) => accounts(s).filter((a) => held(a, f) > 0).length;
   const countText = (n) => (n === 1 ? '1 account' : n + ' accounts');
@@ -448,11 +454,11 @@ const fundViews = (() => {
               icon('sliders', 16) + (s.filter === 'All' ? 'Filter' : s.filter),
               'fFilter',
             ) + `<div class="aResults">${cards(s)}</div>`
-          : blank(
-              'coin',
-              'Give your money a purpose',
-              'Set money aside for rent, emergencies or a trip. It stays in your accounts.',
-            ) + btn('Create your first fund', 'fund:new')),
+          : `<div class="oEmpty fFirst">
+              ${emptyArt}
+              <h2>Give your money a purpose</h2>
+              <p>Set money aside for rent, emergencies or a trip. It stays in your accounts.</p>
+            </div>` + btn('Create your first fund', 'fund:new')),
       (any
         ? `<button class="pAdd" aria-label="Create fund" data-go="fund:new">${icon('coin', 25)}${icon('plus', 15)}</button>`
         : '') + tabs('Account'),
@@ -492,13 +498,10 @@ const fundViews = (() => {
             )
             .join(''),
         )
-      : blank(
-          'ledger',
-          f.rows.length ? 'No matching entries' : 'No entries yet',
-          f.rows.length
-            ? 'Try a different search or filter.'
-            : 'Your first allocation or payment will appear here.',
-        );
+      : f.rows.length
+        ? blank('ledger', 'No matching entries', 'Try a different search or filter.')
+        : `<div class="oEmpty">${emptyArt}<h2>No entries yet</h2>
+             <p>Your first allocation or payment will appear here.</p></div>`;
   }
   function detail(s) {
     const f = s.f;
@@ -602,7 +605,7 @@ const fundViews = (() => {
           'aStyle',
         ) +
         field('Fund name', 'name', d.name, 'e.g. School fees') +
-        choice('Fund type', icon('folder'), kinds[d.type][0], 'fund:retype') +
+        choice('Fund type', fundArt(kinds[d.type][1]), kinds[d.type][0], 'fund:retype') +
         field('Notes · Optional', 'notes', d.notes, 'What are you setting money aside for?') +
         choice(
           'Savings target · Optional',
@@ -643,7 +646,7 @@ const fundViews = (() => {
     ];
     return sheet(
       editor(s),
-      `<h2>Fund appearance</h2><div class="aPreview">${mark(d)}${esc(d.name)}</div><div class="aSwatches">${palette.map((t) => `<button class="${t}" aria-label="${t}" data-go="fund:tint:${t}">${d.tint === t ? icon('check', 18) : ''}</button>`).join('')}</div><div class="oIcons">${icons.map((i) => `<button aria-pressed="${i === d.ico}" aria-label="${i}" data-go="fund:icon:${i}">${icon(i, 24)}</button>`).join('')}</div>` +
+      `<h2>Fund appearance</h2><div class="aPreview">${mark(d)}${esc(d.name)}</div><div class="aSwatches">${palette.map((t) => `<button class="${t}" aria-label="${t}" data-go="fund:tint:${t}">${d.tint === t ? icon('check', 18) : ''}</button>`).join('')}</div><div class="oIcons">${icons.map((i) => `<button aria-pressed="${i === d.ico}" aria-label="${artNames.get(i) || i}" data-go="fund:icon:${i}">${fundArt(i)}</button>`).join('')}</div>` +
         foot(btn('Done', 'fund:editor')),
       'fund:editor',
     );
@@ -1084,7 +1087,7 @@ const fundViews = (() => {
         return wrap(
           head('Choose fund type', s.retype ? 'fund:editor' : 'funds') +
             '<p>What are you setting money aside for?</p>' +
-            `<div class="fTypes">${kinds.map(([label, i, t, sub], index) => btn(`<span class="fArt ${t}">${icon(i, 36)}<i></i></span><b>${label}</b><small>${sub}</small>`, 'fund:type:' + index, 'fType')).join('')}</div>`,
+            `<div class="fTypes">${kinds.map(([label, ico, , sub], index) => btn(`${fundArt(ico)}<b>${label}</b><small>${sub}</small>`, 'fund:type:' + index, 'fType')).join('')}</div>`,
         );
       case 'fNew':
       case 'fEdit':
@@ -1555,8 +1558,10 @@ const fundViews = (() => {
         s.retype = true;
         return 'fType';
       case 'type':
-        if (s.retype) s.draft.type = i;
-        else s.draft = fresh(i, '', s.list.length);
+        if (s.retype) {
+          if (s.draft.ico === kinds[s.draft.type][1]) s.draft.ico = kinds[i][1];
+          s.draft.type = i;
+        } else s.draft = fresh(i, '', s.list.length);
         return editId;
       case 'edit':
         s.editing = true;
@@ -1862,5 +1867,5 @@ const fundViews = (() => {
     const idx = live.list[fid]?.rows.indexOf(r);
     return idx >= 0 ? 'fund:entry:' + fid + '-' + idx : '';
   }
-  return { has, view, route, bind, peopleFunds, postPerson, entryLink };
+  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink };
 })();
