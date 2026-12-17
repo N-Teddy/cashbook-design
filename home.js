@@ -147,7 +147,7 @@ function transactions(data, hide, unit) {
 }
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'accounts'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'accounts', 'funds'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
@@ -311,13 +311,14 @@ function popup(id) {
           ['user', 'Lend money', 'lilac'],
           ['people', 'Borrow money', 'stone'],
         ]
-          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ico === 'swap' ? 'aTransfer' : '', 'shortcut'))
+          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ico === 'swap' ? 'aTransfer' : ico === 'coin' ? 'fDeposit' : '', 'shortcut'))
           .join('')}</div>`
   }</div>`;
 }
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (fundViews.has(id)) return fundViews.view(id, state);
   if (accountViews.has(id)) return accountViews.view(id, state);
   if (organize.has(id)) return organize.view(id, state);
   if (people.has(id)) return people.view(id, state);
@@ -404,6 +405,7 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  to = fundViews.route(to, inside);
   to = accountViews.route(to, inside);
   if (!inside || organize.has(current) || organize.has(to)) to = organize.route(to, inside);
   if (people.has(to) || people.has(current) || !inside) to = people.route(to, inside);
@@ -490,6 +492,7 @@ function bindApp() {
   const phone = main.querySelector('.app');
   if (!phone) return;
   if (demo.theme === 'Dark') phone.classList.add('night');
+  if (fundViews.has(current)) return fundViews.bind(phone);
   if (accountViews.has(current)) return accountViews.bind(phone);
   if (organize.has(current)) return organize.bind(phone);
   if (people.has(current)) return people.bind(phone);

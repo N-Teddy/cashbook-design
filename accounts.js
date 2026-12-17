@@ -224,7 +224,13 @@ const accountViews = (() => {
   const sheet = (base, body, back) =>
     `<div class="pUnder" inert>${base}</div><button class="scrim" aria-label="Dismiss" data-go="${back}"></button><div class="tray pTray aSheet"><i></i>${body}</div>`;
   const row = (ico, label, sub, to, tint = 'mint') =>
-    b((tint ? smallIcon(ico, tint) : accountArt(ico)) + `<span>${label}<small>${sub}</small></span>` + icon('next', 17), to, 'pOption');
+    b(
+      (tint ? smallIcon(ico, tint) : accountArt(ico)) +
+        `<span>${label}<small>${sub}</small></span>` +
+        icon('next', 17),
+      to,
+      'pOption',
+    );
   const panel = (body) => `<div class="pBox">${body}</div>`;
   const line = (label, value) => `<div class="pLine"><span>${label}</span><b>${value}</b></div>`;
   const notice = (message, error = false) =>
@@ -238,11 +244,12 @@ const accountViews = (() => {
   function balanceCard(s, one) {
     const items = one ? [one] : active(s);
     const total = sum(items.map((a) => a.balance));
-    const breakdown = labels
+    const breakdown = (s.funds ? s.funds.map((f) => f.name) : labels)
       .map((name, i) => ({
-        name,
-        ico: symbols[i],
-        color: swatches[i],
+        name: escape(name),
+        index: i,
+        ico: s.funds?.[i]?.ico || symbols[i],
+        color: swatches[i % swatches.length],
         value: sum(items.map((a) => a.parts[i] || 0)),
       }))
       .filter((x) => x.value > 0)
@@ -259,7 +266,7 @@ const accountViews = (() => {
       .slice(0, s.expandedList ? undefined : 5)
       .map((x) => {
         const pct = (100 * x.value) / used;
-        return `<div class="aPart" style="--part:${x.color}"><i>${icon(x.ico, 17)}</i><div><span>${x.name}<b>${money(s, x.value)}</b></span><span><u><i style="width:${pct}%"></i></u><small>${+pct.toFixed(1)}%</small></span></div></div>`;
+        return `<button class="aPart" data-go="fund:open:${x.index}" style="--part:${x.color}"><i>${icon(x.ico, 17)}</i><div><span>${x.name}<b>${money(s, x.value)}</b></span><span><u><i style="width:${pct}%"></i></u><small>${+pct.toFixed(1)}%</small></span></div></button>`;
       })
       .join('');
     const details =
@@ -314,7 +321,7 @@ const accountViews = (() => {
       round('search', 'Search accounts', 'aSearch') + round('dotsMore', 'Account tools', 'aOptions'),
     );
     const strip =
-      '<div class="aTabs"><div class="oSegment" aria-label="Money views"><button aria-current="page" class="selected" data-go="accounts">Accounts</button><button disabled>Funds</button><button disabled>Shared funds</button></div></div>';
+      '<div class="aTabs"><div class="oSegment" aria-label="Money views"><button aria-current="page" class="selected" data-go="accounts">Accounts</button><button data-go="funds">Funds</button><button disabled>Shared funds</button></div></div>';
     const body = count
       ? sectionLine(
           'My accounts',
@@ -473,7 +480,7 @@ const accountViews = (() => {
               r.reversed ? 'stone' : r.type === 'Transfer' ? 'sky' : r.value > 0 ? 'mint' : 'gold',
             ) +
               `<span>${escape(r.name)}<small>${r.date} · ${r.reversed ? 'Reversed' : r.split ? 'Split payment' : r.type}</small></span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${money(s, r.value)}</span>`,
-            'money:entry:' + a.rows.indexOf(r),
+            fundViews.entryLink(r.fundId, r.fundRecord) || 'money:entry:' + a.rows.indexOf(r),
             'pRow',
           ),
         )
@@ -1275,5 +1282,10 @@ const accountViews = (() => {
       };
     }
   }
-  return { has, view, route, bind };
+  function workspace(base, large = false) {
+    if (mode === 'gallery') return data('accounts', base, large);
+    if (!live || live.base !== base) live = data('accounts', base, large);
+    return live;
+  }
+  return { has, view, route, bind, workspace };
 })();

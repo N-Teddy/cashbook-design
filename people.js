@@ -34,6 +34,11 @@ const people = (() => {
     pRepay: 'Repayment',
     pExcess: 'Overpayment',
     pGift: 'Gift',
+    pFunds: 'Choose money source',
+    pFundIn: 'Receive into a fund',
+    pFundLow: 'Insufficient allocation',
+    pFundReview: 'Loan from a fund',
+    pFundHistory: 'Linked fund activity',
     pAccounts: 'Choose an account',
     pMany: 'Search 10 accounts',
     pLimited: 'Insufficient funds',
@@ -115,6 +120,7 @@ const people = (() => {
     const type =
       {
         pBorrow: 'Borrow',
+        pFundIn: 'Borrow',
         pRepay: 'Repay',
         pGift: 'Gift',
         pWrite: 'Write',
@@ -129,6 +135,7 @@ const people = (() => {
       list[0].history.unshift(['Repayment', 15000, '17 Dec', 'MTN MoMo']);
     }
     return {
+      fund: ['pFundReview', 'pFundLow'].includes(id) ? 0 : undefined,
       list: id === 'pEmpty' || base === 'home' ? [] : list,
       person: list[index],
       type,
@@ -370,11 +377,15 @@ const people = (() => {
       return '<div class="pBlank"><h2>No entries yet</h2><p>Loans, repayments and gifts will appear here.</p></div>';
     return `<div class="pBox">${p.history
       .slice(0, full ? undefined : 3)
-      .map(([name, n, date, acc]) => {
+      .map(([name, n, date, acc, record, fid]) => {
+        const to = fundViews.entryLink(fid, record);
         const gift = name.includes('Gift'),
           write = name === 'Write-off';
-        return `<div class="pRow">${smallIcon(gift ? 'gift' : write ? 'edit' : n > 0 ? 'incoming' : 'outgoing', gift ? 'lilac' : write ? 'stone' : n > 0 ? 'mint' : 'gold')}
-        <span>${name}<small>${date} · ${escape(acc)}</small></span><span class="pValue ${n > 0 && !write ? 'pGreen' : ''}">${write || s.hidden ? '' : n > 0 ? '+' : '−'}${money(s, n)}</span></div>`;
+        const body = `${smallIcon(gift ? 'gift' : write ? 'edit' : n > 0 ? 'incoming' : 'outgoing', gift ? 'lilac' : write ? 'stone' : n > 0 ? 'mint' : 'gold')}
+        <span>${name}<small>${date} · ${escape(acc)}</small></span><span class="pValue ${n > 0 && !write ? 'pGreen' : ''}">${write || s.hidden ? '' : n > 0 ? '+' : '−'}${money(s, n)}</span>`;
+        return to
+          ? btn(body, to, 'pRow' + (record.reversed ? ' fVoid' : ''))
+          : `<div class="pRow">${body}</div>`;
       })
       .join('')}</div>`;
   }
@@ -524,6 +535,32 @@ const people = (() => {
     return { incoming, gift, write, repay, excess, net, name };
   }
   const netLabel = (s, n) => (n ? direction(n) + ' · ' + money(s, n) : 'Settled');
+  function fundField(s, incoming) {
+    const data = fundViews.peopleFunds(s);
+    if (!data) return '';
+    const f = data.options.find((x) => x.id === s.fund);
+    const text =
+      smallIcon(f?.ico || 'coin', f?.tint || 'stone') +
+      `<b>${escape(f?.name || 'Unallocated')}</b><span>${money(s, f?.value ?? data.free)}</span>`;
+    return `<div class="field">${incoming ? 'Allocate to' : 'Money source'} · Optional${btn(text + icon('down', 16), incoming ? 'pFundIn' : 'pFunds', 'box pAccountField')}</div>`;
+  }
+  function fundPicker(s) {
+    const data = fundViews.peopleFunds(s),
+      incoming = entry(s).incoming;
+    const options = [{ ico: 'coin', tint: 'stone', name: 'Unallocated', value: data.free }, ...data.options];
+    const rows = options
+      .map((x) => {
+        const low = !incoming && x.value < s.value;
+        const selected = x.id === s.fund;
+        return `<button class="pRow pAccountRow" aria-pressed="${selected}" ${low ? 'disabled' : ''} data-go="peopleFund:${x.id ?? 'none'}">${smallIcon(x.ico, x.tint)}<span>${escape(x.name)}</span><span class="pFunds">${money(s, x.value)}${low ? '<small>Insufficient funds</small>' : ''}</span><span class="pRadio">${selected ? icon('check', 14) : ''}</span></button>`;
+      })
+      .join('');
+    return sheet(
+      form(s, 'p' + s.type),
+      `<div class="pPicker"><h2>${incoming ? 'Allocate to' : 'Choose money source'}</h2><p>${escape(data.a.name)} · ${money(s, s.value)}</p><div class="pBox">${rows}</div></div>`,
+      'closeFunds',
+    );
+  }
   const line = (label, v) => `<div class="pLine"><span>${label}</span><b>${v}</b></div>`;
   function form(s, id) {
     const { person: p, type: t, value: v } = s;
@@ -554,6 +591,7 @@ const people = (() => {
         info +
         amountField +
         acct +
+        (write ? '' : fundField(s, incoming)) +
         (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
         input('Date', 'day', s.day, '', 'date') +
         input(
@@ -596,6 +634,7 @@ const people = (() => {
     const details =
       line('Entry', name) +
       (write ? '' : line(incoming ? 'Received in' : 'Paid from', accounts(s)[s.account][1])) +
+      (!write && s.fund != null ? line('Fund', escape(fundViews.peopleFunds(s).f.name)) : '') +
       line(
         'Date',
         new Date(s.day + 'T12:00').toLocaleDateString('en-GB', {
@@ -698,6 +737,15 @@ const people = (() => {
   function view(id, state) {
     const s = mode === 'gallery' ? sample(id) : (live ??= sample(id, state.base));
     Object.assign(s, { base: state.base, unit: state.unit, hidden: state.hidden });
+    if (id === 'pFundHistory') {
+      if (mode === 'gallery') s.person.history.unshift(['Deposit', 20000, '17 Dec', 'MTN MoMo · Emergency']);
+      else fundViews.peopleFunds(s);
+    }
+    if (id === 'pFundLow') {
+      s.value = 75000;
+      s.error =
+        'Emergency has 50,000 ' + s.unit + ' in this account. Choose another source or lower the amount.';
+    }
     let content;
     if (s.overlay === 'quick')
       content =
@@ -711,7 +759,10 @@ const people = (() => {
       content = addView(s, id);
     else if (['pOwed', 'pOwing', 'pSettled', 'pRead'].includes(id)) content = detail(s);
     else if (id === 'pActions') content = actions(s);
-    else if (id === 'pHistory') content = historyView(s);
+    else if (id === 'pHistory' || id === 'pFundHistory') content = historyView(s);
+    else if (id === 'pFunds' || id === 'pFundIn') content = fundPicker(s);
+    else if (id === 'pFundLow') content = form(s, id);
+    else if (id === 'pFundReview') content = review(s, id);
     else if (pickerIds.includes(id)) content = accountPicker(s);
     else if (['pLow', 'pMissing'].includes(id) || types[id.slice(1)]) content = form(s, id);
     else if (['pExcess', 'pConfirm', 'pReview', 'pSuccess'].includes(id)) content = review(s, id);
@@ -809,16 +860,22 @@ const people = (() => {
       return accounts(s).some((_, i) => tooLow(s, i)) ? 'pLimited' : 'pAccounts';
     }
     if (to === 'closeAccounts' || to.startsWith('accountChoice:')) {
+      if (to !== 'closeAccounts') s.fund = undefined;
       if (to !== 'closeAccounts') s.account = Number(to.slice('accountChoice:'.length));
       return tooLow(s) ? 'pLow' : 'p' + s.type;
+    }
+    if (to.startsWith('peopleFund:') || to === 'closeFunds') {
+      if (to !== 'closeFunds') s.fund = to === 'peopleFund:none' ? undefined : Number(to.split(':')[1]);
+      return 'p' + s.type;
     }
     if (
       types[to.slice(1)] &&
       to.startsWith('p') &&
-      !['pReview', 'pExcess', 'pConfirm', 'pLow'].includes(current)
+      !['pReview', 'pFundReview', 'pExcess', 'pConfirm', 'pLow'].includes(current)
     ) {
       Object.assign(s, {
         type: to.slice(1),
+        fund: undefined,
         value: ['pRepay', 'pWrite'].includes(to) ? Math.abs(p.net) : 15000,
         received: false,
         note: '',
@@ -844,6 +901,17 @@ const people = (() => {
       else if (e.write && !s.note.trim()) s.error = 'Add a reason for the write-off.';
       if (s.error) return 'p' + s.type;
       if (!e.incoming && !e.write && s.value > available(s)) return 'pLow';
+      if (!e.incoming && !e.write) {
+        const data = fundViews.peopleFunds(s);
+        const chosen = data?.options.find((x) => x.id === s.fund);
+        if (data && s.value > (chosen?.value ?? data.free)) {
+          s.error =
+            'This source has only ' +
+            money(s, chosen?.value ?? data.free) +
+            '. Choose another source or lower the amount.';
+          return 'p' + s.type;
+        }
+      }
       if (e.excess) return 'pExcess';
       return e.write ? 'pConfirm' : 'pReview';
     }
@@ -866,7 +934,9 @@ const people = (() => {
             : 'You lent';
         p.history.unshift([kind, sign * e.excess, date, account]);
       }
-      p.history.unshift([e.name, sign * (s.value - e.excess), date, account]);
+      const record = !e.write && s.fund != null ? fundViews.postPerson(s, e, sign * s.value, date) : null;
+      const label = record ? account + ' · ' + fundViews.peopleFunds(s).f.name : account;
+      p.history.unshift([e.name, sign * (s.value - e.excess), date, label, record, s.fund]);
       p.net = e.net;
       return 'pSuccess';
     }
@@ -966,5 +1036,10 @@ const people = (() => {
       };
     }
   }
-  return { has, view, route, bind };
+  function workspace(base) {
+    if (mode === 'gallery') return sample('people', base);
+    if (!live || live.base !== base) live = { ...sample('people', base), base };
+    return live;
+  }
+  return { has, view, route, bind, avatar, contacts, workspace };
 })();

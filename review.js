@@ -23,7 +23,7 @@ function device(id) {
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
     content = appView(id, state);
-    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && state.base === 'home' && account !== 1)
+    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
         .replace(accountArt('mobile'), accountArt(kinds[account][0]));
