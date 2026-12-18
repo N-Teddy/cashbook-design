@@ -30,8 +30,9 @@ function device(id) {
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
     tx.begin(state);
-    content = tx.render(tx.has(id) ? tx.view(id,state) : appView(id, state));
-    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && !sharedFundViews.has(id) && state.base === 'home' && account !== 1)
+    const screen = places.has(id) ? places.view(id) : tx.has(id) ? tx.view(id) : appView(id, state);
+    content = tx.render(screen);
+    if (mode === 'view' && !places.has(id) && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && !sharedFundViews.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
         .replace(accountArt('mobile'), accountArt(kinds[account][0]));

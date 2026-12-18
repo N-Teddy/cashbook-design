@@ -21,7 +21,7 @@ const tx = (() => {
   };
   group('Transaction Components');
   for (const [id, name] of Object.entries(screens)) page(id, name, '', 'app');
-  const has = (id) => Object.hasOwn(screens, id);
+  const has = (id) => Object.hasOwn(screens, id) || Object.hasOwn(places.examples, id);
   const { head, wrap, box, line, field, moneyInput, esc, num, blank, msg } = fundViews.ui;
   const { markItem } = organize;
   let state,
@@ -46,6 +46,7 @@ const tx = (() => {
     if (!lib) {
       const { categories, tags, records } = organize.sample('categories', state.base);
       lib = { categories, tags, records, sources: new WeakMap() };
+      places.seed(lib, state.base);
       if (mode === 'view') libraries.set(state.base, lib);
     }
     return lib;
@@ -84,7 +85,7 @@ const tx = (() => {
       tags: data.tags.filter((x) => tags.includes(x.name)),
     };
   }
-  const clone = (m) => ({ category: m?.category || null, tags: [...(m?.tags || [])] });
+  const clone = (m) => ({ category: m?.category || null, tags: [...(m?.tags || [])], place: m?.place || null });
   const action = (fn) => 'tx:' + (actions.push(fn) - 1);
   const button = (label, fn, cls) => btn(label, action(fn), cls);
   const close = () => layers.pop();
@@ -128,7 +129,7 @@ const tx = (() => {
       libraries.clear();
       example = null;
       lib = null;
-    } else if (!has(current) && has(to)) example = null;
+    } else if (has(to) && (!has(current) || lib?.startPlace)) example = null;
   }
   function picker(target, kind, category, filtering = false, q = '') {
     const s = {
@@ -164,7 +165,8 @@ const tx = (() => {
     );
     return `<div class="txFields">${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
     ${x && (x.archived || x.hidden) ? '<small>This category is archived or hidden. Keep it here or choose another.</small>' : ''}
-    <div class="field">Tags${filtering ? '' : ' · Optional'}<div class="oCloud">${chips}${add}</div></div></div>`;
+    <div class="field">Tags${filtering ? '' : ' · Optional'}<div class="oCloud">${chips}${add}</div></div>
+    ${places.field(m, filtering, !kind)}</div>`;
   }
   const data = (r) => r.fundRecord || r;
   function matches(r, filter) {
@@ -172,6 +174,7 @@ const tx = (() => {
     const m = data(r).meta || clone();
     return (
       (!filter.category || filter.category === m.category) &&
+      (!filter.place || filter.place === m.place) &&
       (!filter.noCategory || (!m.category && !!data(r).purposeType)) &&
       (!filter.noTags || !m.tags.length) &&
       filter.tags.every((t) => m.tags.includes(t))
@@ -188,6 +191,7 @@ const tx = (() => {
         .join('') + (rest > 0 ? '+' + rest : '');
     return (
       (m.category ? '<small class="txCategory">' + esc(m.category.name) + '</small>' : '') +
+      (m.place ? '<small class="plTrail">' + icon('place', 13) + esc(m.place.name) + '</small>' : '') +
       (chips ? '<span class="txMini">' + chips + '</span>' : '')
     );
   }
@@ -207,7 +211,8 @@ const tx = (() => {
         : '') +
       (m.tags.length
         ? `<div class="pLine txSummary"><span>${prefix}Tags</span><div class="txMini">${m.tags.map((t) => tag(t, interactive ? open(t) : null)).join('')}</div></div>`
-        : '')
+        : '') +
+      places.summary(m.place, interactive, prefix)
     );
   }
   function indexEntry(r) {
@@ -317,12 +322,13 @@ const tx = (() => {
     const names = f
       ? [
           f.category?.name,
+          f.place?.name,
           ...f.tags.map((t) => '#' + t.name),
           f.noCategory ? 'Uncategorized' : '',
           f.noTags ? 'No tags' : '',
         ].filter(Boolean)
       : [];
-    return `<div class="txFilter">${button(icon('sliders', 16) + esc(names.join(' · ') || 'Category & tags'), () => filterPage(s), 'link')}${names.length ? button('Clear', () => (s.labelsFilter = null), 'link') : ''}</div>`;
+    return `<div class="txFilter">${button(icon('sliders', 16) + esc(names.join(' · ') || 'Category, tags & place'), () => filterPage(s), 'link')}${names.length ? button('Clear', () => (s.labelsFilter = null), 'link') : ''}</div>`;
   }
   function filterPage(s) {
     const m = { ...clone(), ...s.labelsFilter };
@@ -339,7 +345,7 @@ const tx = (() => {
       root(
         wrap(
           head('Filter transactions', action(close)) +
-            '<p>Find entries by category or by the tags they have in common.</p>' +
+            '<p>Choose a category, tags or a place to narrow your history.</p>' +
             fields(m, 'All', true) +
             (m.tags.length > 1 ? '<small>Entries must have all selected tags.</small>' : '') +
             sectionLine('Missing details') +
@@ -368,6 +374,10 @@ const tx = (() => {
   }
   function bind() {
     const phone = main.querySelector('.phone');
+    if (phone.querySelector('.plRoot')) {
+      places.bind(phone);
+      return true;
+    }
     if (pick) {
       organize.bind(phone, pick.session);
       return true;
@@ -392,7 +402,7 @@ const tx = (() => {
     return true;
   }
 
-  function setup(id) {
+  function setup(id, preview) {
     const income = id.startsWith('txIncome');
     const kind = income ? 'Income' : 'Expense';
     const rows = library().records.map((m) => ({
@@ -433,7 +443,7 @@ const tx = (() => {
       purposeType: kind,
       meta: m,
     };
-    if (id !== 'txExpense' && id !== 'txIncome') rows.unshift(r);
+    if (id !== 'txExpense' && id !== 'txIncome' && !preview) rows.unshift(r);
     if (id === 'txHistory' && library().home) rows.unshift(...library().home.values());
     const empty = ['txExpense', 'txIncome'].includes(id);
     const s = {
@@ -451,6 +461,12 @@ const tx = (() => {
     };
     if (id === 'txFiltered' || id === 'txFilters') s.labelsFilter = labels(null, 'Family');
     if (id === 'txUncategorized') s.labelsFilter = { ...clone(), noCategory: true };
+    if (library().startPlace && empty) {
+      s.startPlace = s.meta.place = library().startPlace;
+      s.back = 'places';
+      library().startPlace = null;
+    }
+    if (preview) places.prepare(preview, s);
     if (id === 'txFilters') filterPage(s);
     if (id === 'txEdit') edit(r, kind);
     if (id.endsWith('Picker')) picker(s.meta, kind, true);
@@ -461,7 +477,9 @@ const tx = (() => {
   function view(id) {
     if (id === 'txOnly') return accountViews.view('aTransfer', state);
 
-    const s = (example ??= setup(id));
+    const preview = Object.hasOwn(places.examples, id) ? id : '';
+    if (preview) id = places.examples[id];
+    const s = (example ??= setup(id, preview));
     if (id === 'txFilters' || id === 'txHistory' || id === 'txFiltered' || id === 'txUncategorized') {
       const rows = s.rows.filter((r) => matches(r, s.labelsFilter));
       return root(
@@ -513,7 +531,7 @@ const tx = (() => {
                 link('Edit ' + label, incoming ? 'txIncome' : 'txFilled'),
               )
             : done
-              ? foot(btn('View details', 'txDetails'), link('Home', goHome))
+              ? foot(btn('View details', 'txDetails'), s.startPlace ? link('Back to place', 'places') : link('Home', goHome))
               : '',
         ),
       );
@@ -595,7 +613,7 @@ const tx = (() => {
       Object.assign(r, { ico: r.meta.category?.ico || 'wallet', type: s.kind });
       r.account.rows.unshift(r);
       r.account.balance += r.value;
-      s.rows.unshift(r);
+      if (!s.rows.includes(r)) s.rows.unshift(r);
       remember(r, r.account.name);
     }
     return to;
@@ -623,5 +641,8 @@ const tx = (() => {
     action,
     receipt,
     picker,
+    open: (layer) => layers.push(layer),
+    close,
+    context: () => state,
   };
 })();

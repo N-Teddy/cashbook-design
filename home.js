@@ -149,7 +149,7 @@ function transactions(data, hide, unit) {
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
   if (id === 'shared') return btn(smallIcon(ico, tint) + label, 'sfOverview', 'shortcut');
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'accounts', 'funds'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
