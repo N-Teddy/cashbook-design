@@ -1,10 +1,16 @@
 // Account review scenes use local examples. No payments are sent.
 function moneyTabs(active) {
   const views = { accounts: 'Accounts', funds: 'Funds', sfOverview: 'Shared funds' };
-  return '<div class="aTabs"><div class="oSegment" aria-label="Money views">' +
-    Object.entries(views).map(([id, label]) =>
-      `<button data-go="${id}" ${active === id ? 'class="selected" aria-current="page"' : ''}>${label}</button>`
-    ).join('') + '</div></div>';
+  return (
+    '<div class="aTabs"><div class="oSegment" aria-label="Money views">' +
+    Object.entries(views)
+      .map(
+        ([id, label]) =>
+          `<button data-go="${id}" ${active === id ? 'class="selected" aria-current="page"' : ''}>${label}</button>`,
+      )
+      .join('') +
+    '</div></div>'
+  );
 }
 const accountViews = (() => {
   const screens = {
@@ -66,7 +72,7 @@ const accountViews = (() => {
   };
   group('Accounts');
   for (const [id, title] of Object.entries(screens)) page(id, title, '', 'app');
-  const has = (id) => Object.hasOwn(screens, id);
+  const has = (id) => id === 'txOnly' || Object.hasOwn(screens, id);
   const labels = ['Emergency', 'Rent', 'Vacation', 'Education', 'Business', 'Transport', 'Groceries'];
   const symbols = ['shield', 'home', 'plane', 'book', 'bag', 'car', 'basket'];
   const swatches = ['#86e2b5', '#ffcb75', '#9ccaff', '#f69a89', '#d8b6fd', '#efbce3', '#a9dded'];
@@ -218,6 +224,18 @@ const accountViews = (() => {
       back: 'aDetail',
       expandedList: false,
     };
+    s.meta = tx.labels(null, 'Business', 'Project A');
+    s.feeMeta = tx.labels('Transfer fees', 'Business');
+    const splitLabels = tx.labels('Education', 'School fees', 'Family');
+    for (const a of list)
+      for (const r of a.rows) {
+        r.origin = a.name;
+        r.purposeType = ['Income', 'Expense'].includes(r.type) ? r.type : '';
+        if (r.split) r.meta = splitLabels;
+        else if (r.type === 'Transfer') r.meta = tx.labels(null, 'Business');
+        else if (r.type === 'Income') r.meta = tx.labels('Freelance', 'Business');
+        else if (r.type === 'Expense') r.meta = tx.labels('Groceries', 'Family', 'Weekend');
+      }
     if (id === 'aNewDefault') s.draft.default = true;
     if (id === 'aSent') saveTransfer(s);
     if (id === 'aAdjusted') adjust(s);
@@ -467,7 +485,8 @@ const accountViews = (() => {
     const rows = a.rows.filter(
       (r) =>
         !full ||
-        ((s.filterType === 'All' || s.filterType === r.type) &&
+        (tx.matches(r, s.labelsFilter) &&
+          (s.filterType === 'All' || s.filterType === r.type) &&
           (s.period === 'All dates' || s.period === r.date)),
     );
     if (!rows.length)
@@ -485,7 +504,7 @@ const accountViews = (() => {
               r.ico,
               r.reversed ? 'stone' : r.type === 'Transfer' ? 'sky' : r.value > 0 ? 'mint' : 'gold',
             ) +
-              `<span>${escape(r.name)}<small>${r.date} · ${r.reversed ? 'Reversed' : r.split ? 'Split payment' : r.type}</small></span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${money(s, r.value)}</span>`,
+              `<span>${escape(r.name)}<small>${r.date} · ${r.reversed ? 'Reversed' : r.split ? 'Split payment' : r.type}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${money(s, r.value)}</span>`,
             fundViews.entryLink(r.fundId, r.fundRecord) || 'money:entry:' + a.rows.indexOf(r),
             'pRow',
           ),
@@ -501,7 +520,11 @@ const accountViews = (() => {
       ['swap', 'Transfer', 'sky'],
     ]
       .map(([ico, label, tint]) =>
-        b(smallIcon(ico, tint) + label, ico === 'swap' ? 'aTransfer' : '', 'shortcut'),
+        b(
+          smallIcon(ico, tint) + label,
+          ico === 'swap' ? 'aTransfer' : ico === 'incoming' ? 'txIncome' : 'txExpense',
+          'shortcut',
+        ),
       )
       .join('')}</div>`;
     return wrap(
@@ -568,6 +591,7 @@ const accountViews = (() => {
           s.filterType === 'All' ? '' : s.filterType + ' ×',
           'money:reset',
         ) +
+        tx.filters(s) +
         entries(s, true),
     );
   }
@@ -584,7 +608,11 @@ const accountViews = (() => {
             line(r.value < 0 ? 'Money out' : 'Money in', money(s, r.value)) +
             (r.note ? line('Note', escape(r.note)) : '') +
             (r.fee ? line('Fee', money(s, r.fee)) : '') +
-            line('Status', r.reversed ? 'Reversed' : 'Recorded'),
+            line('Status', r.reversed ? 'Reversed' : 'Recorded') +
+            (r.fee ? tx.summary(r.feeMeta, true, 'Fee · ') : '') +
+            (r.name === 'Starting balance'
+              ? ''
+              : tx.details(r, r.purposeType, a.archived || r.name.includes('reversal'))),
         ) +
         (r.split
           ? sectionLine('Split payment') +
@@ -662,6 +690,7 @@ const accountViews = (() => {
           'aFee',
           'aFee',
         ) +
+        tx.fields(s.meta) +
         dateNote(s),
       foot(b('Review transfer', 'money:review')),
       'aForm',
@@ -678,6 +707,8 @@ const accountViews = (() => {
           line('From', escape(from.name)) +
             line('To', escape(to.name)) +
             line('Transfer fee', money(s, s.fee)) +
+            (s.fee ? tx.summary(s.feeMeta, false, 'Fee · ') : '') +
+            tx.summary(s.meta) +
             line('Total deducted', money(s, total)) +
             (s.note ? line('Note', escape(s.note)) : ''),
         ) +
@@ -696,8 +727,20 @@ const accountViews = (() => {
     a.balance -= s.amount + s.fee;
     dest.balance += s.amount;
     const date = shortDate(s);
-    const out = { ...movement(-s.amount, dest.name, date), note: s.note, fee: s.fee };
-    const incoming = { ...movement(s.amount, a.name, date), note: s.note };
+    const out = {
+      ...movement(-s.amount, dest.name, date),
+      note: s.note,
+      fee: s.fee,
+      feeMeta: s.feeMeta,
+      meta: s.meta,
+    };
+    const incoming = { ...movement(s.amount, a.name, date), note: s.note, meta: s.meta };
+    tx.remember(out, a.name);
+    if (s.fee)
+      tx.remember(
+        { name: 'Transfer fee', value: -s.fee, date, meta: s.feeMeta, purposeType: 'Expense' },
+        a.name,
+      );
     out.linked = incoming;
     incoming.linked = out;
     a.rows.unshift(out);
@@ -715,6 +758,7 @@ const accountViews = (() => {
         panel(line('Recorded balance', money(s, a.balance))) +
         moneyInput(s, 'actual', 'Actual balance') +
         '<small>Enter the amount you counted or the balance shown by your provider.</small>' +
+        tx.fields(s.meta) +
         dateNote(s) +
         (s.error ? notice(s.error, true) : ''),
       foot(b('Compare balances', 'money:compare')),
@@ -732,6 +776,7 @@ const accountViews = (() => {
           line('Account', escape(a.name)) +
             line('Recorded balance', money(s, a.balance)) +
             line('Actual balance', money(s, s.actual)) +
+            tx.summary(s.meta) +
             line('Date', s.day) +
             (s.note ? line('Note', escape(s.note)) : ''),
         ) +
@@ -753,12 +798,14 @@ const accountViews = (() => {
     const a = currentAccount(s);
     a.rows.unshift({
       name: 'Balance adjustment',
+      meta: s.meta,
       ico: 'sliders',
       value: s.actual - a.balance,
       type: 'Adjustment',
       date: shortDate(s),
       note: s.note,
     });
+    tx.remember(a.rows[0], a.name);
     a.balance = s.actual;
   }
 
@@ -959,6 +1006,7 @@ const accountViews = (() => {
           transfer(s),
           '<h2>Transfer fee</h2>' +
             moneyInput(s, 'fee', 'Fee') +
+            tx.fields(s.feeMeta, 'Expense') +
             '<p>The fee is deducted from the source account in addition to the amount transferred.</p>' +
             foot(b('Apply fee', 'aTransfer'), link('Remove fee', 'money:noFee')),
           'money:cancelFee',
@@ -976,7 +1024,9 @@ const accountViews = (() => {
             escape(s.list[s.to].name) +
             '.',
           panel(
-            [s.list[s.from], s.list[s.to]].map((x) => line(escape(x.name), money(s, x.balance))).join(''),
+            [s.list[s.from], s.list[s.to]].map((x) => line(escape(x.name), money(s, x.balance))).join('') +
+              tx.summary(s.meta) +
+              (s.fee ? tx.summary(s.feeMeta, false, 'Fee · ') : ''),
           ),
         );
       case 'aReconcile':
@@ -1002,7 +1052,8 @@ const accountViews = (() => {
                 'Adjustment',
                 (s.hidden ? '' : a.rows[0].value < 0 ? '−' : '+') + money(s, a.rows[0].value),
               ) +
-              line('New balance', money(s, a.balance)),
+              line('New balance', money(s, a.balance)) +
+              tx.summary(s.meta),
           ),
         );
       case 'aArchive':
@@ -1048,6 +1099,8 @@ const accountViews = (() => {
     s.to = s.list.findIndex((x, i) => !x.archived && i !== source);
     s.back = back;
     s.fee = 0;
+    s.meta = tx.clone();
+    s.feeMeta = tx.labels('Transfer fees');
     s.note = '';
     s.amount = 0;
     return 'aTransfer';
@@ -1073,8 +1126,11 @@ const accountViews = (() => {
     ]) {
       acc.balance -= leg.value;
       leg.reversed = true;
+      if (leg.meta) leg.meta.excludeFromTotals = true;
+      if (leg.feeMeta) leg.feeMeta.excludeFromTotals = true;
       acc.rows.unshift({
         name: 'Transfer reversal',
+        meta: leg.meta,
         date: '17 Dec',
         value: -leg.value,
         type: 'Adjustment',
@@ -1110,6 +1166,7 @@ const accountViews = (() => {
       a = currentAccount(s);
     const [, key, value] = to.split(':');
     s.error = '';
+    if ((to === 'txIncome' || to === 'txExpense') && !s.quick) s.entryAccount = a;
     s.quick = false;
     if (to === 'quickAdd') {
       s.quick = true;
@@ -1123,9 +1180,13 @@ const accountViews = (() => {
         from ? 'aDetail' : 'accounts',
       );
     }
-    if (to === 'aFee') s.previousFee = s.fee;
+    if (to === 'aFee') {
+      s.previousFee = s.fee;
+      s.previousFeeMeta = tx.clone(s.feeMeta);
+    }
     if (to === 'aReconcile' && !['aLess', 'aMore'].includes(current)) {
       s.actual = a.balance;
+      s.meta = tx.clone();
       s.note = '';
     }
     if (to === 'aEdit') {
@@ -1170,6 +1231,7 @@ const accountViews = (() => {
         s[key] = value;
         return 'aFilters';
       case 'reset':
+        s.labelsFilter = null;
         s.period = 'All dates';
         s.filterType = 'All';
         return 'aHistory';
@@ -1233,6 +1295,7 @@ const accountViews = (() => {
         s.fee = 0;
         return 'aTransfer';
       case 'cancelFee':
+        if (s.previousFeeMeta) s.feeMeta = s.previousFeeMeta;
         s.fee = s.previousFee || 0;
         return 'aTransfer';
       case 'review': {

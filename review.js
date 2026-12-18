@@ -29,7 +29,8 @@ function device(id) {
         ? sceneState(id)
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
-    content = appView(id, state);
+    tx.begin(state);
+    content = tx.render(tx.has(id) ? tx.view(id,state) : appView(id, state));
     if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && !sharedFundViews.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
@@ -167,7 +168,9 @@ function render() {
     .querySelectorAll('.scan')
     .forEach((el) => el.setAttribute('aria-label', 'Simulate successful fingerprint'));
   document.querySelectorAll('.gallery article').forEach((el) => (el.inert = true));
-  if (mode === 'view') bindApp();
+  if (mode === 'view') {
+    if(!tx.bind()) bindApp();
+  }
   else {
     const recent = main.querySelector('[data-id="recent"] .homeScroll');
     if (recent) recent.scrollTop = 9999;
@@ -191,6 +194,8 @@ function resize() {
 }
 function go(to, inside = false) {
   if (!to) return;
+  if (inside && tx.handle(to)) return;
+  if (to !== 'toggleTheme') tx.navigate(to,inside);
   if (to === 'toggleTheme') {
     previewTheme = previewTheme === 'Dark' ? 'Light' : 'Dark';
     try {
@@ -225,7 +230,7 @@ function go(to, inside = false) {
     mode = 'view';
     if (to === 'prev' || to === 'next')
       to = all[(all.indexOf(current) + all.length + (to === 'prev' ? -1 : 1)) % all.length];
-    to = routeApp(to, inside);
+    to = routeApp(inside ? tx.next(to) : to, inside);
     if (inside) {
       if (to.startsWith('extra')) {
         extra = Number(to.slice(5));

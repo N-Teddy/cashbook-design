@@ -193,7 +193,7 @@ const fundViews = (() => {
       date: day,
       filter: 'All',
       period: 'All dates',
-      category: '',
+      meta: tx.clone(),
       note: '',
       q: '',
       open: ['fExpanded', 'fOpen'].includes(id),
@@ -219,7 +219,8 @@ const fundViews = (() => {
           date: '17 Dec',
           account: mobile,
           kind: 'Deposit',
-          category: 'Family support',
+          purposeType: 'Income',
+          meta: tx.labels('Family support', 'Family'),
         },
         {
           name: 'Pharmacy',
@@ -227,7 +228,8 @@ const fundViews = (() => {
           date: '16 Dec',
           account: bank,
           kind: 'Expense',
-          category: 'Health',
+          purposeType: 'Expense',
+          meta: tx.labels('Healthcare & Medical', 'Urgent', 'Family'),
         },
         {
           name: 'From Vacation',
@@ -318,7 +320,13 @@ const fundViews = (() => {
       s.cross = true;
     if (['fSpend', 'fSpendReview', 'fSpent', 'fDepositReview', 'fDeposited'].includes(id))
       s.person = contacts.list[0];
-    if (s.kind === 'spend') s.category = 'Health';
+    s.meta =
+      s.kind === 'spend'
+        ? tx.labels('Healthcare & Medical', 'Urgent', 'Family')
+        : s.kind === 'deposit'
+          ? tx.labels('Family support', 'Family')
+          : tx.labels(null, 'Personal');
+    if (id === 'fCategory') tx.picker(s.meta, 'Expense', true);
     if (['fLimited', 'fSplit', 'fPay'].includes(id)) s.amount = 75000;
     if (id === 'fLow') s.amount = 350000;
     if (id === 'fSplit') s.split = [50000, 0, 25000];
@@ -327,7 +335,7 @@ const fundViews = (() => {
         kind: 'spend',
         amount: 75000,
         split: [50000, 0, 25000],
-        category: 'Health',
+        meta: tx.labels('Healthcare & Medical', 'Urgent'),
         person: contacts.list[0],
       });
       apply(s);
@@ -470,7 +478,8 @@ const fundViews = (() => {
     const rows = f.rows.filter(
       (r) =>
         !full ||
-        ((s.period === 'All dates' || r.date.includes('Dec')) &&
+        (tx.matches(r, s.labelsFilter) &&
+          (s.period === 'All dates' || r.date.includes('Dec')) &&
           (!s.activity || r.kind === s.activity) &&
           (!s.byAccount || r.account === s.byAccount || r.deltas?.some((d) => d.account === s.byAccount)) &&
           [r.name, r.account?.name, r.person?.name, r.kind]
@@ -490,7 +499,7 @@ const fundViews = (() => {
                       r.kind === 'Transfer' ? 'swap' : r.value > 0 ? 'incoming' : 'outgoing',
                       r.reversed ? 'stone' : r.value > 0 ? 'mint' : 'gold',
                     )) +
-                  `<span>${esc(r.name)}<small>${esc(r.date)} · ${r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')}</small></span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${cash(s, r.value)}</span>`,
+                  `<span>${esc(r.name)}<small>${esc(r.date)} · ${r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${cash(s, r.value)}</span>`,
                 'fund:record:' + f.rows.indexOf(r),
                 'pRow' + (r.reversed ? ' fVoid' : ''),
               ),
@@ -534,6 +543,7 @@ const fundViews = (() => {
       head('Fund statement', 'fDetail', round('sliders', 'Filter statement', 'fFilters')) +
         `<div class="aStatement">${mark(s.f)}<span class="fName">${esc(s.f.name)}</span>${big(s, balance(s, s.f), 17, 115)}</div>` +
         search('Search activity', s.q) +
+        tx.filters(s) +
         sectionLine(s.activity || 'All entries') +
         `<div class="fResults">${history(s, true)}</div>`,
     );
@@ -585,7 +595,9 @@ const fundViews = (() => {
                   'fund:personHistory',
                 )
               : '') +
-            (r.category ? line('Category', esc(r.category)) : '') +
+            (r.name === 'Initial allocation'
+              ? ''
+              : tx.details(r, r.purposeType, s.f.archived || r.name === 'Reversal')) +
             (r.note ? line('Note', esc(r.note)) : ''),
         ),
       !s.f.archived && !r.reversed && !r.peopleEntry ? foot(link('Reverse entry', 'fReverse')) : '',
@@ -734,13 +746,13 @@ const fundViews = (() => {
       fields += msg('This money stays in your accounts and becomes available for any purpose.');
     if (k === 'allocate' || initial) fields += msg('Your total balance stays the same.');
     if (external(s))
-      fields +=
-        choice(
-          (deposit ? 'Received from' : 'Paid to') + ' · Optional',
-          s.person ? people.avatar(s.person) : icon('user'),
-          esc(s.person?.name || 'Select a person'),
-          deposit ? 'fPerson' : 'fPayee',
-        ) + choice('Category · Optional', icon('folder'), s.category || 'Choose category', 'fCategory');
+      fields += choice(
+        (deposit ? 'Received from' : 'Paid to') + ' · Optional',
+        s.person ? people.avatar(s.person) : icon('user'),
+        esc(s.person?.name || 'Select a person'),
+        deposit ? 'fPerson' : 'fPayee',
+      );
+    if (!initial) fields += tx.fields(s.meta, external(s) ? (deposit ? 'Income' : 'Expense') : '');
     if (!initial)
       fields +=
         field('Date', 'date', s.date, '', 'date') + field('Note · Optional', 'note', s.note, 'Add a note');
@@ -919,7 +931,7 @@ const fundViews = (() => {
           (external(s) && s.person
             ? line(receiving(s) ? 'Received from' : 'Paid to', esc(s.person.name))
             : '') +
-          (s.category ? line('Category', s.category) : '') +
+          (initial ? '' : tx.summary(s.meta)) +
           line('Date', date(s.date)) +
           (s.note ? line('Note', esc(s.note)) : '')) +
       line(done ? 'Fund balance' : 'Balance after', cash(s, amountAfter));
@@ -1208,19 +1220,7 @@ const fundViews = (() => {
           foot(btn('Save and select', 'fund:addContact')),
         );
       case 'fCategory':
-        return sheet(
-          form(s),
-          '<h2>Choose category</h2>' +
-            [
-              ...(receiving(s)
-                ? ['Salary', 'Family support', 'Business income', 'Other income']
-                : ['Health', 'Housing', 'Education', 'Groceries', 'Transport', 'Other expense']),
-              'None',
-            ]
-              .map((k) => check(k, s.category === k, 'fund:category:' + k))
-              .join(''),
-          formId(s),
-        );
+        return form(s);
       case 'fSplit':
         return split(s);
       case 'fHistory':
@@ -1326,13 +1326,14 @@ const fundViews = (() => {
       date: dateText,
       account: new Set(deltas.map((d) => d.account)).size === 1 ? deltas[0]?.account : s.cross ? a : null,
       person,
-      category: s.category,
+      meta: isInitial(s) ? tx.clone() : s.meta,
+      purposeType: external(s) ? (receiving(s) ? 'Income' : 'Expense') : '',
       note: s.note,
       deltas,
     };
     const name = person
       ? (receiving(s) ? 'From ' : 'To ') + person.name.split(' ')[0]
-      : s.category || actions[k][4];
+      : s.meta.category?.name || actions[k][4];
     const kind = {
       initial: 'Allocation',
       allocate: 'Allocation',
@@ -1346,6 +1347,7 @@ const fundViews = (() => {
     r.name = linked ? (k === 'transfer' ? 'To ' : 'From ') + linked.name : name;
     r.value = ['transfer', 'spend', 'release', 'shift'].includes(k) ? -v : v;
     f.rows.unshift(r);
+    if (!isInitial(s)) tx.remember(r, r.account?.name || f.name);
     if (linked || k === 'shift') {
       const dest = linked || f;
       const peer = {
@@ -1419,6 +1421,7 @@ const fundViews = (() => {
         if (x.fundRecord === r || (r.peer && x.fundRecord === r.peer)) x.reversed = true;
     }
     r.reversed = true;
+    if (r.meta) r.meta.excludeFromTotals = true;
     if (r.peer) r.peer.reversed = true;
     else if (r.other) {
       const peer = r.other.rows.find((x) => x.other === s.f && x.value === -r.value);
@@ -1426,6 +1429,7 @@ const fundViews = (() => {
     }
     s.f.rows.unshift({
       name: 'Reversal',
+      meta: r.meta,
       date: '17 Dec',
       value: -r.value,
       kind: 'Adjustment',
@@ -1459,7 +1463,7 @@ const fundViews = (() => {
       amount: 0,
       person: null,
       note: '',
-      category: '',
+      meta: tx.clone(),
       cross: kind === 'shift',
       manual: false,
       split: null,
@@ -1674,9 +1678,6 @@ const fundViews = (() => {
         s.cross = !s.cross;
         s.manual = false;
         return formId(s);
-      case 'category':
-        s.category = v === 'None' ? '' : v;
-        return formId(s);
       case 'clearPerson':
         s.person = null;
         return formId(s);
@@ -1853,6 +1854,8 @@ const fundViews = (() => {
       value: n,
       date,
       note: p.note,
+      meta: p.meta,
+      purposeType: e.gift ? (e.incoming ? 'Income' : 'Expense') : '',
       peopleEntry: true,
     };
     a.parts[f.id] = held(a, f) + n;
@@ -1866,6 +1869,25 @@ const fundViews = (() => {
     const idx = live.list[fid]?.rows.indexOf(r);
     return idx >= 0 ? 'fund:entry:' + fid + '-' + idx : '';
   }
-  const ui = { head, wrap, box, sheet, line, row, opt, msg, blank, search, field, choice, check, moneyInput, esc, num, big, cash };
+  const ui = {
+    head,
+    wrap,
+    box,
+    sheet,
+    line,
+    row,
+    opt,
+    msg,
+    blank,
+    search,
+    field,
+    choice,
+    check,
+    moneyInput,
+    esc,
+    num,
+    big,
+    cash,
+  };
   return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink, ui };
 })();

@@ -115,6 +115,20 @@ const people = (() => {
         p.net = 0;
       }
     }
+    for (const p of list)
+      for (const item of p.history) {
+        const [name, value, date, account] = item;
+        item[6] = {
+          name,
+          value,
+          date,
+          account,
+          purposeType: name.includes('Gift') ? (value > 0 ? 'Income' : 'Expense') : '',
+          meta: name.includes('Gift')
+            ? tx.labels('Gifts', 'Family')
+            : tx.labels(null, name.includes('lent') ? 'School fees' : 'Personal'),
+        };
+      }
     const index =
       { pOwing: 1, pSettled: 2, pArchive: 2, pKeep: 2, pRead: 8, pRestore: 8, pDelete: 7 }[id] || 0;
     const type =
@@ -139,6 +153,7 @@ const people = (() => {
       list: id === 'pEmpty' || base === 'home' ? [] : list,
       person: list[index],
       type,
+      meta: type === 'Gift' ? tx.labels('Gifts', 'Family') : tx.labels(null, 'School fees'),
       value: { pExcess: 40000, pLow: 300000, pLimited: 300000, pWrite: 35000, pConfirm: 35000 }[id] || 15000,
       manyAccounts: id === 'pMany',
       filter: 'All',
@@ -375,17 +390,25 @@ const people = (() => {
     const p = s.person;
     if (!p.history.length)
       return '<div class="pBlank"><h2>No entries yet</h2><p>Loans, repayments and gifts will appear here.</p></div>';
-    return `<div class="pBox">${p.history
+    const rows = p.history.filter((item) => !full || tx.matches(item[4] || item[6] || {}, s.labelsFilter));
+    if (!rows.length) return '<p>No entries match these filters.</p>';
+    return `<div class="pBox">${rows
       .slice(0, full ? undefined : 3)
-      .map(([name, n, date, acc, record, fid]) => {
+      .map((item) => {
+        const [name, n, date, acc, record, fid] = item;
+        const r = record || (item[6] ??= { name, value: n, date, account: acc, meta: tx.clone() });
         const to = fundViews.entryLink(fid, record);
         const gift = name.includes('Gift'),
           write = name === 'Write-off';
         const body = `${smallIcon(gift ? 'gift' : write ? 'edit' : n > 0 ? 'incoming' : 'outgoing', gift ? 'lilac' : write ? 'stone' : n > 0 ? 'mint' : 'gold')}
-        <span>${name}<small>${date} · ${escape(acc)}</small></span><span class="pValue ${n > 0 && !write ? 'pGreen' : ''}">${write || s.hidden ? '' : n > 0 ? '+' : '−'}${money(s, n)}</span>`;
+        <span>${name}<small>${date} · ${escape(acc)}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${n > 0 && !write ? 'pGreen' : ''}">${write || s.hidden ? '' : n > 0 ? '+' : '−'}${money(s, n)}</span>`;
         return to
           ? btn(body, to, 'pRow' + (record.reversed ? ' fVoid' : ''))
-          : `<div class="pRow">${body}</div>`;
+          : btn(
+              body,
+              tx.action(() => tx.receipt(r)),
+              'pRow',
+            );
       })
       .join('')}</div>`;
   }
@@ -400,6 +423,7 @@ const people = (() => {
         identity(p) +
         line('Balance', netLabel(s, p.net)) +
         `<div class="pStats">${totals.join('')}</div>` +
+        tx.filters(s) +
         sectionLine('All entries') +
         history(s, true),
     );
@@ -592,6 +616,7 @@ const people = (() => {
         amountField +
         acct +
         (write ? '' : fundField(s, incoming)) +
+        tx.fields(s.meta, gift ? (incoming ? 'Income' : 'Expense') : '') +
         (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
         input('Date', 'day', s.day, '', 'date') +
         input(
@@ -633,6 +658,7 @@ const people = (() => {
     const done = id === 'pSuccess';
     const details =
       line('Entry', name) +
+      tx.summary(s.meta) +
       (write ? '' : line(incoming ? 'Received in' : 'Paid from', accounts(s)[s.account][1])) +
       (!write && s.fund != null ? line('Fund', escape(fundViews.peopleFunds(s).f.name)) : '') +
       line(
@@ -875,6 +901,7 @@ const people = (() => {
     ) {
       Object.assign(s, {
         type: to.slice(1),
+        meta: tx.clone(),
         fund: undefined,
         value: ['pRepay', 'pWrite'].includes(to) ? Math.abs(p.net) : 15000,
         received: false,
@@ -886,6 +913,7 @@ const people = (() => {
     }
     if (to === 'give' || to === 'receive') {
       s.received = to === 'receive';
+      if (s.meta.category?.purpose === (s.received ? 'Expense' : 'Income')) s.meta.category = null;
       return 'pGift';
     }
     if (to === 'fullBalance') {
@@ -936,7 +964,17 @@ const people = (() => {
       }
       const record = !e.write && s.fund != null ? fundViews.postPerson(s, e, sign * s.value, date) : null;
       const label = record ? account + ' · ' + fundViews.peopleFunds(s).f.name : account;
-      p.history.unshift([e.name, sign * (s.value - e.excess), date, label, record, s.fund]);
+      const r = record || {
+        name: e.name,
+        value: sign * (s.value - e.excess),
+        account: label,
+        date,
+        note: s.note,
+        meta: s.meta,
+        purposeType: e.gift ? (e.incoming ? 'Income' : 'Expense') : '',
+      };
+      tx.remember(r, label);
+      p.history.unshift([e.name, sign * (s.value - e.excess), date, label, record, s.fund, r]);
       p.net = e.net;
       return 'pSuccess';
     }

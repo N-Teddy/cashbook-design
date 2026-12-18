@@ -92,11 +92,12 @@ const organize = (() => {
     const item=list[({unused:category?3:4,remove:category?3:4,template:1,system:category?6:7,restore:list.length-2})[screen]??0];
     const source=base==='home'?'daily':base;
     const targets=Object.keys(profiles).filter(key=>key!==source);
+    categories.push(...[['Family support','people','Income'],['Accommodation','home','Expense'],['Transfer fees','mobile','Expense'],['Gifts','gift','Both']].map(([name,ico,purpose],i)=>({name,ico,purpose,color:colors[i+1]})));
     const name=category?'Pet care':'December gifts';
     const draft=screen==='edit'?{...item}:{name:screen==='duplicate'?'Weekend':name,ico:category?'health':null,color:colors[4],purpose:'Expense'};
     const q={search:category?'Food':'We',none:name,pickSearch:name,inline:name}[screen]||'';
     const row=records[0];
-    if(screen==='unavailable')row.category=categories.at(-2);
+    if(screen==='unavailable')row.category=categories.find(x=>x.archived);
     const s={category,screen,categories,tags,records,item,source,targets,chosen:targets.slice(),draft,q,
       editing:screen==='edit',inline:screen==='inline',filter:screen==='filter'?'Income':'All',
       entry:row,selected:[...row.tags],period:'December',error:'',copied:[],returnTo:'list'};
@@ -203,13 +204,13 @@ const organize = (() => {
   function timeline(s,rows){
     if(!rows.length)return empty('ledger','No entries yet','Entries with this '+noun(s)+' will appear here.');
     return `<div class="pBox">${rows.map(r=>button(markItem(r.category||{ico:'ledger',color:colors[11]},20)+
-      `<span>${r.label}<small>${r.date} · ${r.account}</small></span><span class="pValue ${r.value>0?'pGreen':''}">${s.hidden?'':r.value>0?'+':'−'}${money(s,r.value)}</span>`,'record:'+s.records.indexOf(r),'pRow')).join('')}</div>`;
+      `<span>${esc(r.label)}<small>${r.date} · ${esc(r.account)}</small></span><span class="pValue ${r.value>0?'pGreen':''}">${s.hidden?'':r.value>0?'+':'−'}${money(s,r.value)}</span>`,'record:'+s.records.indexOf(r),'pRow')).join('')}</div>`;
   }
   function detail(s,history=false){
     const x=s.item;
     const all=transactions(s,x);
     const rows=all.filter(r=>s.period==='All time'||s.period.startsWith(r.date.slice(-3)));
-    const total=sign=>rows.filter(r=>r.value*sign>0).reduce((sum,r)=>sum+Math.abs(r.value),0);
+    const total=sign=>rows.filter(r=>!r.excludeFromTotals&&r.value*sign>0).reduce((sum,r)=>sum+Math.abs(r.value),0);
     const title=history?'History':s.category?'Category':'Tag';
     const top=heading(title,history?'detail':s.returnTo,history?'':circle('dotsMore','More options','menu'));
     const identity=`<div class="oBio ${history?'oCompact':''}">${markItem(x,history?23:34)}<div><h1>${x.ico?'':'#'}${esc(x.name)}</h1><small>${status(x)}${x.ico?' · '+x.purpose:''}</small></div></div>`;
@@ -263,25 +264,28 @@ const organize = (() => {
     const name=esc(s.q.trim());
     const match=list(s).find(x=>norm(x.name)===norm(s.q)&&active(x));
     if(s.category){
-      const available=choices.filter(x=>x.purpose!==(s.entry.value<0?'Income':'Expense'));
+      const available=choices.filter(x=>s.filtering||x.purpose!==(s.entry.value<0?'Income':'Expense'));
       const grid=(title,items)=>items.length?`<h3>${title}</h3><div class="oGrid">${items.map(x=>button(markItem(x)+esc(x.name)+(s.entry.category===x?icon('check',15):''),'select:'+list(s).indexOf(x),'oChoice')).join('')}</div>`:'';
       const recent=s.q?[]:[...new Set(s.records.map(r=>r.category))].filter(x=>available.includes(x)).slice(0,3);
       return grid('Recently used',recent)+grid(s.q?'Matching categories':'More categories',available.filter(x=>!recent.includes(x)))+
-        (!available.length?empty('search','No matches','Create a new category for this entry.'):'')+
-        (!match?button(icon('plus',18)+(name?'Create “'+name+'”':'New category'),'inline','secondary'):'');
+        (!available.length?empty('search','No matches',match||s.filtering?'Try another name.':'Create a new category for this entry.'):'')+
+        (!match&&!s.filtering?button(icon('plus',18)+(name?'Create “'+name+'”':'New category'),'inline','secondary'):'');
     }
     const selected=s.selected;
-    const add=name&&!match?button(icon('plus',18)+'Create “'+name+'”','quick','oQuick'):'';
+    const add=name&&!match&&!s.filtering?button(icon('plus',18)+'Create “'+name+'”','quick','oQuick'):'';
     const other=choices.filter(x=>!selected.includes(x));
+    const frequent=s.q?[]:other.filter(x=>transactions(s,x).length).sort((a,b)=>transactions(s,b).length-transactions(s,a).length).slice(0,3);
+    const more=other.filter(x=>!frequent.includes(x));
     const cloud=items=>`<div class="oCloud">${items.map(x=>chip(x,'select:'+list(s).indexOf(x),selected.includes(x))).join('')}</div>`;
     return (selected.length?`<div class="oPeriod"><h3>Selected · ${selected.length}</h3>${button('Clear all','clearTags','link')}</div>`+cloud(selected):'')+
-      add+(other.length?'<h3>Available tags</h3>'+cloud(other):'');
+      add+(frequent.length?'<h3>Frequently used</h3>'+cloud(frequent):'')+
+      (more.length?'<h3>Available tags</h3>'+cloud(more):s.filtering&&!choices.length?'<p>No matching tags.</p>':'');
   }
-  function picker(s){
+  function picker(s,under=entry(s)){
     const title=s.category?'Choose category':'Select tags';
-    return overlay(entry(s),`<div class="oPicker">
+    return overlay(under,`<div class="oPicker">
       <div class="oPickHead"><h2>${title}</h2>${circle('close','Cancel selection','entry')}</div>
-      ${search(s.q,s.category?'Search categories':'Search or create a tag')}
+      ${search(s.q,s.category?'Search categories':s.filtering?'Search tags':'Search or create a tag')}
       <div class="oResults">${pickerItems(s)}</div>
       ${s.category?button('Remove category','clearCategory','link'):button('Done · '+s.selected.length,'doneTags')}
       </div>`,'entry');
@@ -293,10 +297,10 @@ const organize = (() => {
     const category=button((x?markItem(x,20)+esc(x.name):'Select category')+icon('next',17),'categories','oEntryField');
     const tags=`<div class="oCloud">${r.tags.map(t=>chip(t,'tags')).join('')}${button(icon('plus',16)+'Add','tags','oMore')}</div>`;
     return wrap(heading('Transaction details',s.entryBack||'tools')+
-      `<div class="oReceipt">${smallIcon(r.value>0?'incoming':'outgoing',r.value>0?'mint':'gold')}<h2>${r.label}</h2>
+      `<div class="oReceipt">${smallIcon(r.value>0?'incoming':'outgoing',r.value>0?'mint':'gold')}<h2>${esc(r.label)}</h2>
       ${amount(s.hidden?'••••••':Math.abs(r.value).toLocaleString('en-US'),s.unit,32,230)}
-      <small>${r.date} 2026 · ${r.account}</small></div>
-      <div class="field">Category${category}</div>
+      <small>${r.date} 2026 · ${esc(r.account)}</small></div>
+      ${r.purposeType===''?'':'<div class="field">Category'+category+'</div>'}
       ${unavailable?`<div class="pNotice">${icon('archive',18)}This category is archived. Keep it here or choose another.</div>`:''}
       <div class="oPeriod"><b>Tags</b>${button('Edit tags','tags','link')}</div>${tags}`,
       foot(button('Done',s.entryBack||'tools')));
@@ -350,6 +354,7 @@ const organize = (() => {
   let live;
   function view(id,state){
     const s=mode==='gallery'?sample(id):(live??=sample(id,state.base));
+    if(mode==='view'&&['categories','tags'].includes(id)&&s.screen==='list') Object.assign(s,tx.library());
     s.unit=state.unit;s.hidden=state.hidden;
     return `<div class="pRoot organize">${surface(s)}</div>`;
   }
@@ -449,8 +454,7 @@ const organize = (() => {
     const match=Object.keys(catalog).find(id=>catalog[id].screen===s.screen&&catalog[id].category===s.category);
     return match||current;
   }
-  function bind(phone){
-    const s=live;
+  function bind(phone,s=live){
     const root=phone.querySelector('.oTray')||phone.querySelector('.organize');
     const find=selector=>root.querySelector(selector);
     const input=find('[data-name]');
@@ -489,5 +493,5 @@ const organize = (() => {
     root.querySelectorAll('[data-go="org:noop"]').forEach(el=>el.disabled=true);
     if(s.screen==='copy')find('[data-go="org:review"]').disabled=!s.chosen.length;
   }
-  return {has,view,route,bind};
+  return {has,view,route,bind,sample,markItem,picker,surface,change};
 })();

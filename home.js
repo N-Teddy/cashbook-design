@@ -137,7 +137,8 @@ function transactions(data, hide, unit) {
     `<section class="day"><h3>${name}</h3>${items
       .map(([ico, label, acc, value, tint], i) => {
         const income = value.startsWith('+');
-        return `<div class="entry">${smallIcon(ico, tint)}<div>${label}<small>${acc}</small></div><div><b class="${income ? 'positive' : ''}">${hide ? '••••••' : value + ' ' + unit}</b><small>${['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][start + i]}</small></div></div>`;
+        const entry=tx.homeEntry(ico,label,acc,value,start?'16 Dec':'17 Dec');
+        return `<button class="entry" data-go="${tx.action(()=>tx.receipt(entry))}">${smallIcon(entry.meta.category?.ico||ico, tint)}<div>${label}<small>${acc}</small></div><div><b class="${income ? 'positive' : ''}">${hide ? '••••••' : value + ' ' + unit}</b><small>${['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][start + i]}</small></div></button>`;
       })
       .join('')}</section>`;
   return (
@@ -184,7 +185,7 @@ function homeSurface(state) {
  <div class="rail">${cards}${btn(icon('plus', 19) + 'Add account', 'aType', 'newCard')}</div>
  ${sectionLine('Quick access')}
  <div class="shortcuts">${[...state.shortcuts, 'tools'].map(shortcut).join('')}</div>
- ${sectionLine('Recent transactions')}
+ ${sectionLine('Recent transactions',data.items.length?'See all':'','txHistory')}
  ${transactions(data, state.hidden, state.unit)}</div>${tabs()}`;
 }
 function sidePanel(id, state) {
@@ -312,7 +313,7 @@ function popup(id) {
           ['user', 'Lend money', 'lilac'],
           ['people', 'Borrow money', 'stone'],
         ]
-          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ico === 'swap' ? 'aTransfer' : ico === 'coin' ? 'fDeposit' : '', 'shortcut'))
+          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ({incoming:'txIncome',outgoing:'txExpense',swap:'aTransfer',coin:'fDeposit'})[ico] || '', 'shortcut'))
           .join('')}</div>`
   }</div>`;
 }

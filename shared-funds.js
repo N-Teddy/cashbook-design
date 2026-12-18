@@ -26,6 +26,7 @@ const sharedFundViews = (() => {
     sfContributionReview: 'Review contribution',
     sfContributionDone: 'Contribution recorded',
     sfWithdraw: 'Withdraw from fund',
+    sfWithdrawHandoff: 'Hand money to a beneficiary',
     sfWithdrawRecipient: 'Who is it for?',
     sfWithdrawReview: 'Review withdrawal',
     sfWithdrawDone: 'Withdrawal recorded',
@@ -207,6 +208,22 @@ const sharedFundViews = (() => {
       hidden: id === 'sfHidden',
       error: '',
     };
+    s.meta =
+      kind === 'Withdrawal' ? tx.labels('Accommodation', 'Weekend', 'Family') : tx.labels(null, 'Family');
+    if (id === 'sfWithdrawHandoff') {
+      s.handoff = true;
+      s.purpose = 'Family support';
+      s.note = '';
+      s.meta.category = null;
+    }
+    for (const fund of s.list)
+      for (const r of fund.rows) {
+        r.shared = true;
+        r.purposeType = r.kind === 'Withdrawal' ? 'Expense' : '';
+        r.meta = r.purposeType
+          ? tx.labels(r.purpose === 'Bus hire' ? 'Transportation' : 'Accommodation', 'Weekend', 'Family')
+          : tx.labels(null, 'Family');
+      }
     if (id === 'sfEmpty' || (base === 'home' && id === 'sfOverview')) s.list = [];
     if (['sfArchivedDetail', 'sfRestore'].includes(id)) s.f = school;
     if (['sfCreated', 'sfFirst'].includes(id)) {
@@ -345,7 +362,7 @@ const sharedFundViews = (() => {
       f.archived ? foot(btn('Restore fund', 'sfRestore')) : '',
     );
   }
-  function entries(s, rows) {
+  function entries(s, rows, full = false) {
     return rows.length
       ? box(
           rows
@@ -356,7 +373,7 @@ const sharedFundViews = (() => {
               const sub = r.kind === 'Withdrawal' && r.person ? 'To ' + r.person.name : r.kind;
               return btn(
                 (r.kind === 'Withdrawal' ? smallIcon(ico, tint) : avatar(r.person)) +
-                  `<span>${esc(title)}<small>${esc(sub)} · ${r.date}</small></span><span class="pValue ${incoming ? 'pGreen' : ''}">${s.hidden ? '' : incoming ? '+' : '−'}${cash(s, r.value)}</span>`,
+                  `<span>${esc(title)}<small>${esc(sub)} · ${r.date}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${incoming ? 'pGreen' : ''}">${s.hidden ? '' : incoming ? '+' : '−'}${cash(s, r.value)}</span>`,
                 'sf:entry:' + s.f.rows.indexOf(r),
                 'pRow',
               );
@@ -368,10 +385,11 @@ const sharedFundViews = (() => {
   function history(s) {
     const rows = s.f.rows.filter(
       (r) =>
+        tx.matches(r, s.labelsFilter) &&
         (s.activity === 'All' || r.kind === s.activity) &&
         match([r.person?.name, r.kind, r.purpose, r.note, r.account.name].join(' '), s.q),
     );
-    return entries(s, rows);
+    return entries(s, rows, true);
   }
 
   function personList(s, mode) {
@@ -465,6 +483,7 @@ const sharedFundViews = (() => {
     if (s.kind !== 'Contribution' && s.amount > total(s.f.rows))
       return 'Only ' + cash(s, total(s.f.rows)) + ' is available in this fund.';
     if (s.kind === 'Contribution' && !s.person) return 'Choose a contributor.';
+    if (s.handoff && !s.recipient) return 'Choose who received the money.';
     if (s.kind === 'Withdrawal' && !s.purpose.trim() && !s.recipient)
       return 'Add a purpose or choose who received the money.';
     return '';
@@ -479,7 +498,7 @@ const sharedFundViews = (() => {
     const label = refund ? 'Refund amount' : out ? 'Withdraw from fund' : 'Add contribution';
     const accountLabel = out ? 'Withdraw from' : refund ? 'Refund from' : 'Receiving account';
     const personField = choice(
-      out ? 'Given to · Optional' : 'Contributor',
+      out ? (s.handoff ? 'Beneficiary' : 'Given to · Optional') : 'Contributor',
       p ? avatar(p) : smallIcon('user', 'mint'),
       esc(p?.name) || 'Choose a person',
       out ? 'sfWithdrawRecipient' : 'sfContributionPerson',
@@ -496,11 +515,22 @@ const sharedFundViews = (() => {
     return wrap(
       head(label, s.back || (refund ? 'sfRefundContributors' : 'sfDetail')) +
         lead +
+        (out
+          ? '<div class="oSegment">' +
+            btn('For spending', 'sf:use:spend', s.handoff ? '' : 'selected') +
+            btn('To a beneficiary', 'sf:use:handoff', s.handoff ? 'selected' : '') +
+            '</div>'
+          : '') +
         moneyInput(s, 'amount', refund ? 'Amount to refund' : 'Amount', max, 'sf:all') +
         (refund
           ? '<small class="sfHint">Edit the amount for a partial refund.</small>'
           : out
-            ? field('Purpose', 'purpose', s.purpose, 'What was the money used for?') + personField
+            ? field(
+                'Purpose',
+                'purpose',
+                s.purpose,
+                s.handoff ? 'What was this for?' : 'What was the money used for?',
+              ) + personField
             : personField) +
         choice(
           accountLabel,
@@ -508,6 +538,7 @@ const sharedFundViews = (() => {
           esc(s.account.name),
           refund ? 'sfRefundAccount' : 'sfAccount',
         ) +
+        tx.fields(s.meta, out && !s.handoff ? 'Expense' : '') +
         field('Note · Optional', 'note', s.note, 'Add a note') +
         (out && p ? '<small class="sfHint">This won’t change their debt balance.</small>' : ''),
       foot(
@@ -519,6 +550,10 @@ const sharedFundViews = (() => {
   }
   function record(s) {
     const r = {
+      meta: s.meta,
+      purposeType: s.kind === 'Withdrawal' && !s.handoff ? 'Expense' : '',
+      handoff: s.handoff,
+      shared: true,
       kind: s.kind,
       value: s.amount,
       account: s.account,
@@ -528,12 +563,14 @@ const sharedFundViews = (() => {
       purpose: s.kind === 'Withdrawal' ? s.purpose : '',
     };
     s.f.rows.unshift(r);
+    tx.remember(r, s.f.name, true);
     s.entry = r;
   }
   function receipt(s, review, done) {
     const r = review
       ? {
           value: s.amount,
+          handoff: s.handoff,
           kind: s.kind,
           person: s.kind === 'Withdrawal' ? s.recipient : s.person,
           account: s.account,
@@ -550,7 +587,15 @@ const sharedFundViews = (() => {
       title = done ? kind + ' recorded' : review ? 'Review ' + label : kind + ' details';
     const balance = total(s.f.rows) + (review ? (incoming ? value : -value) : 0);
     const left = kind === 'Refund' ? summary(s.f, person).left - (review ? value : 0) : 0;
-    const who = incoming ? 'Contributor' : withdraw ? 'Given to' : review ? 'Refund to' : 'Refunded to';
+    const who = incoming
+      ? 'Contributor'
+      : withdraw
+        ? r.handoff
+          ? 'Beneficiary'
+          : 'Given to'
+        : review
+          ? 'Refund to'
+          : 'Refunded to';
     return wrap(
       (done ? '' : head(title, review ? form : s.entryBack || 'sfHistory')) +
         `<div class="fReceipt">${done ? badge('check') : smallIcon(ico, tint)}<h2>${done ? title : esc(s.f.name)}</h2>${big(s, value, 31, 228)}</div>` +
@@ -562,6 +607,7 @@ const sharedFundViews = (() => {
             (r.purpose ? line('Purpose', esc(r.purpose)) : '') +
             line(incoming ? 'Receiving account' : 'Source account', esc(account.name)) +
             line('Date', r.date + ' 2026') +
+            (review || done ? tx.summary(s.meta) : tx.details(r, r.purposeType, s.f.archived || s.f.closed)) +
             (r.note ? line('Note', esc(r.note)) : '') +
             (review || done
               ? (kind === 'Refund' ? line('Still refundable', cash(s, left)) : '') +
@@ -725,6 +771,7 @@ const sharedFundViews = (() => {
         return movement(s);
       case 'sfContribution':
       case 'sfWithdraw':
+      case 'sfWithdrawHandoff':
       case 'sfRefundAmount':
       case 'sfRefundPartial':
         return movement(s);
@@ -737,7 +784,9 @@ const sharedFundViews = (() => {
             ['All', ...Object.keys(types)]
               .map((x) => btn(x, 'sf:activity:' + x, s.activity === x ? 'picked' : ''))
               .join('') +
-            '</div><div class="sfResults">' +
+            '</div>' +
+            tx.filters(s) +
+            '<div class="sfResults">' +
             history(s) +
             '</div>',
         );
@@ -895,7 +944,17 @@ const sharedFundViews = (() => {
       case 'refund':
         s.person = members(f)[value];
         return cmd === 'refund' ? route('sf:start:Refund', true) : 'sfContributor';
+      case 'use':
+        if (value === 'handoff' && !s.handoff) {
+          s.spendCategory = s.meta.category;
+          s.meta.category = null;
+        }
+        if (value === 'spend' && s.handoff) s.meta.category = s.spendCategory;
+        s.handoff = value === 'handoff';
+        return 'sfWithdraw';
       case 'start':
+        s.handoff = false;
+        s.meta = tx.clone();
         s.kind = value;
         s.note = '';
         s.purpose = '';
