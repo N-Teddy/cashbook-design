@@ -302,7 +302,7 @@ const organize = (() => {
       <small>${r.date} 2026 · ${esc(r.account)}</small></div>
       ${r.purposeType===''?'':'<div class="field">Category'+category+'</div>'}
       ${unavailable?`<div class="pNotice">${icon('archive',18)}This category is archived. Keep it here or choose another.</div>`:''}
-      <div class="oPeriod"><b>Tags</b>${button('Edit tags','tags','link')}</div>${tags}${places.field(r)}`,
+      <div class="oPeriod"><b>Tags</b>${button('Edit tags','tags','link')}</div>${tags}${collections.field(r)}${places.field(r)}`,
       foot(button('Done',s.entryBack||'tools')));
   }
   function copyView(s){

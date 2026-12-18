@@ -149,7 +149,7 @@ function transactions(data, hide, unit) {
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
   if (id === 'shared') return btn(smallIcon(ico, tint) + label, 'sfOverview', 'shortcut');
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds', 'collections'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
@@ -179,8 +179,9 @@ function homeSurface(state) {
     )
     .join('');
   return `<div class="homeScroll">
- <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>${data.title}</h1><small>Thursday, 17 December</small></div></div>
+ <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>${data.title}</h1><small>Thursday, 17 December</small></div>${round('focus','Focus Mode','focusMode')}</div>
  ${balance(state, data)}
+ ${collections.homeCard()}
  ${sectionLine('My accounts', '+ Add', 'aType')}
  <div class="rail">${cards}${btn(icon('plus', 19) + 'Add account', 'aType', 'newCard')}</div>
  ${sectionLine('Quick access')}
@@ -269,6 +270,7 @@ function sidePanel(id, state) {
   return (
     `<div class="sidehead">${logo}${round('close', 'Close menu', goHome)}</div>` +
     profile +
+    choice('focus', tr('Focus Mode','Mode concentration'), 'focusMode', '<small class="coSide">'+collections.focusLabel()+'</small>'+icon('next',17)) +
     section(tr('Preferences', 'Préférences')) +
     choice('globe', tr('Language', 'Langue'), 'language', `<small>${state.lang}</small>` + icon('next', 17)) +
     choice(
@@ -320,6 +322,7 @@ function popup(id) {
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (collections.has(id)) return collections.view(id, state);
   if (sharedFundViews.has(id)) return sharedFundViews.view(id, state);
   if (fundViews.has(id)) return fundViews.view(id, state);
   if (accountViews.has(id)) return accountViews.view(id, state);
@@ -527,7 +530,7 @@ function bindApp() {
   if (transition) phone.classList.add(transition);
   const surface = phone.querySelector('.surface');
   if (!surface) return;
-  const isOpen = panels.includes(current);
+  const isOpen = panels.includes(current) || current === 'focusDrawer';
   if (current === 'signout' || current === 'quickAdd') return;
   const drawer = phone.querySelector('.drawer');
   let drag;

@@ -616,7 +616,7 @@ const people = (() => {
         amountField +
         acct +
         (write ? '' : fundField(s, incoming)) +
-        tx.fields(s.meta, gift ? (incoming ? 'Income' : 'Expense') : '') +
+        tx.fields(s.meta, gift ? (incoming ? 'Income' : 'Expense') : '', false, gift) +
         (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
         input('Date', 'day', s.day, '', 'date') +
         input(

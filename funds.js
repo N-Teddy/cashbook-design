@@ -752,7 +752,7 @@ const fundViews = (() => {
         esc(s.person?.name || 'Select a person'),
         deposit ? 'fPerson' : 'fPayee',
       );
-    if (!initial) fields += tx.fields(s.meta, external(s) ? (deposit ? 'Income' : 'Expense') : '');
+    if (!initial) fields += tx.fields(s.meta, external(s) ? (deposit ? 'Income' : 'Expense') : '', false, external(s));
     if (!initial)
       fields +=
         field('Date', 'date', s.date, '', 'date') + field('Note · Optional', 'note', s.note, 'Add a note');

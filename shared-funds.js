@@ -538,7 +538,7 @@ const sharedFundViews = (() => {
           esc(s.account.name),
           refund ? 'sfRefundAccount' : 'sfAccount',
         ) +
-        tx.fields(s.meta, out && !s.handoff ? 'Expense' : '') +
+        tx.fields(s.meta, out && !s.handoff ? 'Expense' : '', false, out && !s.handoff) +
         field('Note · Optional', 'note', s.note, 'Add a note') +
         (out && p ? '<small class="sfHint">This won’t change their debt balance.</small>' : ''),
       foot(
@@ -945,6 +945,7 @@ const sharedFundViews = (() => {
         s.person = members(f)[value];
         return cmd === 'refund' ? route('sf:start:Refund', true) : 'sfContributor';
       case 'use':
+        if (value === 'handoff') collections.clearDefault(s.meta);
         if (value === 'handoff' && !s.handoff) {
           s.spendCategory = s.meta.category;
           s.meta.category = null;

@@ -21,7 +21,7 @@ const tx = (() => {
   };
   group('Transaction Components');
   for (const [id, name] of Object.entries(screens)) page(id, name, '', 'app');
-  const has = (id) => Object.hasOwn(screens, id) || Object.hasOwn(places.examples, id);
+  const has = (id) => Object.hasOwn(screens, id) || Object.hasOwn(places.examples, id) || Object.hasOwn(collections.examples, id);
   const { head, wrap, box, line, field, moneyInput, esc, num, blank, msg } = fundViews.ui;
   const { markItem } = organize;
   let state,
@@ -47,6 +47,7 @@ const tx = (() => {
       const { categories, tags, records } = organize.sample('categories', state.base);
       lib = { categories, tags, records, sources: new WeakMap() };
       places.seed(lib, state.base);
+      collections.seed(lib, state.base);
       if (mode === 'view') libraries.set(state.base, lib);
     }
     return lib;
@@ -85,7 +86,7 @@ const tx = (() => {
       tags: data.tags.filter((x) => tags.includes(x.name)),
     };
   }
-  const clone = (m) => ({ category: m?.category || null, tags: [...(m?.tags || [])], place: m?.place || null });
+  const clone = (m) => ({ category: m?.category || null, tags: [...(m?.tags || [])], place: m?.place || null, collection: m?.collection || null });
   const action = (fn) => 'tx:' + (actions.push(fn) - 1);
   const button = (label, fn, cls) => btn(label, action(fn), cls);
   const close = () => layers.pop();
@@ -103,6 +104,7 @@ const tx = (() => {
   }
   function handle(to) {
     if (!to.startsWith('tx:') && !(pick && to.startsWith('org:'))) return false;
+    const previousScreen = main.querySelector('.coRoot')?.dataset.screen;
     if (!pick && !layers.length) scroll = under()?.scrollTop || 0;
     if (pick && to.startsWith('org:')) {
       const { session: s, target } = pick;
@@ -119,7 +121,7 @@ const tx = (() => {
       }
     } else actions[Number(to.slice(3))]();
     render();
-    if (!pick && !layers.length && under()) under().scrollTop = scroll;
+    if (!pick && !layers.length && under() && (!previousScreen || !main.querySelector('.coRoot') || previousScreen === main.querySelector('.coRoot').dataset.screen)) under().scrollTop = scroll;
     return true;
   }
   function navigate(to, inside) {
@@ -129,7 +131,7 @@ const tx = (() => {
       libraries.clear();
       example = null;
       lib = null;
-    } else if (has(to) && (!has(current) || lib?.startPlace)) example = null;
+    } else if (has(to) && (!has(current) || lib?.startPlace || lib?.startCollection)) example = null;
   }
   function picker(target, kind, category, filtering = false, q = '') {
     const s = {
@@ -148,7 +150,8 @@ const tx = (() => {
     const content = `<span style="--accent:${x.color}">${icon('hashtag', 14)}${esc(x.name)}${remove ? icon('close', 14) : ''}</span>`;
     return fn ? button(content, fn, 'oChip') : `<span class="oChip">${content}</span>`;
   }
-  function fields(m, kind = '', filtering = false) {
+  function fields(m, kind = '', filtering = false, inherit = false) {
+    if (inherit) collections.inherit(m);
     const x = m.category;
     const choose = button(
       (x
@@ -163,7 +166,7 @@ const tx = (() => {
       () => picker(m, kind, false, filtering),
       'oMore',
     );
-    return `<div class="txFields">${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
+    return `<div class="txFields">${collections.field(m, filtering)}${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
     ${x && (x.archived || x.hidden) ? '<small>This category is archived or hidden. Keep it here or choose another.</small>' : ''}
     <div class="field">Tags${filtering ? '' : ' · Optional'}<div class="oCloud">${chips}${add}</div></div>
     ${places.field(m, filtering, !kind)}</div>`;
@@ -175,6 +178,7 @@ const tx = (() => {
     return (
       (!filter.category || filter.category === m.category) &&
       (!filter.place || filter.place === m.place) &&
+      (!filter.collection || filter.collection === m.collection) &&
       (!filter.noCategory || (!m.category && !!data(r).purposeType)) &&
       (!filter.noTags || !m.tags.length) &&
       filter.tags.every((t) => m.tags.includes(t))
@@ -192,6 +196,7 @@ const tx = (() => {
     return (
       (m.category ? '<small class="txCategory">' + esc(m.category.name) + '</small>' : '') +
       (m.place ? '<small class="plTrail">' + icon('place', 13) + esc(m.place.name) + '</small>' : '') +
+      (m.collection ? '<small class="plTrail">' + icon('folder', 13) + esc(m.collection.name) + '</small>' : '') +
       (chips ? '<span class="txMini">' + chips + '</span>' : '')
     );
   }
@@ -212,7 +217,7 @@ const tx = (() => {
       (m.tags.length
         ? `<div class="pLine txSummary"><span>${prefix}Tags</span><div class="txMini">${m.tags.map((t) => tag(t, interactive ? open(t) : null)).join('')}</div></div>`
         : '') +
-      places.summary(m.place, interactive, prefix)
+      places.summary(m.place, interactive, prefix) + collections.summary(m.collection, interactive, prefix)
     );
   }
   function indexEntry(r) {
@@ -221,6 +226,7 @@ const tx = (() => {
   }
   function edit(r, kind) {
     const m = clone(r.meta);
+    m.editing = true;
     let note = r.note || '';
     layers.push(() =>
       root(
@@ -232,7 +238,7 @@ const tx = (() => {
             msg('The amount and balances will stay the same.'),
           foot(
             button('Save changes', () => {
-              Object.assign((r.meta ??= clone()), m);
+              Object.assign((r.meta ??= clone()), clone(m));
               r.note = note;
               indexEntry(r);
               close();
@@ -323,12 +329,13 @@ const tx = (() => {
       ? [
           f.category?.name,
           f.place?.name,
+          f.collection?.name,
           ...f.tags.map((t) => '#' + t.name),
           f.noCategory ? 'Uncategorized' : '',
           f.noTags ? 'No tags' : '',
         ].filter(Boolean)
       : [];
-    return `<div class="txFilter">${button(icon('sliders', 16) + esc(names.join(' · ') || 'Category, tags & place'), () => filterPage(s), 'link')}${names.length ? button('Clear', () => (s.labelsFilter = null), 'link') : ''}</div>`;
+    return `<div class="txFilter">${button(icon('sliders', 16) + esc(names.join(' · ') || 'Collection, category, tags & place'), () => filterPage(s), 'link')}${names.length ? button('Clear', () => (s.labelsFilter = null), 'link') : ''}</div>`;
   }
   function filterPage(s) {
     const m = { ...clone(), ...s.labelsFilter };
@@ -345,7 +352,7 @@ const tx = (() => {
       root(
         wrap(
           head('Filter transactions', action(close)) +
-            '<p>Choose a category, tags or a place to narrow your history.</p>' +
+            '<p>Narrow your history by collection, category, tags or place.</p>' +
             fields(m, 'All', true) +
             (m.tags.length > 1 ? '<small>Entries must have all selected tags.</small>' : '') +
             sectionLine('Missing details') +
@@ -374,6 +381,10 @@ const tx = (() => {
   }
   function bind() {
     const phone = main.querySelector('.phone');
+    if (phone.querySelector('.coRoot')) {
+      collections.bind(phone);
+      return true;
+    }
     if (phone.querySelector('.plRoot')) {
       places.bind(phone);
       return true;
@@ -466,7 +477,15 @@ const tx = (() => {
       s.back = 'places';
       library().startPlace = null;
     }
-    if (preview) places.prepare(preview, s);
+    if (empty) {
+      if (library().startCollection) {
+        s.startCollection = s.meta.collection = library().startCollection;
+        s.back = 'collections';
+        library().startCollection = null;
+      } else collections.inherit(s.meta);
+    }
+    if (Object.hasOwn(collections.examples, preview)) collections.prepare(preview, s);
+    else if (preview) places.prepare(preview, s);
     if (id === 'txFilters') filterPage(s);
     if (id === 'txEdit') edit(r, kind);
     if (id.endsWith('Picker')) picker(s.meta, kind, true);
@@ -477,8 +496,8 @@ const tx = (() => {
   function view(id) {
     if (id === 'txOnly') return accountViews.view('aTransfer', state);
 
-    const preview = Object.hasOwn(places.examples, id) ? id : '';
-    if (preview) id = places.examples[id];
+    const preview = Object.hasOwn(places.examples, id) || Object.hasOwn(collections.examples, id) ? id : '';
+    if (preview) id = places.examples[id] || collections.examples[id];
     const s = (example ??= setup(id, preview));
     if (id === 'txFilters' || id === 'txHistory' || id === 'txFiltered' || id === 'txUncategorized') {
       const rows = s.rows.filter((r) => matches(r, s.labelsFilter));
@@ -531,7 +550,7 @@ const tx = (() => {
                 link('Edit ' + label, incoming ? 'txIncome' : 'txFilled'),
               )
             : done
-              ? foot(btn('View details', 'txDetails'), s.startPlace ? link('Back to place', 'places') : link('Home', goHome))
+              ? foot(btn('View details', 'txDetails'), s.startCollection ? link('Back to collection','collections') : s.startPlace ? link('Back to place', 'places') : link('Home', goHome))
               : '',
         ),
       );

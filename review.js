@@ -196,6 +196,7 @@ function resize() {
 function go(to, inside = false) {
   if (!to) return;
   if (inside && tx.handle(to)) return;
+  if (inside && to !== 'toggleTheme') collections.route(to);
   if (to !== 'toggleTheme') tx.navigate(to,inside);
   if (to === 'toggleTheme') {
     previewTheme = previewTheme === 'Dark' ? 'Light' : 'Dark';
