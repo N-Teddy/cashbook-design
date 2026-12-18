@@ -1889,5 +1889,5 @@ const fundViews = (() => {
     big,
     cash,
   };
-  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink, ui };
+  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink, ui, workspace: state };
 })();

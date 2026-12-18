@@ -149,7 +149,7 @@ function transactions(data, hide, unit) {
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
   if (id === 'shared') return btn(smallIcon(ico, tint) + label, 'sfOverview', 'shortcut');
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds', 'collections'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds', 'collections', 'templates'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
@@ -307,7 +307,7 @@ function popup(id) {
           'Sign out of Cashbook?',
           'You’ll need to sign in again to access your profiles on this device.',
         ) + foot(btn('Sign out', 'welcome'), link('Cancel', 'drawer'))
-      : `<h2>Add a transaction</h2><div class="shortcuts">${[
+      : templates.quick(`<div class="shortcuts">${[
           ['incoming', 'Income', 'mint'],
           ['outgoing', 'Expense', 'rose'],
           ['swap', 'Transfer', 'sky'],
@@ -316,12 +316,13 @@ function popup(id) {
           ['people', 'Borrow money', 'stone'],
         ]
           .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ({incoming:'txIncome',outgoing:'txExpense',swap:'aTransfer',coin:'fDeposit'})[ico] || '', 'shortcut'))
-          .join('')}</div>`
+          .join('')}</div>`)
   }</div>`;
 }
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (templates.has(id)) return templates.view(id);
   if (collections.has(id)) return collections.view(id, state);
   if (sharedFundViews.has(id)) return sharedFundViews.view(id, state);
   if (fundViews.has(id)) return fundViews.view(id, state);

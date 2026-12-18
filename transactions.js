@@ -104,7 +104,8 @@ const tx = (() => {
   }
   function handle(to) {
     if (!to.startsWith('tx:') && !(pick && to.startsWith('org:'))) return false;
-    const previousScreen = main.querySelector('.coRoot')?.dataset.screen;
+    const screen = () => main.querySelector('.coRoot,.tpRoot')?.dataset.screen;
+    const previousScreen = screen();
     if (!pick && !layers.length) scroll = under()?.scrollTop || 0;
     if (pick && to.startsWith('org:')) {
       const { session: s, target } = pick;
@@ -121,10 +122,11 @@ const tx = (() => {
       }
     } else actions[Number(to.slice(3))]();
     render();
-    if (!pick && !layers.length && under() && (!previousScreen || !main.querySelector('.coRoot') || previousScreen === main.querySelector('.coRoot').dataset.screen)) under().scrollTop = scroll;
+    if (!pick && !layers.length && under() && (!previousScreen || !screen() || previousScreen === screen())) under().scrollTop = scroll;
     return true;
   }
   function navigate(to, inside) {
+    if (inside && to === 'templates' && lib) lib.templatePage = null;
     layers = [];
     pick = null;
     if (!inside) {
@@ -150,7 +152,7 @@ const tx = (() => {
     const content = `<span style="--accent:${x.color}">${icon('hashtag', 14)}${esc(x.name)}${remove ? icon('close', 14) : ''}</span>`;
     return fn ? button(content, fn, 'oChip') : `<span class="oChip">${content}</span>`;
   }
-  function fields(m, kind = '', filtering = false, inherit = false) {
+  function fields(m, kind = '', filtering = false, inherit = false, collectionControl) {
     if (inherit) collections.inherit(m);
     const x = m.category;
     const choose = button(
@@ -166,7 +168,7 @@ const tx = (() => {
       () => picker(m, kind, false, filtering),
       'oMore',
     );
-    return `<div class="txFields">${collections.field(m, filtering)}${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
+    return `<div class="txFields">${collectionControl ?? collections.field(m, filtering)}${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
     ${x && (x.archived || x.hidden) ? '<small>This category is archived or hidden. Keep it here or choose another.</small>' : ''}
     <div class="field">Tags${filtering ? '' : ' · Optional'}<div class="oCloud">${chips}${add}</div></div>
     ${places.field(m, filtering, !kind)}</div>`;
@@ -255,7 +257,7 @@ const tx = (() => {
     return (
       summary(r.meta, r) +
       (!locked && !r.reversed
-        ? button(icon('edit', 16) + 'Edit details', () => edit(r, kind), 'link txEdit')
+        ? button(icon('edit', 16) + 'Edit details', () => edit(r, kind), 'link txEdit') + templates.saveLink(r,kind)
         : '')
     );
   }
@@ -391,6 +393,10 @@ const tx = (() => {
     }
     if (pick) {
       organize.bind(phone, pick.session);
+      return true;
+    }
+    if (phone.querySelector('.tpRoot')) {
+      templates.bind(phone);
       return true;
     }
     if (layers.length) {
@@ -550,7 +556,7 @@ const tx = (() => {
                 link('Edit ' + label, incoming ? 'txIncome' : 'txFilled'),
               )
             : done
-              ? foot(btn('View details', 'txDetails'), s.startCollection ? link('Back to collection','collections') : s.startPlace ? link('Back to place', 'places') : link('Home', goHome))
+              ? foot(btn('View details', 'txDetails'), templates.saveLink(r, s.kind), s.startCollection ? link('Back to collection','collections') : s.startPlace ? link('Back to place', 'places') : link('Home', goHome))
               : '',
         ),
       );
@@ -588,7 +594,7 @@ const tx = (() => {
       );
     return root(
       wrap(
-        head('Record ' + label, s.back) +
+        head('Record ' + label, s.back, templates.useLink(s)) +
           moneyInput(s) +
           fundViews.ui.choice(
             incoming ? 'Receive in' : 'Pay from',
