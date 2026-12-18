@@ -441,8 +441,7 @@ const fundViews = (() => {
       '',
       round('search', 'Search funds', 'fSearch') + round('dotsMore', 'Fund tools', 'fTools'),
     );
-    const nav =
-      '<div class="aTabs"><div class="oSegment" aria-label="Money views"><button data-go="accounts">Accounts</button><button class="selected" aria-current="page" data-go="funds">Funds</button><button disabled>Shared funds</button></div></div>';
+    const nav = moneyTabs('funds');
     const any = active(s).length;
     return wrap(
       main +
@@ -592,8 +591,8 @@ const fundViews = (() => {
       !s.f.archived && !r.reversed && !r.peopleEntry ? foot(link('Reverse entry', 'fReverse')) : '',
     );
   }
-  const moneyInput = (s, k = 'amount', label = 'Amount', max = 0) =>
-    `<div class="pMoney"><label>${label} in ${s.unit}<input aria-label="${label}" data-f="${k}" inputmode="numeric" value="${num(s[k] || 0)}"></label>${max ? link('Use all · ' + cash(s, max), 'fund:all') : ''}</div>`;
+  const moneyInput = (s, k = 'amount', label = 'Amount', max = 0, useAll = 'fund:all') =>
+    `<div class="pMoney"><label>${label} in ${s.unit}<input aria-label="${label}" data-f="${k}" inputmode="numeric" value="${num(s[k] || 0)}"></label>${max ? link('Use all · ' + cash(s, max), useAll) : ''}</div>`;
   function editor(s) {
     const d = s.draft;
     return wrap(
@@ -1867,5 +1866,6 @@ const fundViews = (() => {
     const idx = live.list[fid]?.rows.indexOf(r);
     return idx >= 0 ? 'fund:entry:' + fid + '-' + idx : '';
   }
-  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink };
+  const ui = { head, wrap, box, sheet, line, row, opt, msg, blank, search, field, choice, check, moneyInput, esc, num, big, cash };
+  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink, ui };
 })();

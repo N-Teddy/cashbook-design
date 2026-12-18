@@ -147,6 +147,7 @@ function transactions(data, hide, unit) {
 }
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
+  if (id === 'shared') return btn(smallIcon(ico, tint) + label, 'sfOverview', 'shortcut');
   return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'accounts', 'funds'].includes(id) ? id : '', 'shortcut');
 }
 function amount(value, unit, maximum, width) {
@@ -318,6 +319,7 @@ function popup(id) {
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (sharedFundViews.has(id)) return sharedFundViews.view(id, state);
   if (fundViews.has(id)) return fundViews.view(id, state);
   if (accountViews.has(id)) return accountViews.view(id, state);
   if (organize.has(id)) return organize.view(id, state);
@@ -405,6 +407,7 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  to = sharedFundViews.route(to, inside);
   to = fundViews.route(to, inside);
   to = accountViews.route(to, inside);
   if (!inside || organize.has(current) || organize.has(to)) to = organize.route(to, inside);
@@ -438,6 +441,12 @@ function routeApp(to, inside) {
   }
   if (to.startsWith('theme:')) {
     demo.theme = to.slice(6);
+    if (typeof previewTheme !== 'undefined') {
+      previewTheme = demo.theme === 'Dark' ? 'Dark' : 'Light';
+      try {
+        localStorage.setItem('cashbook-preview-theme', previewTheme);
+      } catch {}
+    }
     to = 'drawer';
   }
 
@@ -492,6 +501,7 @@ function bindApp() {
   const phone = main.querySelector('.app');
   if (!phone) return;
   if (demo.theme === 'Dark') phone.classList.add('night');
+  if (sharedFundViews.has(current)) return sharedFundViews.bind(phone);
   if (fundViews.has(current)) return fundViews.bind(phone);
   if (accountViews.has(current)) return accountViews.bind(phone);
   if (organize.has(current)) return organize.bind(phone);

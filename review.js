@@ -9,6 +9,13 @@ let current = Object.hasOwn(pages, initialScreen) ? initialScreen : 'daily',
   account = 1,
   fromSettings = false,
   stackIds = [];
+let previewTheme = (() => {
+  try {
+    return localStorage.getItem('cashbook-preview-theme') === 'Dark' ? 'Dark' : 'Light';
+  } catch {
+    return 'Light';
+  }
+})();
 const all = Object.keys(pages);
 let selectedCountry = defaultCountry;
 let photoUrl = '';
@@ -23,7 +30,7 @@ function device(id) {
         : { ...demo, unit: selectedCountry.currency, country: selectedCountry.name, photo: photoUrl };
     if (id === 'customize' && draft && mode === 'view') state.shortcuts = draft;
     content = appView(id, state);
-    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && state.base === 'home' && account !== 1)
+    if (mode === 'view' && !people.has(id) && !organize.has(id) && !accountViews.has(id) && !fundViews.has(id) && !sharedFundViews.has(id) && state.base === 'home' && account !== 1)
       content = content
         .replaceAll('MTN MoMo', names[account])
         .replace(accountArt('mobile'), accountArt(kinds[account][0]));
@@ -53,7 +60,7 @@ function device(id) {
     if (['type', 'account', 'ready', 'home', 'another', 'resume'].includes(id) || id.startsWith('kind'))
       content = content.replaceAll('XAF', selectedCountry.currency);
   }
-  return `<div class="frame"><article class="phone ${p.cls}" data-id="${id}">${statusbar}<div class="body">${content}</div><div class="handle"></div></article></div>`;
+  return `<div class="frame"><article class="phone ${p.cls} ${previewTheme === 'Dark' ? 'night' : ''}" data-id="${id}">${statusbar}<div class="body">${content}</div><div class="handle"></div></article></div>`;
 }
 function groupBar(section) {
   const arrow = (step, label) =>
@@ -91,13 +98,20 @@ function bindGroupBar() {
 function render() {
   let { section, name } = pages[current];
   const group = sections[section];
+  const themeButton = btn(
+    icon(previewTheme === 'Dark' ? 'sun' : 'moon', 16) + (previewTheme === 'Dark' ? 'Light' : 'Dark'),
+    'toggleTheme',
+    'themeToggle',
+  );
+  const modeButton =
+    mode === 'gallery'
+      ? btn(icon('play', 16) + 'Preview', 'view', 'view')
+      : btn(icon('grid', 16) + 'Gallery', 'gallery', 'view');
   header.innerHTML =
     btn(logo, 'start', 'brand') +
     groupBar(section) +
-    (mode === 'gallery'
-      ? btn(icon('play', 16) + 'Preview', 'view', 'view')
-      : btn(icon('grid', 16) + 'Gallery', 'gallery', 'view'));
-  document.body.className = mode;
+    `<div class="headerActions">${themeButton}${modeButton}</div>`;
+  document.body.className = mode + (previewTheme === 'Dark' ? ' night' : '');
   bindGroupBar();
   if (mode === 'gallery') {
     main.innerHTML = `<div class="grid">${group.ids.map((id, i) => `<div class="card">${btn(`<span>${num(all.indexOf(id))}</span>${pages[id].name}${icon('expand', 17)}`, id, 'caption')}${device(id)}<button class="open" data-go="${id}" aria-label="Preview ${pages[id].name}"></button></div>`).join('')}</div>`;
@@ -177,6 +191,14 @@ function resize() {
 }
 function go(to, inside = false) {
   if (!to) return;
+  if (to === 'toggleTheme') {
+    previewTheme = previewTheme === 'Dark' ? 'Light' : 'Dark';
+    try {
+      localStorage.setItem('cashbook-preview-theme', previewTheme);
+    } catch {}
+    render();
+    return;
+  }
   if (to === 'erase') {
     const last = [...main.querySelectorAll('.pin .filled')].at(-1);
     last?.classList.remove('filled');

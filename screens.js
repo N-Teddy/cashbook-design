@@ -34,6 +34,19 @@ const paths = {
   list: 'M7 4h13v16H4V4ZM8 9h8M8 13h8M8 17h4',
   out: 'M10 3H4v18h6M9 12h12l-5-5m5 5-5 5',
   grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  people: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 8a3 3 0 0 1 0 6M21 20v-1a4 4 0 0 0-3-3',
+  shared: 'M7 17a5 5 0 1 1 0-10h10a5 5 0 1 1 0 10H7ZM7 12h10M12 7v10',
+  ledger: 'M5 3h14v18H5ZM8 7h8M8 11h8M8 15h5',
+  repeatCopy: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',
+  archive: 'M4 4h16v16H4ZM3 4h18v4H3ZM9 12h6',
+  warn: 'M12 3 2 21h20L12 3ZM12 9v5M12 18h.1',
+  folder: 'M3 6h7l2 2h9v10H3Z',
+  sliders: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4',
+  addFriend: 'M15 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M16 11h6',
+  address: 'M4 4h16v16H4ZM8 8h8M8 12h8M8 16h5',
+  hashtag: 'M10 3 8 21M16 3l-2 18M4 9h16M3 15h16',
+  palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h5a4 4 0 0 0 0-8h-5ZM7 10h.1M10 7h.1M15 7h.1M18 10h.1',
+  bin: 'M5 7h14M10 11v6M14 11v6M8 7l1-3h6l1 3M6 7l1 14h10l1-14',
 };
 function icon(name, size = 22) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;

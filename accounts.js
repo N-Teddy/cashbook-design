@@ -1,4 +1,11 @@
 // Account review scenes use local examples. No payments are sent.
+function moneyTabs(active) {
+  const views = { accounts: 'Accounts', funds: 'Funds', sfOverview: 'Shared funds' };
+  return '<div class="aTabs"><div class="oSegment" aria-label="Money views">' +
+    Object.entries(views).map(([id, label]) =>
+      `<button data-go="${id}" ${active === id ? 'class="selected" aria-current="page"' : ''}>${label}</button>`
+    ).join('') + '</div></div>';
+}
 const accountViews = (() => {
   const screens = {
     accounts: 'My money',
@@ -320,8 +327,7 @@ const accountViews = (() => {
       '',
       round('search', 'Search accounts', 'aSearch') + round('dotsMore', 'Account tools', 'aOptions'),
     );
-    const strip =
-      '<div class="aTabs"><div class="oSegment" aria-label="Money views"><button aria-current="page" class="selected" data-go="accounts">Accounts</button><button data-go="funds">Funds</button><button disabled>Shared funds</button></div></div>';
+    const strip = moneyTabs('accounts');
     const body = count
       ? sectionLine(
           'My accounts',

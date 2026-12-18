@@ -100,6 +100,25 @@ header {
 .brand .logo {
   font-size: 23px;
 }
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.themeToggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #edf3eb;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.themeToggle:hover {
+  background: #dcebdd;
+}
 .groupBar {
   display: flex;
   align-items: center;
@@ -304,6 +323,10 @@ button.view {
   button.view {
     padding: 10px 17px;
   }
+  .themeToggle {
+    min-height: 38px;
+    padding: 0 11px;
+  }
   .tabs button {
     font-size: 13px;
   }
@@ -325,6 +348,14 @@ button.view {
   }
   .tabs {
     gap: 24px;
+  }
+  .headerActions {
+    gap: 5px;
+  }
+  .themeToggle {
+    width: 39px;
+    padding: 0;
+    font-size: 0;
   }
   .move {
     display: none;
