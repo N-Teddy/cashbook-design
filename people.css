@@ -929,3 +929,37 @@
 body.night .phone .ppRoot .pRow > .pValue small {
   background: #ffffff14;
 }
+
+/* A footer that holds only action buttons floats over the page: content scrolls behind it, nothing
+   blocks the view. Footers with notices or switches keep their place in the layout. */
+.pScreen {
+  position: relative;
+}
+.pScreen > footer:not(:has(> :not(.primary, .secondary, .link))) {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.pScreen > footer:not(:has(> :not(.primary, .secondary, .link))) > * {
+  pointer-events: auto;
+}
+.pScreen > footer:not(:has(> :not(.primary, .secondary, .link))) > :is(.primary, .secondary) {
+  box-shadow: 0 8px 18px #0d392e30;
+}
+.pScreen > footer:not(:has(> :not(.primary, .secondary, .link))) > .link {
+  justify-self: center;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(6px);
+}
+.pScreen > .pBody:has(+ footer) {
+  padding-bottom: 122px;
+}
+.pScreen > .pBody:has(+ footer > .link) {
+  padding-bottom: 164px;
+}
+.pScreen > .pBody:has(+ footer > :not(.primary, .secondary, .link)) {
+  padding-bottom: 20px;
+}

@@ -180,19 +180,30 @@ const templates = (() => {
   const description = (t) => label(t) + ' · ' + (t.account ? esc(t.account.name) : 'Choose account');
   const title = (t) =>
     `<div class="tpTitle">${mark(t, 23)}<span>${esc(t.name)}<small>${description(t)}</small></span></div>`;
+  // A template is a pre-filled slip: tinted stub with its picture, perforated from the details.
+  const tone = (t) => t.meta.category?.color || (incoming(t) ? '#197654' : '#7354A3');
+  const stub = (t) => {
+    const [cls, ico] = t.type === 'Transfer' ? ['both', 'swap'] : incoming(t) ? ['in', 'incoming'] : ['', 'outgoing'];
+    return `<i class="acStub tpStub" style="--accent:${tone(t)}">${mark(t, 24)}<i class="entryFlow ${cls}">${icon(ico, 10)}</i></i>`;
+  };
+  const ask = (t) => (t.amount ? `<b>${cash(t.amount)}</b>` : '<b class="tpAsk">Ask each time</b>');
+  // The jade card that heads a template's own screens.
+  const hero = (t, sub = description(t)) =>
+    `<div class="acctHero ready tpHero">${mark(t, 26)}<span><span class="aName">${esc(t.name) || 'New template'}</span><small>${sub}</small></span><div><small>Amount</small>${ask(t)}</div></div>`;
   function item(s, t, compact = false) {
     const menu = () => {
       s.t = t;
       s.modal = 'tpMenu';
     };
-    return `<div class="tpItem">${B(mark(t, 19) + '<span>' + esc(t.name) + '<small>' + description(t) + '</small></span><b>' + amountText(t) + '</b>', () => (t.archived ? detail(s, t) : use(s, t)), 'tpMain')}${compact ? '' : round('dotsMore', 'Options for ' + esc(t.name), action(menu))}</div>`;
+    if (compact)
+      return `<div class="tpItem">${B(mark(t, 19) + '<span>' + esc(t.name) + '<small>' + description(t) + '</small></span><b>' + amountText(t) + '</b>', () => (t.archived ? detail(s, t) : use(s, t)), 'tpMain')}</div>`;
+    return `<div class="tpSlip">${B(
+      stub(t) +
+        `<span class="acMain"><span class="aTop"><span class="aName">${esc(t.name)}</span>${t.favorite ? star(true) : ''}</span><small>${description(t)}</small><span class="aFoot">${ask(t)}<small>${t.uses.length ? 'Used ' + t.uses.length + '×' : 'Not used yet'}</small></span></span>`,
+      () => (t.archived ? detail(s, t) : use(s, t)),
+      'tpGo',
+    )}${round('dotsMore', 'Options for ' + esc(t.name), action(menu))}</div>`;
   }
-  const emptyArt = `<svg class="tpArt" viewBox="0 0 280 180" aria-hidden="true">
-    <path fill="#d7e8d3" d="M22 125C-1 61 83 21 153 25s129 56 104 106-214 49-235-6Z"/>
-    <g transform="rotate(-16 99 108)"><rect x="54" y="34" width="105" height="125" rx="17" fill="#e8ae59"/><rect x="64" y="45" width="86" height="98" rx="11" fill="#ffdeb1"/></g>
-    <g transform="rotate(9 154 90)"><rect x="99" y="12" width="114" height="147" rx="17" fill="#24604b"/><rect x="99" y="8" width="114" height="147" rx="17" fill="#fffcf1" stroke="#305648" stroke-width="2"/>
-    <rect x="112" y="22" width="86" height="40" rx="10" fill="#c7e8ce"/><circle cx="131" cy="42" r="12" fill="#27644c"/><path stroke="#fff7e8" stroke-width="3" d="M124 42h14m-7-7v14"/><path stroke="#5c9278" stroke-width="5" stroke-linecap="round" d="M153 38h29m-29 9h17M118 81h70m-70 15h45m-45 15h55"/>
-    <path fill="#277256" d="M116 126h57v14h-57z"/></g><circle cx="207" cy="131" r="30" fill="#fac361"/><path fill="none" stroke="#325749" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m194 132 9 8 17-20"/><path fill="#eda947" d="m42 33 4-13 4 13 13 4-13 4-4 13-4-13-13-4zm197 10 3-9 3 9 9 3-9 3-3 9-3-9-9-3z"/></svg>`;
   const ideas = ['Transport', 'Breakfast', 'Lunch', 'Rent', 'Internet', 'Salary'];
   function suggestions(s, n = 6) {
     return (
@@ -235,8 +246,7 @@ const templates = (() => {
     if (!source.length && !archived)
       return wrap(
         top +
-          emptyArt +
-          '<div class="tpEmpty"><h1>Save your everyday entries</h1><p>Set up a transaction once. Next time, review the details and record it in a few taps.</p></div>' +
+          `<div class="acEmpty">${spot('slips')}<h2>Save your everyday entries</h2><p>Set up a transaction once. Next time, review the details and record it in a few taps.</p></div>` +
           sectionLine('Try a suggestion') +
           suggestions(s, 3),
         foot(
@@ -298,7 +308,7 @@ const templates = (() => {
         (items.length
           ? sectionLine(
               archived ? 'Archived' : filtered ? 'Results' : s.favorite ? 'Favorites' : 'All templates',
-            ) + box(items.map((t) => item(s, t, picker)).join(''))
+            ) + (picker ? box(items.map((t) => item(s, t, true)).join('')) : `<div class="tpSlips">${items.map((t) => item(s, t)).join('')}</div>`)
           : blank(
               'search',
               archived ? 'No archived templates' : 'No templates found',
@@ -628,7 +638,8 @@ const templates = (() => {
     });
     return wrap(
       head(heading, backTo) +
-        (setup ? field('Template name', 'name', d.name, 'e.g. Morning transport') : title(d)) +
+        hero(d, setup ? label(d) + ' template' : description(d)) +
+        (setup ? field('Template name', 'name', d.name, 'e.g. Morning transport') : '') +
         (s.task === 'from' && setup
           ? '<small>Choose which details to reuse. The original transaction stays unchanged.</small>'
           : '') +
@@ -705,12 +716,15 @@ const templates = (() => {
             goTo(s, previous),
             round('dotsMore', 'Template options', overlay(s, 'tpMenu')),
           )) +
-        `<div class="fReceipt">${saved ? onStage(mark(t, 28), 'check') : mark(t, 28)}<h2>${saved ? (s.task === 'edit' ? 'Changes <em>saved</em>' : 'Template <em>saved</em>') : esc(t.name)}</h2><h1>${amountText(t)}</h1><small>${saved ? esc(t.name) + ' · ' : ''}${label(t)}${t.archived ? ' · Archived' : ''}</small></div>` +
-        box(lines(t, true)) +
         (saved
-          ? '<p class="tpHint">Saving a template leaves your balances unchanged.</p>'
-          : sectionLine('Usage history', 'View all', goTo(s, 'history')) +
-            box(line('Times used', t.uses.length) + line('Last used', t.uses[0]?.date || 'Never'))),
+          ? `<div class="fReceipt">${onStage(mark(t, 28), 'check')}<h2>${s.task === 'edit' ? 'Changes <em>saved</em>' : 'Template <em>saved</em>'}</h2><small>Saving a template leaves your balances unchanged.</small></div>`
+          : '') +
+        hero(t, label(t) + (t.archived ? ' · Archived' : '')) +
+        (saved
+          ? ''
+          : `<div class="tpStats">${B(`<small>Times used</small><b>${t.uses.length}</b>`, () => show(s, 'history'), '')}${B(`<small>Last used</small><b>${t.uses[0]?.date || 'Never'}</b>`, () => show(s, 'history'), '')}</div>`) +
+        sectionLine('What it fills in') +
+        box(lines(t, true)),
       foot(
         t.archived ? btn('Restore template', overlay(s, 'tpRestore')) : B('Use template', () => use(s, t)),
         s.exit
@@ -727,30 +741,31 @@ const templates = (() => {
     const t = s.t;
     return wrap(
       head('Usage history', goTo(s, 'detail')) +
-        title(t) +
+        hero(t) +
         sectionLine(t.uses.length + ' recorded') +
         (t.uses.length
-          ? box(
-              t.uses
-                .map((u) =>
-                  B(
-                    smallIcon(incoming(t) ? 'incoming' : 'outgoing', incoming(t) ? 'mint' : 'gold') +
-                      `<span>${esc(u.date)}<small>${esc(u.account?.name)}</small></span><b class="pValue">${cash(u.amount)}</b>`,
-                    () =>
-                      tx.receipt(
-                        u.r || {
-                          name: t.name,
-                          account: u.account,
-                          date: u.date,
-                          value: u.amount * (incoming(t) ? 1 : -1),
-                          purposeType: kind(t),
-                          meta: tx.clone(t.meta),
-                        },
-                      ),
-                    'pRow',
+          ? txList(
+              t.uses.map((u) => ({
+                mark: mark(t, 20),
+                label: esc(t.name),
+                sub: esc(u.account?.name),
+                value: u.amount * (incoming(t) ? 1 : -1),
+                date: esc(u.date),
+                to: action(() =>
+                  tx.receipt(
+                    u.r || {
+                      name: t.name,
+                      account: u.account,
+                      date: u.date,
+                      value: u.amount * (incoming(t) ? 1 : -1),
+                      purposeType: kind(t),
+                      meta: tx.clone(t.meta),
+                    },
                   ),
-                )
-                .join(''),
+                ),
+              })),
+              cash,
+              tx.context().hidden,
             )
           : blank('ledger', 'No entries yet', 'Transactions recorded from this template will appear here.')),
     );
@@ -1098,25 +1113,17 @@ const templates = (() => {
       head(ideasOnly ? 'Suggested templates' : 'New template', goTo(s, ideasOnly ? 'new' : 'list')) +
         (ideasOnly
           ? '<p>Pick a starting point. You can change every detail before saving.</p>'
-          : sectionLine('Transaction type') +
-            box(
-              types
-                .map((type, i) =>
-                  opt(
-                    icons[i],
-                    type,
-                    [
-                      'Money you spend',
-                      'Money you receive',
-                      'Give or receive a gift',
-                      'Move money between accounts',
-                    ][i],
-                    action(() => edit(s, fresh(type), 'new')),
-                    ['gold', 'mint', 'rose', 'sky'][i],
-                  ),
-                )
-                .join(''),
-            ) +
+          : '<p>What kind of entry do you repeat?</p>' +
+            `<div class="fTypes">${types
+              .map((type, i) =>
+                btn(
+                  smallIcon(icons[i], ['gold', 'mint', 'rose', 'sky'][i]) +
+                    `<b>${type}</b><small>${['Money you spend', 'Money you receive', 'Give or receive a gift', 'Move money between accounts'][i]}</small>`,
+                  action(() => edit(s, fresh(type), 'new')),
+                  'fType',
+                ),
+              )
+              .join('')}</div>` +
             sectionLine('Suggestions', 'View all', goTo(s, 'ideas'))) +
         suggestions(s, ideasOnly ? 6 : 3),
     );
@@ -1192,6 +1199,7 @@ const templates = (() => {
           el.value = amount ? num(amount) : '';
           el.style.setProperty('--valueSize', Math.floor(440 / Math.max(1, el.value.length)) + 'px');
         } else s.d[k] = el.value;
+        if (k === 'name') phone.querySelector('.tpHero .aName').textContent = el.value || 'New template';
       };
     }
   }

@@ -1,7 +1,7 @@
 // Static review data lives alongside the profile's existing transaction examples.
 const collections = (() => {
   paths.focus =
-    'M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m12-6v4a2 2 0 0 1-2 2h-4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0';
+    'M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M16.5 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0M12 12h.01';
   const catalog = {
     collections: 'Collections',
     coEmpty: 'First collection',

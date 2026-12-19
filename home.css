@@ -815,10 +815,6 @@
   z-index: 3;
 }
 .greeting {
-  position: sticky;
-  top: -6px;
-  background: var(--bg);
-  z-index: 1;
   padding: 6px 20px 10px;
   margin: -5px -20px 7px;
 }
@@ -1037,4 +1033,29 @@
 }
 .entryFlow svg {
   stroke-width: 3;
+}
+
+/* Focus Mode: a dashed dial instead of another white round button; it fills amber while a focus runs. */
+.focusDial {
+  flex: none;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  border: 1.4px dashed #c9a25a;
+  color: #8a5410;
+}
+.focusDial.on {
+  border: 0;
+  background: #ffca62;
+  color: #4a2b05;
+  box-shadow:
+    0 0 0 4px #ffca6240,
+    0 3px 0 #c37227;
+}
+.night .focusDial {
+  border-color: #d9b97a;
+  color: #ffd98f;
+}
+.night .focusDial.on {
+  color: #4a2b05;
 }

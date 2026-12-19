@@ -411,6 +411,13 @@ spots.ledger = `<g transform="rotate(-6 100 98)"><rect x="56" y="46" width="88" 
   <path d="M66 41H74V151H66Q56 151 56 141V51Q56 41 66 41Z" fill="#174e3d"/><rect x="82" y="52" width="52" height="88" rx="6" ${stitch}/>
   <rect x="90" y="66" width="36" height="24" rx="5" fill="#fff7dc"/><path d="M96 74h24M96 82h14" stroke="#d79956" stroke-width="3" stroke-linecap="round"/>
   <path d="M116 146v22l7-6 7 6v-22Z" fill="#e7824f"/></g>${coin(152, 62, 0.46, 12)}${coin(46, 142, 0.36, -14)}`;
+// Templates.
+spots.slips = `<g transform="rotate(-12 80 100)"><rect x="48" y="54" width="66" height="92" rx="9" fill="#f4a83f"/><rect x="56" y="64" width="50" height="10" rx="5" fill="#ffdf86"/><path d="M56 86h50M56 98h34" stroke="#ffdf86" stroke-width="4" stroke-linecap="round"/></g>
+  <g transform="rotate(7 118 98)"><rect x="84" y="50" width="70" height="100" rx="10" fill="#0d392e"/><rect x="84" y="45" width="70" height="100" rx="10" fill="#fff7dc"/>
+  <rect x="93" y="55" width="52" height="22" rx="7" fill="url(#jade)"/><circle cx="105" cy="66" r="6" fill="#ffca62"/><path d="M116 66h22" stroke="#bcd6a7" stroke-width="4" stroke-linecap="round"/>
+  <path d="M93 90h52M93 102h36M93 114h44" stroke="#ecd39b" stroke-width="4.5" stroke-linecap="round"/><rect x="93" y="126" width="34" height="10" rx="5" fill="#478765"/></g>
+  <circle cx="154" cy="134" r="17" fill="#c37227"/><circle cx="154" cy="131" r="17" fill="#ffca62"/><circle cx="154" cy="131" r="12.5" fill="#f4a83f" stroke="#ffdf86" stroke-width="1.6"/>
+  <path d="M156 121l-8 11h6.500l-2.500 9 8-11h-6.500Z" fill="#fff1b8"/>`;
 // A shared pot for the Shared funds balance card.
 const potArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${coin(26, 52, 0.3, -16)}${coin(49, 38, 0.38, 0)}${coin(72, 52, 0.3, 16)}<path d="M14 76H84Q84 106 49 106Q14 106 14 76Z" fill="#fff7dc"/><rect x="9" y="69" width="80" height="11" rx="5.500" fill="#f4a83f"/>${sparkle(82, 20, 0.4)}</svg>`;
 // A coin in the scene's corner saying what happened to the money: check, in, out or swap.

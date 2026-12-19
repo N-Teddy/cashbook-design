@@ -11,10 +11,6 @@ button.mini {
   font-size: 23px;
 }
 .acct .aList .pHead {
-  position: sticky;
-  top: 0;
-  background: var(--bg);
-  z-index: 3;
   padding: 6px 0 12px;
   margin: 0 0 4px;
 }
@@ -46,11 +42,7 @@ button.mini {
   z-index: 0;
 }
 .aTabs {
-  position: sticky;
-  top: 60px;
-  z-index: 2;
   padding: 15px 0 9px;
-  background: var(--bg);
 }
 .aTabs .oSegment button {
   font-size: 13px;

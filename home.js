@@ -190,7 +190,7 @@ function homeSurface(state) {
     .join('');
   const who = { shop: ['shop', 'My shop'], family: ['family', 'Family'] }[state.base] || ['home', 'Personal'];
   return `<div class="homeScroll">
- <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>Welcome, <em>Alex</em></h1><span class="whoLine"><button class="who" data-go="switch" aria-label="Current profile: ${who[1]}. Switch profile">${face(who[0])}${who[1]}</button><small>· Thu, 17 Dec</small></span></div>${round('focus','Focus Mode','focusMode')}</div>
+ <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>Welcome, <em>Alex</em></h1><span class="whoLine"><button class="who" data-go="switch" aria-label="Current profile: ${who[1]}. Switch profile">${face(who[0])}${who[1]}</button><small>· Thu, 17 Dec</small></span></div><button class="focusDial ${collections.focusLabel() === 'Off' ? '' : 'on'}" aria-label="Focus Mode: ${collections.focusLabel()}" data-go="focusMode">${icon('focus', 21)}</button></div>
  ${balance(state, data)}
  ${collections.homeCard()}
  ${sectionLine('My accounts', '+ Add', 'aType')}
