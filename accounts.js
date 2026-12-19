@@ -256,15 +256,19 @@ const accountViews = (() => {
       to,
       'pOption',
     );
-  const panel = (body) => `<div class="pBox">${body}</div>`;
+  const panel = (body, cls = '') => `<div class="pBox ${cls}">${body}</div>`;
   const line = (label, value) => `<div class="pLine"><span>${label}</span><b>${value}</b></div>`;
   const notice = (message, error = false) =>
     `<div class="pNotice ${error ? 'pError' : ''}">${icon(error ? 'warn' : 'shield', 18)}<span>${message}</span></div>`;
   const empty = (ico, title, desc) =>
-    `<div class="oEmpty">${smallIcon(ico, 'mint')}<h2>${title}</h2><p>${desc}</p></div>`;
+    `<div class="acEmpty">${spot({ wallet: 'jar', search: 'lens', ledger: 'slip', archive: 'crate' }[ico])}<h2>${title}</h2><p>${desc}</p></div>`;
   const stamp = (a) => accountStamp(a.icon, a.tint);
-  const identity = (a) =>
-    `<span class="aIdentity">${stamp(a)}<span><span class="aName">${escape(a.name) || kind(a)}</span><small>${kind(a)}${a.ref ? ' · •••• ' + escape(a.ref.slice(-4)) : ''}</small></span></span>`;
+  const sub = (a) => kind(a) + (a.ref ? ' · •••• ' + escape(a.ref.slice(-4)) : '');
+  const named = (a) => `<span><span class="aName">${escape(a.name) || kind(a)}</span><small>${sub(a)}</small></span>`;
+  const identity = (a) => `<span class="aIdentity">${stamp(a)}${named(a)}</span>`;
+  // The account's illustration; custom icons fall back to a plain glyph.
+  const pic = (a) =>
+    accountTypesByIcon.has(a.icon) ? accountArt(a.icon) : `<i class="acPic">${icon(a.icon, 26)}</i>`;
   const def = (a) => (a.default ? `<span class="aDefault">${icon('star', 12)}Default</span>` : '');
   function balanceCard(s, one) {
     const items = one ? [one] : active(s);
@@ -298,26 +302,28 @@ const accountViews = (() => {
       have && s.open
         ? `<div class="aParts"><h3>Share of allocated money</h3>${rows}${breakdown.length > 5 ? b(s.expandedList ? 'Show top five' : 'View all ' + breakdown.length + ' allocations', 'money:all', 'link') : ''}</div>`
         : '';
+    const eye = `<button class="acEye" aria-label="${s.hidden ? 'Show' : 'Hide'} balances" data-go="money:hide">${one ? 'Account balance' : 'Total balance'}${icon(s.hidden ? 'hide' : 'eye', 18)}</button>`;
     return `<section class="aBalance ${breakdown.length > 5 ? 'aDense' : ''}">
-      <div class="aTop"><button aria-label="${s.hidden ? 'Show' : 'Hide'} balances" data-go="money:hide">${one ? 'Account balance' : 'Total balance'}${icon(s.hidden ? 'hide' : 'eye', 18)}</button>
-      ${one ? def(one) : `<span>${items.length} account${items.length === 1 ? '' : 's'}</span>`}</div>
+      ${one ? b(pic(one) + named(one) + icon('next', 16), 'aInfo', 'acWho') : ''}
+      <div class="aTop">${eye}${one ? def(one) : `<span>${items.length} account${items.length === 1 ? '' : 's'}</span>`}</div>
       ${display(s, total, 34, 255)}${bar}${details}
       ${have ? `<button class="aExpand" aria-expanded="${s.open}" data-go="money:expand">${s.open ? 'Hide' : 'View'} fund breakdown${icon('down', 16)}</button>` : ''}
+      ${one || total >= 1e9 ? '' : stackArt}
     </section>`;
   }
   function card(s, a) {
     const info = s.hidden
       ? ''
       : allocated(a)
-        ? money(s, allocated(a)) + ' allocated'
+        ? num(allocated(a)) + ' allocated'
         : !a.rows.length
           ? 'No entries yet'
           : '';
     return b(
-      `<span class="aTop">${identity(a)}${def(a)}${icon('next', 17)}</span>
-      <span class="aFoot">${display(s, a.balance, 21, 120)}${info ? `<small>${info}</small>` : ''}</span>`,
+      `<i class="acStub ${a.tint}">${pic(a)}</i><span class="acMain"><span class="aTop"><span class="aName">${escape(a.name) || kind(a)}</span>${def(a)}</span><small>${sub(a)}</small>
+      <span class="aFoot">${display(s, a.balance, 21, 120)}${info ? `<small>${info}</small>` : ''}</span></span>`,
       'money:open:' + s.list.indexOf(a),
-      'aCard ' + a.tint,
+      'aCard',
     );
   }
   const matches = (s, archived) =>
@@ -341,7 +347,7 @@ const accountViews = (() => {
   function overview(s) {
     const count = active(s).length;
     const top = head(
-      'My money',
+      'My <em>money</em>',
       '',
       round('search', 'Search accounts', 'aSearch') + round('dotsMore', 'Account tools', 'aOptions'),
     );
@@ -380,29 +386,9 @@ const accountViews = (() => {
     b(`<span>${title}<small>${text}</small></span><i class="toggle ${on ? 'on' : ''}"></i>`, to, 'aSwitch');
   function chooseType(s) {
     return wrap(
-      head('Add account', 'accounts') +
+      head('Add an <em>account</em>', 'accounts') +
         '<p>Where do you keep this money?</p>' +
-        panel(
-          kinds
-            .map(([ico, name], i) =>
-              row(
-                ico,
-                name,
-                [
-                  'Notes and coins',
-                  'MTN MoMo, Orange Money',
-                  'Current or checking account',
-                  'Digital wallet',
-                  'Money held in savings',
-                  'Track a card balance',
-                  'Stocks and other investments',
-                ][i],
-                'money:type:' + i,
-                null,
-              ),
-            )
-            .join(''),
-        ),
+        `<div class="kinds">${kinds.map(([ico, name], i) => b(accountArt(ico) + `<span>${name}<small>${kindHints[ico]}</small></span>` + icon('next', 17), 'money:type:' + i, 'kindRow')).join('')}</div>`,
     );
   }
   function editor(s) {
@@ -435,7 +421,7 @@ const accountViews = (() => {
         : check('Make default', 'Use for new transactions', d.default, 'money:default');
     return wrap(
       head(s.editing ? 'Edit account' : 'New account', s.editing ? 'aDetail' : 'aType') +
-        b(identity(d) + icon('palette', 20), 'aPersonalize', 'aStyle') +
+        b(pic(d) + named(d) + icon('palette', 20), 'aPersonalize', 'acctHero') +
         main +
         preference +
         (s.error ? notice(s.error, true) : '') +
@@ -474,9 +460,9 @@ const accountViews = (() => {
       'money:editor',
     );
   }
-  function success(s, title, info, content, cta = 'View account') {
+  function success(s, scene, title, info, content, cta = 'View account') {
     return wrap(
-      `<div class="aSuccess">${badge('check')}<h1>${title}</h1><p>${info}</p></div>` + content,
+      `<div class="aSuccess">${spot(scene)}<h1>${title}</h1><p>${info}</p></div>` + content,
       foot(b(cta, 'aDetail'), link('All accounts', 'accounts')),
     );
   }
@@ -510,6 +496,7 @@ const accountViews = (() => {
           ),
         )
         .join(''),
+      'acThread',
     );
   }
   function detail(s) {
@@ -529,7 +516,6 @@ const accountViews = (() => {
       .join('')}</div>`;
     return wrap(
       head('Account', a.archived ? 'aArchived' : 'accounts', round('dotsMore', 'Account options', 'aMenu')) +
-        b(identity(a) + icon('next', 18), 'aInfo', 'aDetailName') +
         balanceCard(s, a) +
         (a.archived ? notice('Archived account. Restore it to record new entries.') : actions) +
         (a.rows.length ? sectionLine('Recent entries', 'View history' + icon('next', 15), 'aHistory') : '') +
@@ -569,7 +555,7 @@ const accountViews = (() => {
     const a = currentAccount(s);
     return wrap(
       head('Account information', 'aDetail') +
-        `<div class="aPreview">${stamp(a)}${escape(a.name)}</div>` +
+        `<div class="acctHero">${pic(a)}${named(a)}${def(a)}</div>` +
         panel(
           line('Account type', kind(a)) +
             line('Currency', s.unit) +
@@ -663,16 +649,15 @@ const accountViews = (() => {
       to = s.list[s.to];
     const pick = (a, name, key) =>
       b(
-        `<span class="aDirection">${name}</span>` +
-          identity(a) +
-          `<span>${money(s, a.balance)}</span>` +
+        pic(a) +
+          `<span><small>${name}</small><span class="aName">${escape(a.name)}</span><small>${money(s, a.balance)}</small></span>` +
           icon('down', 16),
         key,
         'pRow aPick',
       );
     return wrap(
       head('Transfer', s.back) +
-        panel(pick(from, 'From', 'aSource') + pick(to, 'To', 'aDestination')) +
+        panel(pick(from, 'From', 'aSource') + pick(to, 'To', 'aDestination'), 'acThread') +
         moneyInput(s, 'amount', 'Amount') +
         (id === 'aLow'
           ? notice(
@@ -702,7 +687,7 @@ const accountViews = (() => {
       total = s.amount + s.fee;
     return wrap(
       head('Review transfer', 'aTransfer') +
-        `<div class="aPair">${stamp(from)}${icon('arrow')}${stamp(to)}</div><div class="aCenter">${display(s, s.amount)}<small>${s.day}</small></div>` +
+        `<div class="acRoute">${pic(from)}<i></i>${pic(to)}</div><div class="aCenter">${display(s, s.amount)}<small>${s.day}</small></div>` +
         panel(
           line('From', escape(from.name)) +
             line('To', escape(to.name)) +
@@ -754,8 +739,7 @@ const accountViews = (() => {
     const a = currentAccount(s);
     return wrap(
       head('Reconcile balance', 'aDetail') +
-        identity(a) +
-        panel(line('Recorded balance', money(s, a.balance))) +
+        `<div class="acctHero ready">${pic(a)}${named(a)}<div><small>Recorded balance</small><b>${money(s, a.balance)}</b></div></div>` +
         moneyInput(s, 'actual', 'Actual balance') +
         '<small>Enter the amount you counted or the balance shown by your provider.</small>' +
         tx.fields(s.meta) +
@@ -970,7 +954,8 @@ const accountViews = (() => {
       case 'aCreated':
         return success(
           s,
-          'Account created',
+          acctArt[a.icon] ? `<g transform="translate(52 38) scale(.96)">${acctArt[a.icon]}</g>` : 'jar',
+          'Account <em>created</em>',
           'You can now record entries in ' + escape(a.name) + '.',
           panel(
             line('Account type', kind(a)) +
@@ -1016,7 +1001,8 @@ const accountViews = (() => {
       case 'aSent':
         return success(
           s,
-          'Transfer recorded',
+          'swap',
+          'Transfer <em>recorded</em>',
           money(s, s.amount) +
             ' moved from ' +
             escape(s.list[s.from].name) +
@@ -1037,14 +1023,16 @@ const accountViews = (() => {
       case 'aMatch':
         return success(
           s,
-          'Balances match',
+          'scale',
+          'Balances <em>match</em>',
           'Your recorded balance is already correct. No adjustment was made.',
           panel(line(escape(a.name), money(s, a.balance))),
         );
       case 'aAdjusted':
         return success(
           s,
-          'Balance updated',
+          'abacus',
+          'Balance <em>updated</em>',
           'An adjustment was added to your statement.',
           panel(
             line('Previous balance', money(s, a.balance - a.rows[0].value)) +
@@ -1075,7 +1063,7 @@ const accountViews = (() => {
   function view(id, state) {
     const s = mode === 'gallery' ? data(id) : (live ??= data(id, state.base, state.large));
     s.unit = state.unit;
-    return `<div class="pRoot acct">${screen(s, id)}</div>`;
+    return `<div class="pRoot acct acRoot">${screen(s, id)}</div>`;
   }
   const editorId = (s) =>
     s.editing ? 'aEdit' : s.draft.type === 0 ? 'aCash' : s.draft.type === 2 ? 'aBank' : 'aMobile';
@@ -1347,7 +1335,7 @@ const accountViews = (() => {
           target[k] = Number(value);
           input.value = value ? num(target[k]) : '';
         } else target[k] = input.value;
-        if (k === 'name') root.querySelector('.aStyle .aName').textContent = input.value || kind(s.draft);
+        if (k === 'name') root.querySelector('.acctHero .aName').textContent = input.value || kind(s.draft);
       };
     }
   }

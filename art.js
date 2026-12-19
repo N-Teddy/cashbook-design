@@ -140,7 +140,7 @@ const spots = {
   ${coin(156, 136, 0.46, 14)}${coin(48, 140, 0.36, -16)}`,
 };
 function spot(kind, tone = '') {
-  const shape = spots[kind];
+  const shape = spots[kind] ?? kind; // a kind name, or raw shapes
   return `<svg class="spot ${tone}" viewBox="0 0 200 170" aria-hidden="true">${defs}
   <circle class="stage" cx="100" cy="84" r="68"/><ellipse class="ground" cx="100" cy="152" rx="84" ry="7"/>
   <path d="M22 102C2 44 92 12 118 34S90 66 102 40S172 8 184 90" fill="none" stroke="#98af98" stroke-width="1.3" stroke-dasharray="4 6"/>
@@ -207,6 +207,47 @@ Object.assign(spots, {
   <rect x="36" y="80" width="44" height="74" rx="10" fill="#0d392e"/><rect x="36" y="76" width="44" height="74" rx="10" fill="#2c7056"/><rect x="41" y="83" width="34" height="58" rx="5" fill="#fff2cd"/>
   <path d="M48 93h14" stroke="#e2c98f" stroke-width="3.6" stroke-linecap="round"/>
   <circle cx="58" cy="118" r="10" fill="#f4a83f" stroke="#ffdf86" stroke-width="1.6"/><path d="M53 118h9m-3.5-3.5 3.5 3.5-3.5 3.5" fill="none" stroke="#fff1b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+});
+// Accounts: empty states and outcomes.
+Object.assign(spots, {
+  jar: `<path d="M68 70Q68 60 78 60H122Q132 60 132 70V134Q132 152 114 152H86Q68 152 68 134Z" fill="#deebcd" stroke="#548b79" stroke-width="2.6"/>
+  <rect x="64" y="52" width="72" height="13" rx="6" fill="#b6d5bd" stroke="#548b79" stroke-width="2.6"/>
+  <g transform="translate(103 143) scale(.6)">${stack(0, 0, 3)}</g>${coin(84, 132, 0.36, -14)}
+  <path d="M77 80v38" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>
+  ${coin(100, 26, 0.5, -10)}<path d="M88 42v6M100 45v7M112 42v6" stroke="#f4a83f" stroke-width="2.4" stroke-linecap="round"/>`,
+  lens: `<g transform="rotate(-6 92 96)"><rect x="42" y="62" width="92" height="66" rx="11" fill="#0d392e"/><rect x="42" y="57" width="92" height="66" rx="11" fill="#fff7dc"/>
+  <path d="M56 76h40M56 90h30M56 104h22" stroke="#ecd39b" stroke-width="5" stroke-linecap="round"/></g>
+  <path d="M132 120l22 24" stroke="#0d392e" stroke-width="13" stroke-linecap="round"/><path d="M132 117l22 24" stroke="#c37227" stroke-width="11" stroke-linecap="round"/><path d="M135 120l15 16" stroke="#f4a83f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="116" cy="98" r="30" fill="#0d392e"/><circle cx="116" cy="94" r="30" fill="url(#jade)"/><circle cx="116" cy="94" r="21" fill="#dff0d6"/>
+  <path d="M103 88a14 14 0 0 1 12-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M106 99h20" stroke="#88af86" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="1 8.5"/>`,
+  slip: `<g transform="rotate(-5 96 96)"><path d="M58 50H126V154l-8.5-7-8.5 7-8.5-7-8.5 7-8.5-7-8.5 7-8.5-7-8.5 7Z" fill="#0d392e"/>
+  <path d="M58 44H126V148l-8.5-7-8.5 7-8.5-7-8.5 7-8.5-7-8.5 7-8.5-7-8.5 7Z" fill="#fff7dc"/>
+  <rect x="68" y="56" width="26" height="9" rx="4.5" fill="#478765"/>
+  <path d="M68 80h48M68 94h48M68 108h30" stroke="#ecd39b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 9"/><path d="M68 124h48" ${stitch}/></g>
+  <g transform="rotate(34 142 96)"><rect x="135" y="50" width="14" height="70" rx="3" fill="#f4a83f"/><rect x="143" y="52" width="6" height="68" fill="#db8226"/>
+  <path d="M135 120h14l-7 15Z" fill="#fff2cd"/><path d="M139.4 129.5h5.2L142 135Z" fill="#174e3d"/><rect x="135" y="44" width="14" height="11" rx="3" fill="#e7824f"/></g>${coin(48, 142, 0.4, -14)}`,
+  crate: `<g transform="rotate(-7 84 60)"><rect x="66" y="40" width="54" height="46" rx="5" fill="#f6e6bd"/><path d="M75 52h32M75 63h20" stroke="#dcc790" stroke-width="4" stroke-linecap="round"/></g>
+  <rect x="58" y="84" width="84" height="68" rx="9" fill="#0d392e"/><rect x="58" y="80" width="84" height="68" rx="9" fill="url(#jade)"/>
+  <rect x="65" y="94" width="70" height="47" rx="5" ${stitch}/>
+  <rect x="50" y="70" width="100" height="20" rx="7" fill="#0d392e"/><rect x="50" y="66" width="100" height="20" rx="7" fill="#2c7056"/>
+  <path d="M60 73h50" stroke="#689c7c" stroke-width="3" stroke-linecap="round"/>
+  <rect x="82" y="106" width="36" height="16" rx="5" fill="#fff7dc"/><path d="M90 114h20" stroke="#d79956" stroke-width="3.4" stroke-linecap="round"/>${coin(158, 140, 0.42, 14)}`,
+  swap: `<path d="M62 68Q100 30 140 60" fill="none" stroke="#2c7056" stroke-width="6" stroke-linecap="round"/><path d="M127 50l14 11-17 5" fill="none" stroke="#2c7056" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M138 130Q100 164 60 136" fill="none" stroke="#e7824f" stroke-width="6" stroke-linecap="round"/><path d="M73 147l-14-11 17-5" fill="none" stroke="#e7824f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  ${coin(64, 100, 0.86, -12)}
+  <g transform="translate(136 98)"><rect x="-28" y="-18" width="56" height="44" rx="10" fill="#0d392e"/><rect x="-28" y="-22" width="56" height="44" rx="10" fill="url(#jade)"/>
+  <rect x="-22" y="-16" width="44" height="32" rx="6" ${stitch}/><path d="M31-8H16a8 8 0 0 0 0 16h15Z" fill="#559677"/><circle cx="17" cy="0" r="3.8" fill="#ffcf70"/></g>`,
+  scale: `<rect x="70" y="142" width="60" height="11" rx="5" fill="#0d392e"/><rect x="95" y="54" width="10" height="90" rx="3" fill="#2c7056"/><rect x="100" y="54" width="5" height="90" fill="#174e3d"/>
+  <rect x="42" y="54" width="116" height="9" rx="4.5" fill="url(#jade)"/><circle cx="100" cy="53" r="10" fill="#c37227"/><circle cx="100" cy="50" r="10" fill="#ffca62"/><circle cx="100" cy="50" r="4" fill="#f4a83f"/>
+  <path d="M50 62L36 104M50 62L64 104M150 62L136 104M150 62L164 104" fill="none" stroke="#88af86" stroke-width="2"/>
+  ${coin(50, 93, 0.42, -10)}${coin(150, 93, 0.42, 10)}
+  <path d="M30 104H70a20 15 0 0 1-40 0ZM130 104H170a20 15 0 0 1-40 0Z" fill="#fff2cd"/><path d="M30 104H70M130 104H170" stroke="#d79956" stroke-width="3.4" stroke-linecap="round"/>`,
+  abacus: `<rect x="48" y="52" width="104" height="100" rx="13" fill="#0d392e"/><rect x="48" y="47" width="104" height="100" rx="13" fill="url(#jade)"/>
+  <rect x="59" y="58" width="82" height="78" rx="6" fill="#fff7dc"/><path d="M59 77h82M59 97h82M59 117h82" stroke="#d79956" stroke-width="2.4"/>
+  <g fill="#c37227"><circle cx="70" cy="79" r="7.5"/><circle cx="85" cy="79" r="7.5"/><circle cx="100" cy="79" r="7.5"/><circle cx="115" cy="99" r="7.5"/><circle cx="130" cy="99" r="7.5"/><circle cx="70" cy="119" r="7.5"/></g>
+  <g fill="#f4a83f"><circle cx="70" cy="77" r="7.5"/><circle cx="85" cy="77" r="7.5"/><circle cx="100" cy="77" r="7.5"/><circle cx="115" cy="97" r="7.5"/><circle cx="130" cy="97" r="7.5"/><circle cx="70" cy="117" r="7.5"/></g>
+  <g fill="#478765"><circle cx="130" cy="77" r="7.5"/><circle cx="70" cy="97" r="7.5"/><circle cx="85" cy="97" r="7.5"/><circle cx="100" cy="117" r="7.5"/><circle cx="115" cy="117" r="7.5"/><circle cx="130" cy="117" r="7.5"/></g>${sparkle(160, 46, 0.5)}`,
 });
 // Profile avatars: a house for personal profiles, a market stall for business ones.
 const faces = {
@@ -282,5 +323,7 @@ const acctArt = {
 };
 const accountArt = (ico) =>
   `<svg class="accountArt" viewBox="0 0 100 100" aria-hidden="true">${defs}${acctArt[ico]}<g opacity=".24" filter="url(#grain)">${acctArt[ico]}</g></svg>`;
+// Coin stack for the Accounts balance card.
+const stackArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${sprig(24, 112, -0.46, 8)}<g transform="translate(54 98) scale(.6)">${stack(0, 0, 4)}</g>${coin(30, 97, 0.36, -14)}${sparkle(74, 26, 0.4)}</svg>`;
 // Sprig and coins tucked into the Home balance card.
 const totalArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${sprig(72, 114, 0.6, -6)}${coin(50, 90, 0.46, -12)}${coin(76, 98, 0.4, 14)}${sparkle(24, 34, 0.4)}</svg>`;

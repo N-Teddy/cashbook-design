@@ -913,3 +913,97 @@
   width: 72px;
   z-index: -1;
 }
+
+/* Quick access: round medallions with a dashed orbit, the stage language of the illustrations. */
+.shortcut .token {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  outline: 1.4px dashed color-mix(in srgb, currentColor 34%, transparent);
+  outline-offset: 3px;
+}
+.homeScroll > .shortcuts {
+  padding: 8px 0 2px;
+  gap: 15px 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.homeScroll .shortcut .token {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+.homeScroll .shortcut[data-go='tools'] .token {
+  background: none;
+  outline-color: #90b396;
+}
+/* Transactions: a dated day card whose entries hang on one stitched thread. */
+.day {
+  padding: 13px 16px 5px;
+}
+.day h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 0 4px;
+  padding-bottom: 10px;
+  border-bottom: 1.4px dashed var(--line);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.day h3 span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.day h3 b {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.day .entry {
+  position: relative;
+  min-height: 62px;
+  padding: 9px 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.day .entry + .entry {
+  border-top: 0;
+}
+.day .entry + .entry::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: -11px;
+  height: 22px;
+  border-left: 1.4px dashed #90b396;
+}
+.day .entry > b {
+  margin-left: auto;
+  font-size: 14.5px;
+}
+.entryFlow {
+  position: absolute;
+  left: 27px;
+  top: calc(50% + 5px);
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #e7824f;
+  color: white;
+  box-shadow: 0 0 0 2px var(--paper, white);
+}
+.entryFlow.in {
+  background: #1f7a55;
+}
+.entryFlow svg {
+  stroke-width: 3;
+}

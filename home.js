@@ -123,17 +123,20 @@ function tabs(active = 'Home') {
  ${tab('wallet', 'Account')}${tab('people', 'People')}</nav>`;
 }
 function transactions(data, hide, unit) {
-  const day = (name, items, start) =>
-    `<section class="day"><h3>${name}</h3>${items
+  const number = (value) => Number(value.replace(/[+,]/g, '').replace('−', '-'));
+  const day = (name, date, items, start) => {
+    const net = items.reduce((n, item) => n + number(item[3]), 0);
+    return `<section class="day"><h3>${name}<span>${date}</span><b>${hide ? '••••••' : (net < 0 ? '−' : '+') + Math.abs(net).toLocaleString('en-US') + ' ' + unit}</b></h3>${items
       .map(([ico, label, acc, value, tint], i) => {
         const income = value.startsWith('+');
         const entry=tx.homeEntry(ico,label,acc,value,start?'16 Dec':'17 Dec');
-        return `<button class="entry" data-go="${tx.action(()=>tx.receipt(entry))}">${smallIcon(entry.meta.category?.ico||ico, tint)}<div>${label}<small>${acc}</small></div><div><b class="${income ? 'positive' : ''}">${hide ? '••••••' : value + ' ' + unit}</b><small>${['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][start + i]}</small></div></button>`;
+        return `<button class="entry" data-go="${tx.action(()=>tx.receipt(entry))}">${smallIcon(entry.meta.category?.ico||ico, tint)}<i class="entryFlow ${income ? 'in' : ''}">${icon(income ? 'incoming' : 'outgoing', 10)}</i><div>${label}<small>${acc} · ${['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][start + i]}</small></div><b class="${income ? 'positive' : ''}">${hide ? '••••••' : value + ' ' + unit}</b></button>`;
       })
       .join('')}</section>`;
+  };
   return (
-    day('Today', data.items.slice(0, 2), 0) +
-    (data.items.length > 2 ? day('Yesterday', data.items.slice(2), 2) : '')
+    day('Today', 'Thu 17 Dec', data.items.slice(0, 2), 0) +
+    (data.items.length > 2 ? day('Yesterday', 'Wed 16 Dec', data.items.slice(2), 2) : '')
   );
 }
 function shortcut(id) {

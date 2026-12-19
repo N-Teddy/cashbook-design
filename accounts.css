@@ -94,8 +94,7 @@ button.mini {
 .aDetailName,
 .aFee,
 .aSwitch,
-.aFilterChoice,
-.aPair {
+.aFilterChoice {
   display: flex;
   align-items: center;
 }
@@ -485,34 +484,6 @@ button.mini {
 .acct .aStatement strong {
   letter-spacing: -0.3px;
 }
-.acct .aPick {
-  gap: 8px;
-}
-.aPick .aDirection {
-  font-size: 12px;
-  color: var(--muted);
-  width: 32px;
-}
-.aPick .aIdentity {
-  flex: 1;
-  font-size: 13.5px;
-  gap: 7px;
-}
-.aPick .aIdentity .token {
-  width: 32px;
-  height: 32px;
-}
-.aPick .aIdentity small {
-  font-size: 10px;
-}
-.aPick > span:nth-last-child(2) {
-  font-size: 12px;
-  max-width: 34%;
-  text-align: right;
-}
-.aPick > svg:last-child {
-  margin-left: 0;
-}
 .acct .pMoney {
   margin: 17px 0;
 }
@@ -528,29 +499,12 @@ button.mini {
   color: var(--green);
   font-size: 13px;
 }
-.aPair {
-  justify-content: center;
-  gap: 15px;
-  margin: 27px 0 17px;
-}
-.aPair .token {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-}
-.aPair .token svg {
-  width: 26px;
-  height: 26px;
-}
 .aCenter {
   text-align: center;
   margin-bottom: 22px;
 }
 .aCenter small {
   margin-top: 8px;
-}
-.aCompare > .pBody > .aIdentity {
-  margin: 30px 0 15px;
 }
 .acct .aCompare .pMoney {
   margin-bottom: 9px;
@@ -566,4 +520,405 @@ button.mini {
   margin: 8px auto;
   font-weight: 600;
   font-size: 14px;
+}
+
+/* Accounts redesign: a jade passbook hero, ticket-style account cards and stitched threads.
+   Scoped to .acRoot: Funds, Shared funds, Places and others share .acRoot and the class names above. */
+.acRoot .pHead h1 em:after {
+  inset: auto -4px -5px;
+}
+.acRoot .spot {
+  margin: 0 auto 14px;
+}
+.acRoot .aBalance {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 4px;
+  padding: 19px 21px 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #357f64, #114534);
+  box-shadow: 0 4px 0 #0d392e;
+}
+.acRoot .aBalance::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #a9d1b33d;
+  border-radius: 19px;
+  pointer-events: none;
+}
+.acRoot .aBalance .totalArt {
+  right: 16px;
+  top: 38px;
+  width: 54px;
+}
+.acRoot .aBalance .aTop {
+  gap: 10px;
+}
+.acEye {
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e0eee1;
+}
+.acWho + .aTop {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1.4px dashed #ffffff3d;
+}
+.acWho {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  color: #fff7dc;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+.acWho > span {
+  flex: 1;
+  min-width: 0;
+}
+.acRoot .acWho small {
+  margin-top: 2px;
+  color: #bcd6a7;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.acWho > svg:last-child {
+  flex: none;
+  color: #bcd6a7;
+}
+.acPic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-style: normal;
+}
+.acWho .accountArt,
+.acWho .acPic,
+.aPick .accountArt,
+.aPick .acPic,
+.acRoute .accountArt,
+.acRoute .acPic {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #e3eddb;
+  color: #174c3c;
+}
+.acRoot .aBar {
+  height: 11px;
+  gap: 3px;
+  margin: 17px 0 13px;
+  background: none;
+  overflow: visible;
+}
+.acRoot .aBar i {
+  min-width: 6px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.acRoot .aBar::after {
+  content: '';
+  flex: 1;
+  border-radius: 6px;
+  background: #ffffff2b;
+}
+.acRoot .aLegend {
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.acRoot .aLegend > div {
+  flex: 1;
+  width: auto;
+  padding: 9px 11px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff14;
+}
+.acRoot .aExpand,
+.acRoot .aParts {
+  border-top: 1.4px dashed #ffffff3d;
+}
+.acRoot .aPart > i {
+  border-radius: 50%;
+}
+.acRoot .aDefault {
+  flex: none;
+  background: #fff2cd;
+  color: #8a5410;
+}
+.acRoot .aBalance .aDefault,
+.acRoot .acRootHero .aDefault {
+  background: #ffca62;
+  color: #5c3608;
+}
+/* Account cards: a tinted stub with the account's picture, perforated from the details. */
+.acRoot .aCard {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.acStub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  border-right: 1.6px dashed #17392f33;
+  font-style: normal;
+}
+.acStub::before,
+.acStub::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.acStub::before {
+  top: -7px;
+}
+.acStub::after {
+  bottom: -7px;
+}
+.acStub .accountArt {
+  width: 48px;
+  height: 48px;
+}
+.acMain {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px 12px 16px;
+}
+.acMain .aTop {
+  gap: 8px;
+}
+.acMain .aName {
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acRoot .acMain > small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+.acRoot .aCard .aFoot {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.acEmpty {
+  padding: 26px 15px 22px;
+  text-align: center;
+}
+.acEmpty .spot {
+  width: 196px;
+}
+.acEmpty h2 {
+  font-size: 21px;
+}
+.acEmpty p {
+  margin-bottom: 0;
+}
+.aSheet .acEmpty {
+  padding-top: 4px;
+}
+.aSheet .acEmpty .spot {
+  width: 132px;
+}
+/* Account detail */
+.acRoot .aActions {
+  gap: 0;
+  margin: 18px 0 10px;
+}
+.acRoot .aActions .shortcut {
+  gap: 9px;
+  padding: 4px 0;
+  background: none;
+  box-shadow: none;
+}
+.acRoot .aActions .shortcut .token {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+}
+.acThread {
+  position: relative;
+}
+.acThread::before {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 34px;
+  bottom: 34px;
+  border-left: 1.4px dashed #90b396;
+}
+.acRoot .acThread .pRow {
+  position: relative;
+  border-top: 0;
+}
+.acRoot .pRow .token,
+.acRoot .aSheet .pOption .token,
+.acRoot .aIdentity .token {
+  border-radius: 50%;
+}
+.acRoot .pLine + .pLine,
+.acRoot .aSheet .pOption + .pOption,
+.acRoot .aPick + .aPick,
+.acRoot .aFilterChoice + .aFilterChoice {
+  border-top: 1.4px dashed var(--line);
+}
+.acRoot .aSheet .pRow .aIdentity {
+  flex: 1;
+}
+.acRoot .pTray > .token,
+.acRoot .oReceipt > .token {
+  border-radius: 50%;
+  outline: 1.4px dashed color-mix(in srgb, currentColor 34%, transparent);
+  outline-offset: 4px;
+}
+/* Forms and outcomes */
+.acRoot .kinds {
+  margin-top: 14px;
+}
+.acRoot .acRootHero {
+  margin: 2px 0 6px;
+}
+.acRoot div.acRootHero {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.acRoot .acRootHero small {
+  font-size: 12.5px;
+}
+.acRootHero .acPic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #dcebd3;
+  color: #174c3c;
+}
+.acRoot .aPreview .token {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  outline: 1.4px dashed #90b396;
+  outline-offset: 5px;
+}
+.acRoot .aSuccess {
+  padding: 30px 5px 18px;
+}
+.acRoot .aSuccess .spot {
+  width: 226px;
+  margin-bottom: 20px;
+}
+.acRoute {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 252px;
+  margin: 24px auto 16px;
+}
+.acRoute .accountArt,
+.acRoute .acPic {
+  width: 64px;
+  height: 64px;
+  background: var(--stage, #e1ebd9);
+}
+.acRoute > :last-child {
+  background: #f8e8c9;
+}
+.acRoute i {
+  position: relative;
+  flex: 1;
+  border-top: 1.6px dashed #90b396;
+}
+.acRoute i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 16px;
+  height: 16px;
+  margin-left: -10px;
+  border: 2px solid #ffca62;
+  border-radius: 50%;
+  background: #f4a83f;
+  box-shadow: 0 2px 0 #c37227;
+}
+.acRoute i::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -5.5px;
+  width: 8px;
+  height: 8px;
+  border: solid #5f9778;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.acRoot .aDelta {
+  position: relative;
+  margin: 22px 0;
+}
+.acRoot .aDelta::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed currentColor;
+  border-radius: 17px;
+  opacity: 0.28;
+}
+/* Transfer: the two accounts sit on one thread, source above destination. */
+.acRoot .aPick {
+  min-height: 76px;
+  gap: 13px;
+}
+.acRoot .aPick .accountArt,
+.acRoot .aPick .acPic {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--stage, #e1ebd9);
+}
+.acRoot .aPick + .aPick > :first-child {
+  background: #f8e8c9;
+}
+.acRoot .aPick > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 15.5px;
+}
+.acRoot .aPick small:first-child {
+  margin: 0 0 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.acRoot .aPick > svg {
+  color: var(--muted);
+}
+.acThread:has(.aPick)::before {
+  left: 38px;
+  top: 38px;
+  bottom: 38px;
+}
+.acRoot .acRootHero.ready {
+  margin: 4px 0 18px;
 }

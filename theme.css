@@ -211,3 +211,14 @@ body.night .phone .profile:hover {
   background: #29483b;
   border-color: #6eaa88;
 }
+body.night .phone .homeScroll > .shortcuts {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+body.night .phone .homeScroll .shortcut[data-go='tools'] .token {
+  color: #b9d2bf;
+}
+body.night .phone .shortcut .token {
+  outline-color: #ffffff30;
+}
