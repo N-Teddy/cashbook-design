@@ -322,3 +322,20 @@
 .plRoot .pBody > .link {
   width: 100%;
 }
+
+/* Places redesign (also reaches Collections, whose root carries .plRoot): round marks and
+   medallions; the stitched totals card and dashed dividers come from .acRoot. */
+.plRoot.acRoot .plMark,
+.plRoot.acRoot .token {
+  border-radius: 50%;
+}
+.plRoot.acRoot .plEmpty .token {
+  outline: 1.4px dashed #90b396;
+  outline-offset: 4px;
+}
+.plRoot.acRoot .pTotals {
+  margin-bottom: 4px;
+}
+.plRoot.acRoot .plSaved {
+  border-radius: 20px;
+}

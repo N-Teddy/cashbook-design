@@ -291,7 +291,7 @@ const collections = (() => {
         (s.filter !== 'All' ? B(s.filter + icon('close', 15), () => (s.filter = 'All'), 'plChip') : '') +
         (items.length
           ? items.map((c) => card(s, c)).join('')
-          : blank('folder', 'No collections here', 'Try another filter or status.')) +
+          : blank('search', 'No collections here', 'Try another filter or status.')) +
         (!archived
           ? btn(
               'Archived collections',
@@ -564,7 +564,7 @@ const collections = (() => {
         sectionLine('Recent transactions', 'View all', jump(s, 'coHistory')) +
         entries(s, items.slice(0, 3))
       : blank(
-          'ledger',
+          'folder',
           'No transactions yet',
           'Record a new entry or bring in transactions you’ve already saved.',
         );
@@ -1156,7 +1156,7 @@ const collections = (() => {
     };
     const html = main();
     return (
-      '<div class="pRoot acct plRoot coRoot" data-screen="' +
+      '<div class="pRoot acct plRoot coRoot acRoot" data-screen="' +
       s.screen +
       '">' +
       (s.modal

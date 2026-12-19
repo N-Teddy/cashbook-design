@@ -97,7 +97,7 @@ const tx = (() => {
     if (!pick) return body;
     const s = pick.session;
     return (
-      '<div class="pRoot organize txPicker">' +
+      '<div class="pRoot organize txPicker acRoot ogRoot">' +
       (s.screen === 'picker' ? organize.picker(s, body) : organize.surface(s)) +
       '</div>'
     );
@@ -202,7 +202,7 @@ const tx = (() => {
       (chips ? '<span class="txMini">' + chips + '</span>' : '')
     );
   }
-  const root = (body) => '<div class="pRoot acct funds txScreen">' + body + '</div>';
+  const root = (body) => '<div class="pRoot acct funds txScreen acRoot">' + body + '</div>';
   const money = (v) => (state.hidden ? '••••••' : num(v) + ' ' + state.unit);
   function summary(m, interactive = false, prefix = '') {
     if (!m) return '';
@@ -544,7 +544,7 @@ const tx = (() => {
                 review ? 'Review ' + label : 'Transaction details',
                 review ? (incoming ? 'txIncome' : 'txFilled') : 'txHistory',
               )) +
-            `<div class="fReceipt">${done ? badge('check') : r.meta.category ? markItem(r.meta.category, 27) : smallIcon(incoming ? 'incoming' : 'outgoing', 'mint')}<h2>${done ? s.kind + ' recorded' : esc(r.name)}</h2><h1>${money(r.value)}</h1></div>` +
+            `<div class="fReceipt">${done ? onStage(r.meta.category ? markItem(r.meta.category, 27) : smallIcon(incoming ? 'incoming' : 'outgoing', 'mint'), incoming ? 'in' : 'out') : r.meta.category ? markItem(r.meta.category, 27) : smallIcon(incoming ? 'incoming' : 'outgoing', 'mint')}<h2>${done ? s.kind + ' <em>recorded</em>' : esc(r.name)}</h2><h1>${money(r.value)}</h1></div>` +
             box(
               line('Account', esc(r.account.name)) +
                 line('Date', r.date) +

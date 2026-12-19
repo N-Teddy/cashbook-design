@@ -1531,3 +1531,29 @@ small {
     opacity: 0.25;
   }
 }
+
+.stageMark {
+  position: relative;
+  width: 204px;
+  margin: -8px auto 2px;
+}
+.phone .stageMark > .spot {
+  width: 100%;
+  margin: 0;
+}
+.phone .stageMark > :not(.spot) {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 88px;
+  height: 88px;
+  margin: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+  box-shadow: 0 0 0 4px var(--bg);
+  outline: 0;
+}
+.phone .stageMark > :not(.spot) svg {
+  width: 38px;
+  height: 38px;
+}

@@ -391,6 +391,21 @@ Object.assign(spots, {
   <g fill="#ecd39b">${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => `<circle cx="${68 + 21.5 * c}" cy="${94 + 18 * r}" r="5"/>`).join('')).join('')}</g>
   <circle cx="111" cy="112" r="9" fill="none" stroke="#e7824f" stroke-width="3"/>${coin(158, 138, 0.4, 14)}`,
 });
+// Places and Collections.
+Object.assign(spots, {
+  pin: `<path d="M40 122L80 110L120 122L160 110V146L120 158L80 146L40 158Z" fill="#fff7dc"/><path d="M80 110V146M120 122V158" stroke="#ecd39b" stroke-width="2"/>
+  <path d="M52 142Q76 126 98 138T150 126" ${stitch}/>
+  <path d="M100 42a30 30 0 0 1 30 30c0 22-30 56-30 56s-30-34-30-56a30 30 0 0 1 30-30Z" fill="#0d392e"/>
+  <path d="M100 37a30 30 0 0 1 30 30c0 22-30 56-30 56s-30-34-30-56a30 30 0 0 1 30-30Z" fill="url(#jade)"/>
+  <circle cx="100" cy="67" r="13" fill="#c37227"/><circle cx="100" cy="65" r="13" fill="#ffca62"/><circle cx="100" cy="65" r="7.500" fill="#f4a83f"/>${coin(154, 98, 0.36, 12)}${sparkle(50, 92, 0.5)}`,
+  album: `<path d="M44 70Q44 60 54 60H84L94 70H146Q156 70 156 80V142Q156 152 146 152H54Q44 152 44 142Z" fill="#c37227"/>
+  <g transform="rotate(-8 80 84)"><rect x="56" y="54" width="48" height="42" rx="4" fill="#fff7dc"/><rect x="61" y="59" width="38" height="25" rx="2" fill="#9ad39b"/><circle cx="90" cy="67" r="4.500" fill="#ffca62"/><path d="M61 84l12-12 10 9 7-6 9 9Z" fill="#478765"/></g>
+  <g transform="rotate(7 122 84)"><rect x="98" y="56" width="48" height="42" rx="4" fill="#fff7dc"/><rect x="103" y="61" width="38" height="25" rx="2" fill="#f6b08a"/><circle cx="114" cy="70" r="5" fill="#fff2cd"/></g>
+  <rect x="44" y="94" width="112" height="58" rx="11" fill="#f4a83f"/><rect x="44" y="90" width="112" height="57" rx="11" fill="#ffca62"/>
+  <rect x="58" y="112" width="38" height="10" rx="5" fill="#fff1b8"/>${coin(160, 140, 0.4, 14)}`,
+});
+// Any round mark (avatar, category, token) standing on the illustration stage; a corner coin marks an outcome.
+const onStage = (inner, glyph) => `<div class="stageMark">${spot(glyph ? spotCoin(glyph) : '')}${inner}</div>`;
 // A shared pot for the Shared funds balance card.
 const potArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${coin(26, 52, 0.3, -16)}${coin(49, 38, 0.38, 0)}${coin(72, 52, 0.3, 16)}<path d="M14 76H84Q84 106 49 106Q14 106 14 76Z" fill="#fff7dc"/><rect x="9" y="69" width="80" height="11" rx="5.500" fill="#f4a83f"/>${sparkle(82, 20, 0.4)}</svg>`;
 // A coin in the scene's corner saying what happened to the money: check, in, out or swap.

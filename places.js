@@ -58,7 +58,7 @@ const places = (() => {
   };
   const { action, close } = tx;
   const button = (text, fn, cls) => btn(text, action(fn), cls);
-  const root = (html) => '<div class="pRoot acct plRoot">' + html + '</div>';
+  const root = (html) => '<div class="pRoot acct plRoot acRoot">' + html + '</div>';
   const count = (n) => (n === 1 ? '1 transaction' : n + ' transactions');
   const money = (v) => (tx.context().hidden ? '••••••' : num(v) + ' ' + tx.context().unit);
   const records = (p) => tx.library().records.filter((m) => m.place === p);
@@ -380,7 +380,7 @@ const places = (() => {
     );
   }
   function entries(rows) {
-    if (!rows.length) return blank('ledger', 'No transactions here', 'Try a different period or filter.');
+    if (!rows.length) return blank('search', 'No transactions here', 'Try a different period or filter.');
     return txList(
       rows.map((m) => ({
         mark: m.category ? organize.markItem(m.category, 19) : smallIcon('ledger', 'sky'),
@@ -430,7 +430,7 @@ const places = (() => {
           action(() => (s.screen = 'plHistory')),
         ) +
         entries(rows.slice(0, 3))
-      : blank('ledger', 'No transactions yet', 'Choose this place when you record an expense or income.');
+      : blank('place', 'No transactions yet', 'Choose this place when you record an expense or income.');
     return wrap(
       heading +
         (s.created ? '<div class="plSaved">' + icon('check', 18) + 'Place added</div>' : '') +

@@ -920,3 +920,29 @@ button.mini {
 .acRoot .acctHero.ready {
   margin: 4px 0 18px;
 }
+
+/* Shared by every redesigned module (.acRoot): stitched totals card, dashed dividers, round sheet icons. */
+.acRoot .pTotals {
+  position: relative;
+  background: linear-gradient(135deg, #357f64, #114534);
+  box-shadow: 0 4px 0 #0d392e;
+}
+.acRoot .pTotals::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #a9d1b33d;
+  border-radius: 18px;
+  pointer-events: none;
+}
+.acRoot .pHalf + .pHalf {
+  border-left: 1.4px dashed #ffffff45;
+}
+.acRoot .pBox > :is(.pRow, .pOption) + :is(.pRow, .pOption),
+.acRoot .pTray .pOption + .pOption {
+  border-top: 1.4px dashed var(--line);
+}
+.acRoot .pTray .pOption .token,
+.acRoot .pBox > .pOption .token {
+  border-radius: 50%;
+}

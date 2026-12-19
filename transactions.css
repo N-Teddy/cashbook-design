@@ -174,3 +174,38 @@
 .txMini .oChip {
   max-width: 100%;
 }
+
+/* Transactions redesign: round category medallions, a stitched amount card, and the entry's
+   category on the illustration stage once it is recorded. Shared pieces come from .acRoot. */
+.txScreen.acRoot .oIcon,
+.txScreen.acRoot .token {
+  border-radius: 50%;
+}
+.txScreen.acRoot .fReceipt > :is(.oIcon, .token) {
+  width: 70px;
+  height: 70px;
+  margin-top: 8px;
+  outline: 1.4px dashed color-mix(in srgb, var(--accent, currentColor) 42%, transparent);
+  outline-offset: 5px;
+}
+.txScreen.acRoot .fReceipt .stageMark {
+  margin: 14px auto 0;
+}
+.txScreen.acRoot .pMoney {
+  border: 0;
+  border-radius: 23px;
+  box-shadow:
+    0 2px 10px #27473206,
+    0 0 0 1px #183c350b;
+}
+.txScreen.acRoot .pMoney::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed var(--line);
+  border-radius: 18px;
+  pointer-events: none;
+}
+.txScreen.acRoot .txFilter .link {
+  border-radius: 20px;
+}

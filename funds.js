@@ -365,7 +365,7 @@ const fundViews = (() => {
   const msg = (text, err = false) =>
     `<div class="pNotice ${err ? 'pError' : ''}">${icon(err ? 'warn' : 'shield', 18)}<span>${text}</span></div>`;
   const blank = (ico, h, p) =>
-    `<div class="acEmpty">${spot(ico === 'archive' ? 'crate' : 'lens')}<h2>${h}</h2><p>${p}</p></div>`;
+    `<div class="acEmpty">${spot({ archive: 'crate', ledger: 'slip', place: 'pin', folder: 'album' }[ico] || 'lens')}<h2>${h}</h2><p>${p}</p></div>`;
   const artNames = new Map(kinds.map(([name, ico]) => [ico, name.toLowerCase()]));
   const fundArt = (ico, size = 24) => (fundShapes[ico] ? fundPic(ico) : icon(ico, size));
   const mark = (f) => `<i class="token ${f.tint}">${fundArt(f.ico, 22)}</i>`;
@@ -517,7 +517,7 @@ const fundViews = (() => {
           full,
         )
       : f.rows.length
-        ? blank('ledger', 'No matching entries', 'Try a different search or filter.')
+        ? blank('search', 'No matching entries', 'Try a different search or filter.')
         : `<div class="acEmpty">${spot('sprout')}<h2>No entries yet</h2>
              <p>Your first allocation or payment will appear here.</p></div>`;
   }

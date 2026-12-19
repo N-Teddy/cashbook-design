@@ -385,7 +385,7 @@ const sharedFundViews = (() => {
           s.hidden,
           full,
         )
-      : blank('ledger', 'No entries found', 'Try a different search or filter.');
+      : blank('search', 'No entries found', 'Try a different search or filter.');
   }
   function history(s) {
     const rows = s.f.rows.filter(

@@ -389,3 +389,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Collections redesign: the net amount hangs under a stitched line; the rest comes from
+   .acRoot and the Places rules. */
+.coRoot.acRoot .coNet {
+  border-top: 1.4px dashed #ffffff45;
+}
+.coRoot.acRoot .coThumb,
+.coRoot.acRoot .coCheck {
+  border-radius: 50%;
+}
