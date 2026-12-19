@@ -513,17 +513,18 @@ const tx = (() => {
             filters(s) +
             sectionLine(rows.length === 1 ? '1 entry' : rows.length + ' entries') +
             (rows.length
-              ? box(
-                  rows
-                    .map((r) =>
-                      button(
-                        (r.meta.category ? markItem(r.meta.category) : smallIcon('ledger', 'sky')) +
-                          `<span>${esc(r.name)}<small>${esc(r.date)} · ${esc(r.account.name || r.account)}</small>${trail(r)}</span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${r.value > 0 ? '+' : '−'}${money(r.value)}</span>`,
-                        () => receipt(r),
-                        'pRow',
-                      ),
-                    )
-                    .join(''),
+              ? txList(
+                  rows.map((r) => ({
+                    mark: r.meta.category ? markItem(r.meta.category) : smallIcon('ledger', 'sky'),
+                    label: esc(r.name),
+                    sub: esc(r.account.name || r.account),
+                    more: trail(r),
+                    value: r.value,
+                    date: esc(r.date),
+                    to: action(() => receipt(r)),
+                  })),
+                  money,
+                  state.hidden,
                 )
               : blank('search', 'No matching entries', 'Clear a filter to see more entries.')),
         ),

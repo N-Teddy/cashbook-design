@@ -1385,3 +1385,149 @@ small {
 .mist {
   --stage: #dce8ee;
 }
+
+/* Pressed: controls sink a little and rows tint. The old 70% fade read as disabled. */
+.phone button {
+  transition:
+    scale 0.14s ease,
+    background-color 0.16s,
+    box-shadow 0.16s;
+  -webkit-tap-highlight-color: transparent;
+}
+.phone button:not(:disabled):active {
+  opacity: 1;
+  scale: 0.97;
+}
+.phone :is(.round, .back, .shortcut, .compose, .pAdd, .key, .who, .profile, .newCard, .mini):not(:disabled):active {
+  scale: 0.93;
+}
+.phone :is(.pBox, .day, .tray) > :is(.entry, .pRow, .pOption, .aFilterChoice):is(:hover, :active):not(:disabled) {
+  scale: 1;
+  border-radius: 12px;
+  background: #84ac8814;
+  box-shadow:
+    8px 0 0 #84ac8814,
+    -8px 0 0 #84ac8814;
+}
+.phone :is(.pBox, .day, .tray) > :is(.entry, .pRow, .pOption, .aFilterChoice):active:not(:disabled) {
+  background: #84ac8830;
+  box-shadow:
+    8px 0 0 #84ac8830,
+    -8px 0 0 #84ac8830;
+}
+.phone .kindRow:not(:disabled):active {
+  scale: 1;
+  background: #e4eede;
+}
+.phone :is(.link, .acEye, .aExpand, .tab, .acWho, .aPart):not(:disabled):active {
+  scale: 1;
+  opacity: 0.55;
+}
+.phone :is(.scrim, .open):active {
+  scale: 1;
+}
+/* Selected: an amber ring, so pictures stay readable instead of sitting on dark green. */
+.acRoot .oIcons button:is([aria-pressed='true'], :hover) {
+  background: #fff2cd;
+  color: #174c3c;
+  box-shadow: 0 0 0 2px #f4a83f;
+}
+.acRoot .aSwatches button:has(svg) {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px #f4a83f;
+}
+/* Motion. Entrances play once when a screen is opened in Preview (.enter is set by review.js),
+   never on a re-render of the same screen. */
+@property --i {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 8;
+}
+.phone :is(.tray > i:first-child, .rail) {
+  cursor: grab;
+}
+.phone :is(.tray, .rail) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter:not(.app) .body > *,
+  .enter .center > *,
+  .enter.app:not(:has(.scrim)) :is(.pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > * {
+    animation: rise 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 42ms);
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(1) {
+    --i: 0;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(2) {
+    --i: 1;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(3) {
+    --i: 2;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(4) {
+    --i: 3;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(5) {
+    --i: 4;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(6) {
+    --i: 5;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(7) {
+    --i: 6;
+  }
+  .enter :is(.body, .center, .pBody, .homeScroll, .desk, .aResults, .kinds, .shortcuts, .profiles, .rail, .aActions, .fTypes, .day) > :nth-child(8) {
+    --i: 7;
+  }
+  .enter:not(:has(.scrim)) :is(.spot, .art, .pAdd, .compose, .acRoute) {
+    animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s backwards;
+  }
+  .enter:not(:has(.scrim)) :is(.aBar i, .fProgress span) {
+    transform-origin: left;
+    animation: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s backwards;
+  }
+  .enter :is(.tray, .body > .sheet) {
+    animation: sheetUp 0.34s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .enter :is(.scrim, .body > .shade) {
+    animation: shade 0.26s;
+  }
+  body.view .phone .twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+  body.view .phone .twinkle:nth-of-type(2n) {
+    animation-delay: -1.4s;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@keyframes sheetUp {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}

@@ -122,21 +122,38 @@ function tabs(active = 'Home') {
  <button class="compose" aria-label="Add transaction" data-go="quickAdd">${icon('plus', 29)}</button>
  ${tab('wallet', 'Account')}${tab('people', 'People')}</nav>`;
 }
+// Every transaction list: entries grouped into dated cards on one stitched thread.
+// rows: { mark, label, sub, value, to, date, day, more, cls, quiet }; money(n) formats an unsigned amount.
+function txList(rows, money, hidden = false, grouped = true) {
+  const signed = (n, quiet) => (hidden || quiet || !n ? '' : n < 0 ? '−' : '+') + money(Math.abs(n));
+  const entry = (r) =>
+    `<button class="entry ${r.cls || ''}" data-go="${r.to}">${r.mark}${r.quiet ? '' : `<i class="entryFlow ${r.value > 0 ? 'in' : ''}">${icon(r.value > 0 ? 'incoming' : 'outgoing', 10)}</i>`}<div>${r.label}<small>${r.sub}</small>${r.more || ''}</div><b class="${r.value > 0 && !r.quiet ? 'positive' : ''}">${signed(r.value, r.quiet)}</b></button>`;
+  if (!grouped) return `<section class="day">${rows.map(entry).join('')}</section>`;
+  const days = [];
+  for (const r of rows) (days.at(-1)?.[0].date === r.date ? days.at(-1) : days[days.push([]) - 1]).push(r);
+  return days
+    .map(
+      (list) =>
+        `<section class="day"><h3>${list[0].date}${list[0].day ? `<span>${list[0].day}</span>` : ''}${list.length > 1 ? `<b>${signed(list.reduce((n, r) => n + r.value, 0))}</b>` : ''}</h3>${list.map(entry).join('')}</section>`,
+    )
+    .join('');
+}
 function transactions(data, hide, unit) {
-  const number = (value) => Number(value.replace(/[+,]/g, '').replace('−', '-'));
-  const day = (name, date, items, start) => {
-    const net = items.reduce((n, item) => n + number(item[3]), 0);
-    return `<section class="day"><h3>${name}<span>${date}</span><b>${hide ? '••••••' : (net < 0 ? '−' : '+') + Math.abs(net).toLocaleString('en-US') + ' ' + unit}</b></h3>${items
-      .map(([ico, label, acc, value, tint], i) => {
-        const income = value.startsWith('+');
-        const entry=tx.homeEntry(ico,label,acc,value,start?'16 Dec':'17 Dec');
-        return `<button class="entry" data-go="${tx.action(()=>tx.receipt(entry))}">${smallIcon(entry.meta.category?.ico||ico, tint)}<i class="entryFlow ${income ? 'in' : ''}">${icon(income ? 'incoming' : 'outgoing', 10)}</i><div>${label}<small>${acc} · ${['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][start + i]}</small></div><b class="${income ? 'positive' : ''}">${hide ? '••••••' : value + ' ' + unit}</b></button>`;
-      })
-      .join('')}</section>`;
-  };
-  return (
-    day('Today', 'Thu 17 Dec', data.items.slice(0, 2), 0) +
-    (data.items.length > 2 ? day('Yesterday', 'Wed 16 Dec', data.items.slice(2), 2) : '')
+  return txList(
+    data.items.map(([ico, label, acc, value, tint], i) => {
+      const entry = tx.homeEntry(ico, label, acc, value, i < 2 ? '17 Dec' : '16 Dec');
+      return {
+        mark: smallIcon(entry.meta.category?.ico || ico, tint),
+        label,
+        sub: acc + ' · ' + ['9:25 AM', '8:30 AM', '5:50 PM', '3:20 PM', '9:14 AM'][i],
+        value: Number(value.replace(/[+,]/g, '').replace('−', '-')),
+        to: tx.action(() => tx.receipt(entry)),
+        date: i < 2 ? 'Today' : 'Yesterday',
+        day: i < 2 ? 'Thu 17 Dec' : 'Wed 16 Dec',
+      };
+    }),
+    (n) => (hide ? '••••••' : n.toLocaleString('en-US') + ' ' + unit),
+    hide,
   );
 }
 function shortcut(id) {

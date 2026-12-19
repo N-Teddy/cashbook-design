@@ -593,9 +593,8 @@ const collections = (() => {
   }
   function entries(s, items, selectable = false) {
     if (!items.length) return blank('search', 'No transactions found', 'Try another search or filter.');
-    return box(
-      items
-        .map((m) => {
+    return txList(
+      items.map((m) => {
           const selected = s.selected.has(m);
           const toggle = () => {
             if (selectable) {
@@ -615,23 +614,22 @@ const collections = (() => {
             );
           };
           const other = m.collection && m.collection !== s.c;
-          return B(
-            (selectable
-              ? '<i class="coCheck ' +
-                (selected ? 'checked' : '') +
-                '">' +
-                (selected ? icon('check', 16) : '') +
-                '</i>'
+          return {
+            mark: selectable
+              ? '<i class="coCheck ' + (selected ? 'checked' : '') + '">' + (selected ? icon('check', 16) : '') + '</i>'
               : m.category
                 ? organize.markItem(m.category, 19)
-                : smallIcon('ledger', 'sky')) +
-              `<span>${esc(m.label)}<small>${esc(m.date)} · ${esc(m.account)}</small>${other ? '<small class="coOther">' + icon('folder', 13) + esc(m.collection.name) + '</small>' : ''}</span>
-        <b class="pValue ${m.value > 0 ? 'pGreen' : ''}">${m.value > 0 ? '+' : '−'}${money(m.value)}</b>`,
-            toggle,
-            'pRow',
-          );
-        })
-        .join(''),
+                : smallIcon('ledger', 'sky'),
+            label: esc(m.label),
+            sub: esc(m.account),
+            more: other ? '<small class="coOther">' + icon('folder', 13) + esc(m.collection.name) + '</small>' : '',
+            value: m.value,
+            date: esc(m.date),
+            to: action(toggle),
+          };
+        }),
+      money,
+      tx.context().hidden,
     );
   }
   const defaultFilters = { period: 'All time', kind: 'All', account: 'All accounts' };

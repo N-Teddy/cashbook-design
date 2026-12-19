@@ -481,22 +481,19 @@ const accountViews = (() => {
         a.rows.length ? 'No matches' : 'No transactions yet',
         a.rows.length ? 'Try a different period or type.' : 'Your first entry will appear here.',
       );
-    return panel(
-      rows
-        .slice(0, full ? undefined : 3)
-        .map((r) =>
-          b(
-            smallIcon(
-              r.ico,
-              r.reversed ? 'stone' : r.type === 'Transfer' ? 'sky' : r.value > 0 ? 'mint' : 'gold',
-            ) +
-              `<span>${escape(r.name)}<small>${r.date} · ${r.reversed ? 'Reversed' : r.split ? 'Split payment' : r.type}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${money(s, r.value)}</span>`,
-            fundViews.entryLink(r.fundId, r.fundRecord) || 'money:entry:' + a.rows.indexOf(r),
-            'pRow',
-          ),
-        )
-        .join(''),
-      'acThread',
+    return txList(
+      rows.slice(0, full ? undefined : 3).map((r) => ({
+        mark: smallIcon(r.ico, r.reversed ? 'stone' : r.type === 'Transfer' ? 'sky' : r.value > 0 ? 'mint' : 'gold'),
+        label: escape(r.name),
+        sub: (full ? '' : r.date + ' · ') + (r.reversed ? 'Reversed' : r.split ? 'Split payment' : r.type),
+        more: full ? tx.trail(r) : '',
+        value: r.value,
+        date: r.date,
+        to: fundViews.entryLink(r.fundId, r.fundRecord) || 'money:entry:' + a.rows.indexOf(r),
+      })),
+      (n) => money(s, n),
+      s.hidden,
+      full,
     );
   }
   function detail(s) {

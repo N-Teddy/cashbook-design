@@ -392,25 +392,29 @@ const people = (() => {
       return '<div class="pBlank"><h2>No entries yet</h2><p>Loans, repayments and gifts will appear here.</p></div>';
     const rows = p.history.filter((item) => !full || tx.matches(item[4] || item[6] || {}, s.labelsFilter));
     if (!rows.length) return '<p>No entries match these filters.</p>';
-    return `<div class="pBox">${rows
-      .slice(0, full ? undefined : 3)
-      .map((item) => {
+    return txList(
+      rows.slice(0, full ? undefined : 3).map((item) => {
         const [name, n, date, acc, record, fid] = item;
         const r = record || (item[6] ??= { name, value: n, date, account: acc, meta: tx.clone() });
         const to = fundViews.entryLink(fid, record);
         const gift = name.includes('Gift'),
           write = name === 'Write-off';
-        const body = `${smallIcon(gift ? 'gift' : write ? 'edit' : n > 0 ? 'incoming' : 'outgoing', gift ? 'lilac' : write ? 'stone' : n > 0 ? 'mint' : 'gold')}
-        <span>${name}<small>${date} · ${escape(acc)}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${n > 0 && !write ? 'pGreen' : ''}">${write || s.hidden ? '' : n > 0 ? '+' : '−'}${money(s, n)}</span>`;
-        return to
-          ? btn(body, to, 'pRow' + (record.reversed ? ' fVoid' : ''))
-          : btn(
-              body,
-              tx.action(() => tx.receipt(r)),
-              'pRow',
-            );
-      })
-      .join('')}</div>`;
+        return {
+          mark: smallIcon(gift ? 'gift' : write ? 'edit' : n > 0 ? 'incoming' : 'outgoing', gift ? 'lilac' : write ? 'stone' : n > 0 ? 'mint' : 'gold'),
+          label: name,
+          sub: (full ? '' : date + ' · ') + escape(acc),
+          more: full ? tx.trail(r) : '',
+          value: n,
+          quiet: write,
+          date,
+          to: to || tx.action(() => tx.receipt(r)),
+          cls: to && record.reversed ? 'fVoid' : '',
+        };
+      }),
+      (n) => money(s, n),
+      s.hidden,
+      full,
+    );
   }
   function historyView(s) {
     const p = s.person;

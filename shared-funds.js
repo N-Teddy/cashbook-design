@@ -364,21 +364,25 @@ const sharedFundViews = (() => {
   }
   function entries(s, rows, full = false) {
     return rows.length
-      ? box(
-          rows
-            .map((r) => {
-              const [ico, tint] = types[r.kind],
-                incoming = r.kind === 'Contribution';
-              const title = r.purpose || (r.kind === 'Withdrawal' ? r.kind : r.person.name);
-              const sub = r.kind === 'Withdrawal' && r.person ? 'To ' + r.person.name : r.kind;
-              return btn(
-                (r.kind === 'Withdrawal' ? smallIcon(ico, tint) : avatar(r.person)) +
-                  `<span>${esc(title)}<small>${esc(sub)} · ${r.date}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${incoming ? 'pGreen' : ''}">${s.hidden ? '' : incoming ? '+' : '−'}${cash(s, r.value)}</span>`,
-                'sf:entry:' + s.f.rows.indexOf(r),
-                'pRow',
-              );
-            })
-            .join(''),
+      ? txList(
+          rows.map((r) => {
+            const [ico, tint] = types[r.kind],
+              incoming = r.kind === 'Contribution';
+            const title = r.purpose || (r.kind === 'Withdrawal' ? r.kind : r.person.name);
+            const sub = r.kind === 'Withdrawal' && r.person ? 'To ' + r.person.name : r.kind;
+            return {
+              mark: r.kind === 'Withdrawal' ? smallIcon(ico, tint) : avatar(r.person),
+              label: esc(title),
+              sub: esc(sub) + (full ? '' : ' · ' + r.date),
+              more: full ? tx.trail(r) : '',
+              value: incoming ? Math.abs(r.value) : -Math.abs(r.value),
+              date: r.date,
+              to: 'sf:entry:' + s.f.rows.indexOf(r),
+            };
+          }),
+          (n) => cash(s, n),
+          s.hidden,
+          full,
         )
       : blank('ledger', 'No entries found', 'Try a different search or filter.');
   }

@@ -381,27 +381,28 @@ const places = (() => {
   }
   function entries(rows) {
     if (!rows.length) return blank('ledger', 'No transactions here', 'Try a different period or filter.');
-    return box(
-      rows
-        .map((m) =>
-          button(
-            (m.category ? organize.markItem(m.category, 19) : smallIcon('ledger', 'sky')) +
-              `<span>${esc(m.label)}<small>${esc(m.date)} · ${esc(m.account)}</small></span><b class="pValue ${m.value > 0 ? 'pGreen' : ''}">${m.value > 0 ? '+' : '−'}${money(m.value)}</b>`,
-            () =>
-              tx.receipt(
-                tx.library().sources.get(m) || {
-                  name: m.label,
-                  date: m.date,
-                  account: m.account,
-                  value: m.value,
-                  purposeType: kind(m),
-                  meta: m,
-                },
-              ),
-            'pRow',
+    return txList(
+      rows.map((m) => ({
+        mark: m.category ? organize.markItem(m.category, 19) : smallIcon('ledger', 'sky'),
+        label: esc(m.label),
+        sub: esc(m.account),
+        value: m.value,
+        date: esc(m.date),
+        to: action(() =>
+          tx.receipt(
+            tx.library().sources.get(m) || {
+              name: m.label,
+              date: m.date,
+              account: m.account,
+              value: m.value,
+              purposeType: kind(m),
+              meta: m,
+            },
           ),
-        )
-        .join(''),
+        ),
+      })),
+      money,
+      tx.context().hidden,
     );
   }
   const modal = (s, name) =>

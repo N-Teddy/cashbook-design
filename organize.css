@@ -2,7 +2,7 @@
 .organize .pHead {margin-bottom:20px}
 .organize .pHead h1 {font-size:24px}
 .organize .pHead .round + h1 {letter-spacing:-1px}
-.organize .pBody:has(+.pAdd){ margin-bottom:101px; padding-bottom:18px; mask-image:linear-gradient(#000 calc(100% - 22px), transparent)}
+.organize .pBody:has(+.pAdd){ padding-bottom:112px}
 .organize .pAdd {bottom:40px}
 .organize .pAdd svg {stroke-width:2.3}
 .organize .pBody>.pHead+.pFind {margin-top:0}

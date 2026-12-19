@@ -364,14 +364,20 @@ const fundViews = (() => {
   const opt = (ico, title, desc, to, tint = 'mint') => row(smallIcon(ico, tint), title, desc, to);
   const msg = (text, err = false) =>
     `<div class="pNotice ${err ? 'pError' : ''}">${icon(err ? 'warn' : 'shield', 18)}<span>${text}</span></div>`;
-  const blank = (ico, h, p) => `<div class="oEmpty">${smallIcon(ico, 'mint')}<h2>${h}</h2><p>${p}</p></div>`;
+  const blank = (ico, h, p) =>
+    `<div class="acEmpty">${spot(ico === 'archive' ? 'crate' : 'lens')}<h2>${h}</h2><p>${p}</p></div>`;
   const artNames = new Map(kinds.map(([name, ico]) => [ico, name.toLowerCase()]));
-  const fundArt = (ico, size = 24) =>
-    artNames.has(ico)
-      ? `<img class="fArt" src="images/funds/${artNames.get(ico)}.png" alt="">`
-      : icon(ico, size);
+  const fundArt = (ico, size = 24) => (fundShapes[ico] ? fundPic(ico) : icon(ico, size));
   const mark = (f) => `<i class="token ${f.tint}">${fundArt(f.ico, 22)}</i>`;
-  const emptyArt = '<img class="fEmptyArt" src="images/funds/empty.png" alt="">';
+  // The fund's picture and name, for heroes and cards; custom icons fall back to a plain glyph.
+  const pic = (f) => (fundShapes[f.ico] ? fundPic(f.ico) : `<i class="acPic">${icon(f.ico, 26)}</i>`);
+  const named = (f, sub) => `<span><span class="aName">${esc(f.name) || 'New fund'}</span><small>${sub}</small></span>`;
+  // Outcome scene: the fund on the stage, with a coin saying what happened to the money.
+  const scene = (f, glyph) =>
+    spot(
+      `<g transform="translate(52 36) scale(.96)">${fundShapes[f.ico] || `<circle cx="50" cy="54" r="38" fill="#0d392e"/><circle cx="50" cy="50" r="38" fill="url(#jade)"/><g transform="translate(28 28)" style="color:#fff7dc">${icon(f.ico, 44)}</g>`}</g>` +
+        spotCoin(glyph),
+    );
   const star = '<span class="aDefault">' + icon('star', 12) + 'Default</span>';
   const count = (s, f) => accounts(s).filter((a) => held(a, f) > 0).length;
   const countText = (n) => (n === 1 ? '1 account' : n + ' accounts');
@@ -409,10 +415,12 @@ const fundViews = (() => {
       )
       .join('');
     return `<section class="aBalance fHero">
-      <div class="aTop"><button data-go="fund:hide">${f ? 'Fund balance' : 'Allocated money'}${icon(hidden ? 'hide' : 'eye', 17)}</button><span>${f ? countText(count(s, f)) : active(s).length + ' fund' + (active(s).length === 1 ? '' : 's')}</span></div>
+      ${f ? btn(pic(f) + named(f, kinds[f.type][0] + (f.default ? ' · Default fund' : '')) + icon('next', 16), 'fInfo', 'acWho') : ''}
+      <div class="aTop"><button class="acEye" aria-label="${hidden ? 'Show' : 'Hide'} balances" data-go="fund:hide">${f ? 'Fund balance' : 'Allocated money'}${icon(hidden ? 'hide' : 'eye', 17)}</button><span>${f ? countText(count(s, f)) : active(s).length + ' fund' + (active(s).length === 1 ? '' : 's')}</span></div>
       ${big(s, used)}
       ${hidden ? '' : f ? progress(s, f, true) : `<div class="aBar"><i style="width:${money ? (100 * used) / money : 0}%"></i></div><div class="aLegend ${money >= 1000000000 ? 'fLong' : ''}">${legend('Total balance', money)}${legend('Unallocated', money - used)}</div>`}
-      ${!hidden && used ? `${s.open ? `<div class="aParts"><h3>${f ? 'Held in' : 'Allocated by account'}</h3>${rows}</div>` : ''}<button class="aExpand" aria-expanded="${s.open}" data-go="fund:expand">${s.open ? 'Hide' : 'View'} account breakdown${icon('down', 16)}</button>` : ''}</section>`;
+      ${!hidden && used ? `${s.open ? `<div class="aParts"><h3>${f ? 'Held in' : 'Allocated by account'}</h3>${rows}</div>` : ''}<button class="aExpand" aria-expanded="${s.open}" data-go="fund:expand">${s.open ? 'Hide' : 'View'} account breakdown${icon('down', 16)}</button>` : ''}
+      ${f || used >= 1e9 ? '' : envelopeArt}</section>`;
   }
   function cards(s, archived = false) {
     const list = s.list
@@ -429,15 +437,15 @@ const fundViews = (() => {
       list
         .map((f) =>
           btn(
-            `<span class="aTop">${mark(f)}<span class="fName">${esc(f.name)}${f.default ? star : ''}<small>${count(s, f) ? countText(count(s, f)) : archived ? 'Archived' : 'No money yet'}</small></span>${big(s, balance(s, f), 16, 126)}${icon('next', 15)}</span>` +
-              progress(s, f),
+            `<i class="acStub ${f.tint}">${pic(f)}</i><span class="acMain"><span class="aTop"><span class="aName">${esc(f.name)}</span>${f.default ? star : ''}</span><small>${count(s, f) ? countText(count(s, f)) : archived ? 'Archived' : 'No money yet'}</small>
+            <span class="aFoot">${big(s, balance(s, f), 21, 120)}</span>${progress(s, f)}</span>`,
             'fund:open:' + f.id,
             'aCard',
           ),
         )
         .join('') ||
       blank(
-        'search',
+        archived ? 'archive' : 'search',
         archived ? 'No archived funds' : 'No matching funds',
         archived ? 'Archived funds will appear here.' : 'Try another name or fund type.',
       ) + link('Back to funds', 'funds')
@@ -445,7 +453,7 @@ const fundViews = (() => {
   }
   function overview(s) {
     const main = head(
-      'My money',
+      'My <em>money</em>',
       '',
       round('search', 'Search funds', 'fSearch') + round('dotsMore', 'Fund tools', 'fTools'),
     );
@@ -461,8 +469,8 @@ const fundViews = (() => {
               icon('sliders', 16) + (s.filter === 'All' ? 'Filter' : s.filter),
               'fFilter',
             ) + `<div class="aResults">${cards(s)}</div>`
-          : `<div class="oEmpty fFirst">
-              ${emptyArt}
+          : `<div class="acEmpty fFirst">
+              ${spot('envelopes')}
               <h2>Give your money a purpose</h2>
               <p>Set money aside for rent, emergencies or a trip. It stays in your accounts.</p>
             </div>` + btn('Create your first fund', 'fund:new')),
@@ -488,36 +496,33 @@ const fundViews = (() => {
             .includes(s.q.toLowerCase())),
     );
     return rows.length
-      ? box(
-          rows
-            .slice(0, full ? undefined : 3)
-            .map((r) =>
-              btn(
-                (r.person
-                  ? people.avatar(r.person)
-                  : smallIcon(
-                      r.kind === 'Transfer' ? 'swap' : r.value > 0 ? 'incoming' : 'outgoing',
-                      r.reversed ? 'stone' : r.value > 0 ? 'mint' : 'gold',
-                    )) +
-                  `<span>${esc(r.name)}<small>${esc(r.date)} · ${r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')}</small>${full ? tx.trail(r) : ''}</span><span class="pValue ${r.value > 0 ? 'pGreen' : ''}">${s.hidden ? '' : r.value > 0 ? '+' : '−'}${cash(s, r.value)}</span>`,
-                'fund:record:' + f.rows.indexOf(r),
-                'pRow' + (r.reversed ? ' fVoid' : ''),
-              ),
-            )
-            .join(''),
+      ? txList(
+          rows.slice(0, full ? undefined : 3).map((r) => ({
+            mark: r.person
+              ? people.avatar(r.person)
+              : smallIcon(
+                  { Transfer: 'swap', Allocation: 'coin', Release: 'open' }[r.kind] || (r.value > 0 ? 'wallet' : 'basket'),
+                  r.reversed ? 'stone' : r.value > 0 ? 'mint' : 'gold',
+                ),
+            label: esc(r.name),
+            sub: (full ? '' : esc(r.date) + ' · ') + (r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')),
+            more: full ? tx.trail(r) : '',
+            value: r.value,
+            date: esc(r.date),
+            to: 'fund:record:' + f.rows.indexOf(r),
+            cls: r.reversed ? 'fVoid' : '',
+          })),
+          (n) => cash(s, n),
+          s.hidden,
+          full,
         )
       : f.rows.length
         ? blank('ledger', 'No matching entries', 'Try a different search or filter.')
-        : `<div class="oEmpty">${emptyArt}<h2>No entries yet</h2>
+        : `<div class="acEmpty">${spot('sprout')}<h2>No entries yet</h2>
              <p>Your first allocation or payment will appear here.</p></div>`;
   }
   function detail(s) {
     const f = s.f;
-    const name = btn(
-      `<span class="aIdentity">${mark(f)}<span>${esc(f.name)}<small>${kinds[f.type][0]}</small></span></span>${f.default ? star : ''}${icon('next', 17)}`,
-      'fInfo',
-      'aDetailName',
-    );
     const buttons = [
       ['plus', 'Add money', 'mint', 'fAdd'],
       ['outgoing', 'Spend', 'gold', 'fund:begin:spend'],
@@ -530,7 +535,6 @@ const fundViews = (() => {
         f.archived ? 'fArchived' : 'funds',
         f.archived ? '' : round('dotsMore', 'Fund options', 'fOptions'),
       ) +
-        name +
         hero(s, f) +
         (f.archived ? msg('Restore this fund to use it again.') : tools) +
         (f.rows.length ? sectionLine('Recent activity', 'See all' + icon('next', 15), 'fHistory') : '') +
@@ -609,12 +613,7 @@ const fundViews = (() => {
     const d = s.draft;
     return wrap(
       head(s.editing ? 'Edit fund' : 'New fund', s.editing ? 'fOptions' : 'fType') +
-        btn(
-          `<span class="aIdentity">${mark(d)}<span>${esc(d.name) || 'Choose appearance'}<small>Icon and colour</small></span></span>` +
-            icon('palette', 21),
-          'fStyle',
-          'aStyle',
-        ) +
+        btn(pic(d) + named(d, 'Icon and colour') + icon('palette', 20), 'fStyle', 'acctHero') +
         field('Fund name', 'name', d.name, 'e.g. School fees') +
         choice('Fund type', fundArt(kinds[d.type][1]), kinds[d.type][0], 'fund:retype') +
         field('Notes · Optional', 'notes', d.notes, 'What are you setting money aside for?') +
@@ -767,11 +766,10 @@ const fundViews = (() => {
       }[id];
     return wrap(
       head(heading, initial ? 'fStart' : external(s) ? 'fDetail' : k === 'allocate' ? 'fAdd' : 'fMove') +
-        row(
-          mark(fund),
-          esc(fund.name),
-          initial ? 'New fund' : cash(s, balance(s, f)) + ' in fund',
+        btn(
+          pic(fund) + named(fund, initial ? 'New fund' : cash(s, balance(s, f)) + ' in fund') + icon('next', 17),
           initial ? 'fund:editor' : 'fund:select',
+          'acctHero',
         ) +
         moneyInput(s, 'amount', 'Amount', deposit ? 0 : maxAmount(s)) +
         (error ? msg(error, true) : '') +
@@ -953,7 +951,7 @@ const fundViews = (() => {
                         : 'transfer'),
             initial && !v ? 'fStart' : formId(s),
           )) +
-        `<div class="fReceipt">${done ? badge('check') : mark(d)}<h2>${done ? flow[4] : esc(d.name)}</h2>${big(s, v)}<small>${done ? esc(d.name) : flow[0]}</small></div>` +
+        `<div class="fReceipt">${done ? scene(d, { allocate: 'in', deposit: 'in', spend: 'out', release: 'out', initial: 'check' }[k] || 'swap') : mark(d)}<h2>${done ? flow[4] : esc(d.name)}</h2>${big(s, v)}<small>${done ? esc(d.name) : flow[0]}</small></div>` +
         box(info) +
         (done
           ? ''
@@ -1137,7 +1135,7 @@ const fundViews = (() => {
       case 'fInfo':
         return wrap(
           head('Fund information', 'fDetail') +
-            `<div class="aPreview">${mark(f)}${esc(f.name)}</div>` +
+            `<div class="acctHero">${pic(f)}${named(f, kinds[f.type][0])}${f.default ? star : ''}</div>` +
             box(
               line('Type', kinds[f.type][0]) +
                 line('Balance', cash(s, balance(s, f))) +
@@ -1453,7 +1451,7 @@ const fundViews = (() => {
   function view(id, demo) {
     const s = state(id, demo.base, demo.large);
     s.unit = demo.unit;
-    return `<div class="pRoot acct funds">${screen(s, id)}</div>`;
+    return `<div class="pRoot acct funds acRoot fRoot">${screen(s, id)}</div>`;
   }
   function begin(s, kind) {
     const f = s.f;

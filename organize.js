@@ -203,8 +203,7 @@ const organize = (() => {
   }
   function timeline(s,rows){
     if(!rows.length)return empty('ledger','No entries yet','Entries with this '+noun(s)+' will appear here.');
-    return `<div class="pBox">${rows.map(r=>button(markItem(r.category||{ico:'ledger',color:colors[11]},20)+
-      `<span>${esc(r.label)}<small>${r.date} · ${esc(r.account)}</small></span><span class="pValue ${r.value>0?'pGreen':''}">${s.hidden?'':r.value>0?'+':'−'}${money(s,r.value)}</span>`,'record:'+s.records.indexOf(r),'pRow')).join('')}</div>`;
+    return txList(rows.map(r=>({mark:markItem(r.category||{ico:'ledger',color:colors[11]},20),label:esc(r.label),sub:esc(r.account),value:r.value,date:r.date,to:'org:record:'+s.records.indexOf(r)})),n=>money(s,n),s.hidden);
   }
   function detail(s,history=false){
     const x=s.item;

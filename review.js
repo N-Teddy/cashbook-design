@@ -8,7 +8,8 @@ let current = Object.hasOwn(pages, initialScreen) ? initialScreen : 'daily',
   mode = 'gallery',
   account = 1,
   fromSettings = false,
-  stackIds = [];
+  stackIds = [],
+  shown = null;
 let previewTheme = (() => {
   try {
     return localStorage.getItem('cashbook-preview-theme') === 'Dark' ? 'Dark' : 'Light';
@@ -115,6 +116,8 @@ function render() {
     `<div class="headerActions">${themeButton}${modeButton}</div>`;
   document.body.className = mode + (previewTheme === 'Dark' ? ' night' : '');
   bindGroupBar();
+  // What sat under an open sheet or drawer, so closing it does not replay the screen's entrance.
+  const under = main.querySelector('.preview .phone :is(.pUnder, .surface[inert])')?.innerHTML;
   if (mode === 'gallery') {
     main.innerHTML = `<div class="grid">${group.ids.map((id, i) => `<div class="card">${btn(`<span>${num(all.indexOf(id))}</span>${pages[id].name}${icon('expand', 17)}`, id, 'caption')}${device(id)}<button class="open" data-go="${id}" aria-label="Preview ${pages[id].name}"></button></div>`).join('')}</div>`;
   } else {
@@ -171,11 +174,15 @@ function render() {
   document.querySelectorAll('.gallery article').forEach((el) => (el.inert = true));
   if (mode === 'view') {
     if(!tx.bind()) bindApp();
+    const phone = main.querySelector('.preview .phone');
+    if (current !== shown && !(under && phone.innerHTML.includes(under))) phone.classList.add('enter');
+    bindDrag(phone);
   }
   else {
     const recent = main.querySelector('[data-id="recent"] .homeScroll');
     if (recent) recent.scrollTop = 9999;
   }
+  shown = mode === 'view' ? current : null;
   resize();
   window.scrollTo(0, 0);
   if (mode === 'gallery' && group.ids.indexOf(current) > 0)
@@ -183,6 +190,55 @@ function render() {
       .querySelector('[data-id="' + current + '"]')
       .closest('.card')
       .scrollIntoView({ block: 'nearest' });
+}
+// Sheets follow the pointer (drag down to dismiss, release early to spring back); rails scroll by dragging.
+function bindDrag(phone) {
+  const tray = phone.querySelector('.tray'),
+    scrim = phone.querySelector('.scrim[data-go]');
+  if (tray && scrim) {
+    let from = null;
+    tray.onpointerdown = (e) => {
+      if (e.button || tray.scrollTop || e.target.closest('button, input, label, select')) return;
+      from = e.clientY;
+      tray.setPointerCapture(e.pointerId);
+    };
+    tray.onpointermove = (e) => {
+      if (from === null) return;
+      const dy = Math.max(0, e.clientY - from) / getComputedStyle(document.documentElement).getPropertyValue('--scale');
+      tray.style.cssText = `animation:none;transition:none;translate:0 ${dy}px`;
+      scrim.style.cssText = `animation:none;opacity:${1 - dy / tray.offsetHeight}`;
+    };
+    tray.onpointerup = tray.onpointercancel = (e) => {
+      if (from === null) return;
+      const close = e.type === 'pointerup' && e.clientY - from > 90;
+      from = null;
+      tray.style.cssText = `animation:none;transition:translate .2s ease-out;translate:0 ${close ? '100%' : 0}`;
+      scrim.style.cssText = `animation:none;transition:opacity .2s;opacity:${close ? 0 : 1}`;
+      if (close) setTimeout(() => scrim.click(), 200);
+    };
+  }
+  for (const rail of phone.querySelectorAll('.rail')) {
+    let x = null,
+      moved = 0;
+    rail.onpointerdown = (e) => {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      x = e.clientX;
+      moved = 0;
+    };
+    rail.onpointermove = (e) => {
+      if (x === null) return;
+      moved += Math.abs(e.clientX - x);
+      rail.style.scrollSnapType = 'none';
+      rail.scrollLeft -= e.clientX - x;
+      x = e.clientX;
+    };
+    rail.onpointerup = rail.onpointerleave = () => {
+      x = null;
+      rail.style.scrollSnapType = '';
+    };
+    // A drag is not a tap on the card under the pointer.
+    rail.addEventListener('click', (e) => moved > 6 && e.stopPropagation(), true);
+  }
 }
 function resize() {
   const first = document.querySelector('.frame');

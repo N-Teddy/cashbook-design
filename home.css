@@ -421,16 +421,16 @@
   color: var(--green);
   font-weight: 800;
 }
-.app .tab[aria-current] svg {
-  fill: currentColor;
+.app .tab svg {
+  box-sizing: content-box;
+  margin: -4px 0;
+  padding: 4px 15px;
+  border-radius: 16px;
+  transition: background-color 0.2s;
 }
-.app .tab[aria-current]::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  background: currentColor;
-  border-radius: 50%;
-  margin-top: 1px;
+.app .tab[aria-current] svg {
+  background: #d9e9d6;
+  stroke-width: 2.3;
 }
 .compose {
   width: 60px;
@@ -976,19 +976,50 @@
 .day .entry + .entry {
   border-top: 0;
 }
-.day .entry + .entry::before {
+.day .entry > :first-child {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.day .entry > div {
+  flex: 1;
+  min-width: 0;
+}
+.day .entry::before,
+.day .entry::after {
   content: '';
   position: absolute;
   left: 19px;
-  top: -11px;
-  height: 22px;
   border-left: 1.4px dashed #90b396;
+}
+.day .entry::before {
+  top: 0;
+  bottom: 50%;
+}
+.day .entry::after {
+  top: 50%;
+  bottom: 0;
+}
+.day > .entry:first-of-type::before,
+.day > .entry:last-of-type::after {
+  content: none;
+}
+.day .entry > b {
+  white-space: nowrap;
+}
+.entry.fVoid > b {
+  color: var(--muted);
+  text-decoration: line-through;
 }
 .day .entry > b {
   margin-left: auto;
   font-size: 14.5px;
 }
 .entryFlow {
+  z-index: 2;
   position: absolute;
   left: 27px;
   top: calc(50% + 5px);

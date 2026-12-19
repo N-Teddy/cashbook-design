@@ -22,9 +22,7 @@ button.mini {
   font-size: 28px;
 }
 .acct .aList .pBody {
-  padding: 0 20px 18px;
-  margin-bottom: 79px;
-  mask-image: linear-gradient(black calc(100% - 18px), transparent);
+  padding: 0 20px 96px;
 }
 .acct .aList .pBody > .link,
 .aResults > .link {

@@ -93,8 +93,7 @@
     0 0 0 4px var(--bg);
 }
 .pBody:has(+ .pAdd):has(> .pBox) {
-  margin-bottom: 76px;
-  mask-image: linear-gradient(black calc(100% - 14px), transparent);
+  padding-bottom: 92px;
 }
 .pBody:has(+ .pAdd) > .pBox .pRow {
   min-height: 67px;

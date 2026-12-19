@@ -6,9 +6,6 @@ button.aPart {
 .funds [hidden] {
   display: none;
 }
-.funds .aList .pBody {
-  padding-bottom: 72px;
-}
 .funds .aList .pBody:has(.fFirst) {
   padding-bottom: 8px;
   mask-image: none;
@@ -42,9 +39,6 @@ button.aPart {
 }
 .funds .aList .aTabs {
   padding: 11px 0 6px;
-}
-.funds .aList .pBody {
-  mask-image: linear-gradient(black calc(100% - 7px), transparent);
 }
 .funds .fLong {
   display: grid;
@@ -338,4 +332,76 @@ button.aPart {
 .token .fArt {
   width: 82%;
   height: 82%;
+}
+
+/* Funds redesign. The root also carries .acRoot, so the passbook hero, ticket cards, threads and
+   medallions come from the Accounts rules; only what differs is here. */
+.fRoot .aCard {
+  padding: 0;
+}
+.fRoot .aCard .fProgress {
+  margin-top: 9px;
+}
+.fRoot .token {
+  border-radius: 50%;
+}
+.fRoot .fHero .aTop > span {
+  font-size: 12px;
+}
+.fRoot .aList .fFirst {
+  padding: 14px 10px 18px;
+}
+.fRoot .fFirst .spot {
+  width: 216px;
+}
+.fRoot .fTypes {
+  gap: 11px;
+}
+.fRoot .fType {
+  padding: 16px 9px 11px;
+  border: 0;
+  box-shadow:
+    0 2px 10px #27473206,
+    0 0 0 1px #183c350b;
+}
+.fRoot .fType .accountArt {
+  width: 80px;
+  height: 80px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--stage, #e1ebd9);
+}
+.fRoot .fType:nth-child(even) .accountArt {
+  background: #f8e8c9;
+}
+.fRoot .fType small {
+  min-height: 36px;
+}
+.fRoot .field .pOption > .accountArt {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.fRoot .field .pOption {
+  border-radius: 18px;
+}
+.fRoot .fReceipt > .token {
+  width: 68px;
+  height: 68px;
+  margin-top: 8px;
+  outline: 1.4px dashed color-mix(in srgb, currentColor 34%, transparent);
+  outline-offset: 5px;
+}
+.fRoot .fReceipt .spot {
+  width: 214px;
+  margin: 2px auto 0;
+}
+.fRoot .fSplit input {
+  border-radius: 16px;
+}
+.fRoot .aList .pBody:has(.fFirst) {
+  padding-bottom: 36px;
+}
+.fRoot .aList .pBody:has(.fFirst) {
+  padding-bottom: 52px;
 }
