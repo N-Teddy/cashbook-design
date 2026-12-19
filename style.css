@@ -779,11 +779,15 @@ small {
   font-size: 13px;
   font-weight: 700;
 }
+.steps span {
+  display: flex;
+  gap: 4px;
+}
 .steps i {
-  width: 76px;
+  width: 30px;
   height: 5px;
   border-radius: 8px;
-  background: linear-gradient(to right, #448166 calc(var(--n) * 100% / 3), #dce2db 0);
+  background: linear-gradient(to right, #448166 calc(var(--p) * 100%), var(--line) 0);
 }
 .row {
   justify-content: space-between;
@@ -1164,4 +1168,74 @@ small {
   height: 0;
   background: none;
   border-top: 1.4px dashed #b4c4b4;
+}
+
+/* Setup: profile, security and first account. */
+.wreath {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 240px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.center .spot.mini {
+  width: 124px;
+  margin: -14px auto 12px;
+}
+.setup .type .accountArt,
+.acct .accountArt {
+  background: radial-gradient(circle, var(--stage, #e1ebd9) 0 30px, transparent 31px);
+}
+.setup .type:nth-child(4n + 2),
+.setup .type:nth-child(4n + 3) {
+  --stage: #f8e8c9;
+}
+.acct {
+  position: relative;
+  width: 100%;
+  min-height: 85px;
+  margin-top: 31px;
+  padding: 0 20px 0 16px;
+  justify-content: flex-start;
+  gap: 14px;
+  text-align: left;
+  border-radius: 21px;
+  background: linear-gradient(135deg, #357f64, #114534);
+  box-shadow: 0 4px 0 #0d392e;
+  color: #fff7dc;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+.acct:after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #90b396;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.acct .accountArt {
+  --stage: #dcebd3;
+  width: 60px;
+  height: 60px;
+}
+.acct span {
+  flex: 1;
+}
+.acct small {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #bcd6a7;
+}
+.acct > svg {
+  color: #bcd6a7;
+}
+.done .art {
+  width: 232px;
+  margin: 0 auto 16px;
+}
+.setup .summary > div + div {
+  border-top: 1.4px dashed var(--line);
 }

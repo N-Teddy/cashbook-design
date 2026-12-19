@@ -167,3 +167,16 @@ body.night .phone .code span:empty:after {
 body.night .phone .code.error span {
   border-color: #ffbb97;
 }
+body.night .phone.setup .type:nth-child(4n + 2),
+body.night .phone.setup .type:nth-child(4n + 3) {
+  --stage: #4b4630;
+}
+body.night .phone .steps {
+  color: var(--muted);
+}
+body.night .phone .steps i {
+  background: linear-gradient(to right, #9fe7bd calc(var(--p) * 100%), var(--line) 0);
+}
+body.night .phone .photo {
+  color: #9fe7bd;
+}

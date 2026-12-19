@@ -74,7 +74,10 @@ const rules = '<small>Use at least 8 characters, including a letter and a number
 const googleBtn = (to) => btn(google + 'Continue with Google', to, 'secondary');
 const gap = '<div class="or">or</div>';
 const action = (text, to) => btn(text + icon('arrow', 20), to);
-const step = (n) => `<div class="steps">Step ${n} of 3 <i style="--n:${n}"></i></div>`;
+const phases = ['Profile', 'Security', 'Account'];
+// One segment per phase; the current one fills as its screens advance, so the bar is never full before the end.
+const step = (n, part = 0.5) =>
+  `<div class="steps" role="img" aria-label="Step ${n} of 3: ${phases[n - 1]}">${phases[n - 1]}<span>${phases.map((_, i) => `<i style="--p:${i + 1 < n ? 1 : i + 1 === n ? part : 0}"></i>`).join('')}</span></div>`;
 const center = (content) => `<div class="center">${content}</div>`;
 const pages = {};
 const sections = [];
@@ -286,15 +289,24 @@ page(
     ) +
     foot(btn('Send a new code', 'resetcode'), link('Change email', 'forgot')),
 );
-group('Profile setup');
+group('Profile setup', 'setup');
 const arrowDown = icon('down', 18);
 const avatar = (ico = 'home') => `<div class="avatar">${tile(ico, ico === 'bag' ? 'warm' : '')}</div>`;
 const flag = (country) => `<i aria-hidden="true" class="flag">${country.flag}</i>`;
 const defaultCountry = countries.find((c) => c.code === 'CM');
 const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+spots.finger = `<circle cx="100" cy="100" r="47" fill="#0d392e"/><circle cx="100" cy="96" r="47" fill="url(#jade)"/><circle cx="100" cy="96" r="39" ${stitch}/>
+  <g transform="translate(67 62) scale(2.75)"><path d="${paths.finger}" fill="none" stroke="#ffcf70" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>${coin(156, 136, 0.46, 14)}`;
+// Sprigs, coin and sparkles framing the profile photo, in the onboarding art style.
+const wreath = `<svg class="wreath" viewBox="0 0 240 120" aria-hidden="true">
+  <ellipse class="ground" cx="120" cy="102" rx="94" ry="6"/>
+  <path d="M30 86C8 30 86 4 120 6S214 22 212 84" fill="none" stroke="#98af98" stroke-width="1.3" stroke-dasharray="4 6"/>
+  ${sprig(62, 102, 0.5, -16)}${sprig(180, 102, -0.48, 18)}${coin(206, 92, 0.4, 14)}
+  <circle cx="22" cy="60" r="2.2" fill="#46785e"/><circle cx="196" cy="16" r="2.2" fill="#dc8e36"/>
+  ${sparkle(40, 20, 0.62)}${sparkle(222, 44, 0.42, '#41815c')}</svg>`;
 function profileForm(country, photo) {
   const upload = `<label class="photo">
-    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose profile photo">
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose profile photo">${wreath}
     <span class="portrait">${photo ? `<img src="${photo}" alt="Profile photo preview">` : icon('user', 37)}
       <span>${icon('camera', 18)}</span>
     </span>
@@ -302,7 +314,7 @@ function profileForm(country, photo) {
   </label>`;
   return (
     barTop('welcome', step(1)) +
-    title('Create your profile', 'Choose a name. A photo is optional.') +
+    title('Create your <em>profile</em>', 'Choose a name. A photo is optional.') +
     upload +
     field('Profile name', 'Personal') +
     field('Country', flag(country) + country.name, '', arrowDown, 'country') +
@@ -312,140 +324,6 @@ function profileForm(country, photo) {
   );
 }
 page('profile', 'Create profile', profileForm(defaultCountry), 'create-profile');
-page(
-  'security',
-  'Profile protection',
-  barTop('profile', step(2)) +
-    title('Protect Personal', 'Choose how to open this profile. Other profiles can have their own locks.') +
-    row('open', 'No lock', 'Open after signing in.', 'type', 'plain') +
-    row('lock', 'PIN', 'Enter a 4 or 6-digit PIN.', 'set', 'warm') +
-    row('finger', 'Fingerprint or PIN', 'Use either one to unlock.', 'setbio') +
-    '<small>You can also set up a lock later in profile settings.</small>',
-);
-function pin(back, h, p, to, opts = {}) {
-  const key = (k) => btn(k, to, 'key');
-  return (
-    barTop(back, opts.setup ? step(2) : '') +
-    center(
-      (opts.setup ? '' : avatar('bag')) +
-        title(h, p) +
-        `<div class="pin ${opts.error ? 'bad' : ''}">${Array.from({ length: opts.n || 4 }, (_, i) => `<i class="${i < (opts.error ? 4 : 2) ? 'filled' : ''}"></i>`).join('')}</div>` +
-        (opts.error
-          ? '<small class="warn">Incorrect PIN. Try again.</small>'
-          : opts.setup && !opts.confirm
-            ? link(
-                opts.n ? 'Use 4 digits' : 'Use 6 digits',
-                opts.n ? (back === 'security' ? 'set' : 'newpin') : 'six',
-              )
-            : ''),
-    ) +
-    `<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, opts.bio ? icon('finger', 29) : '', 0, icon('delete', 25)].map((k, i) => (i === 11 ? btn(k, 'erase', 'key') : i === 9 ? (opts.bio ? btn(k, 'scan', 'key') : '<span></span>') : key(k))).join('')}</div>` +
-    foot(opts.setup ? link('Go back', back) : link('Forgot PIN?', 'pinhelp'))
-  );
-}
-page(
-  'set',
-  'Create PIN',
-  pin('security', 'Create your PIN', 'Choose a PIN for Personal.', 'confirm', { setup: true }),
-);
-page(
-  'confirm',
-  'Confirm PIN',
-  pin('set', 'Confirm your PIN', 'Enter the same PIN one more time.', 'type', { setup: true, confirm: true }),
-);
-page(
-  'setbio',
-  'Fingerprint fallback',
-  pin(
-    'security',
-    'Choose a backup PIN',
-    'You can use this PIN instead of your fingerprint at any time.',
-    'confirmbio',
-    { setup: true },
-  ),
-);
-page(
-  'confirmbio',
-  'Confirm backup PIN',
-  pin('setbio', 'Confirm your PIN', 'Enter the same PIN to finish setting up your backup.', 'enable', {
-    setup: true,
-    confirm: true,
-  }),
-);
-page(
-  'enable',
-  'Enable fingerprint',
-  barTop('confirmbio', step(2)) +
-    center(
-      badge('finger') +
-        title(
-          'Use your fingerprint?',
-          'Unlock Personal with a fingerprint saved on this device. Your PIN works on its own, too.',
-        ),
-    ) +
-    foot(btn('Enable fingerprint', 'enroll'), link('Keep PIN only', 'type')),
-  'done',
-);
-page(
-  'enroll',
-  'Device confirmation',
-  bio('Personal', 'Confirm your fingerprint', 'type', 'type', 'Keep PIN only'),
-  'biometric',
-);
-page(
-  'six',
-  'Six-digit PIN',
-  pin('security', 'Create your PIN', 'Choose a 6-digit PIN for Personal.', 'sixconfirm', {
-    setup: true,
-    n: 6,
-  }),
-);
-page(
-  'sixconfirm',
-  'Confirm six digits',
-  pin('six', 'Confirm your PIN', 'Enter the same 6 digits again.', 'type', {
-    setup: true,
-    n: 6,
-    confirm: true,
-  }),
-);
-page(
-  'sixbio',
-  'Six-digit backup PIN',
-  pin('setbio', 'Choose a backup PIN', 'Use 6 digits to protect Personal.', 'confirm6bio', {
-    setup: true,
-    n: 6,
-    confirm: true,
-  }),
-);
-page(
-  'confirm6bio',
-  'Confirm backup PIN',
-  pin('sixbio', 'Confirm your PIN', 'Enter the same 6 digits again.', 'enable', {
-    setup: true,
-    n: 6,
-    confirm: true,
-  }),
-);
-page(
-  'mismatch',
-  'PIN mismatch',
-  pages.confirm.html.replace(
-    'Enter the same PIN one more time.',
-    '<span class="warn">Those PINs didn’t match. Try again.</span>',
-  ),
-);
-page(
-  'unavailable',
-  'Fingerprint unavailable',
-  barTop('enable', step(2)) +
-    badge('finger') +
-    title(
-      'Fingerprint unavailable',
-      'Your PIN is ready to use. You can turn on fingerprint unlock later in profile settings.',
-    ) +
-    foot(btn('Continue with PIN', 'type'), link('Try again', 'enroll')),
-);
 function countryOptions(selected, query = '') {
   const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   const term = normalize(query);
@@ -472,16 +350,142 @@ function countryOptions(selected, query = '') {
 page(
   'country',
   'Country selection',
-  barTop('profile', step(1)) +
-    title('Choose your country', 'We’ll suggest a currency for your profile.') +
+  barTop('profile', '') +
+    title('Choose your <em>country</em>', 'We’ll suggest a currency for your profile.') +
     `<label class="box search">${icon('search')}<input type="search" aria-label="Search countries or currencies" placeholder="Search countries or currencies"></label>
      <div class="choices">${countryOptions(defaultCountry)}</div>`,
   'country-picker',
 );
+page(
+  'security',
+  'Profile protection',
+  barTop('profile', step(2, 0.2)) +
+    spot('lock') +
+    title('Protect <em>Personal</em>', 'Choose how to open this profile. Other profiles can have their own locks.') +
+    row('open', 'No lock', 'Open after signing in.', 'type', 'plain') +
+    row('lock', 'PIN', 'Enter a 4 or 6-digit PIN.', 'set', 'warm') +
+    row('finger', 'Fingerprint or PIN', 'Use either one to unlock.', 'setbio') +
+    '<small>You can also set up a lock later in profile settings.</small>',
+);
+function pin(back, h, p, to, opts = {}) {
+  const key = (k) => btn(k, to, 'key');
+  return (
+    barTop(back, opts.setup ? step(2, opts.part) : '') +
+    center(
+      (opts.setup ? (opts.art ? spot(opts.art, 'mini') : '') : avatar('bag')) +
+        title(h, p) +
+        `<div class="pin ${opts.error ? 'bad' : ''}">${Array.from({ length: opts.n || 4 }, (_, i) => `<i class="${i < (opts.error ? 4 : 2) ? 'filled' : ''}"></i>`).join('')}</div>` +
+        (opts.error
+          ? '<small class="warn">Incorrect PIN. Try again.</small>'
+          : opts.setup && !opts.confirm
+            ? link(
+                opts.n ? 'Use 4 digits' : 'Use 6 digits',
+                opts.n ? (back === 'security' ? 'set' : 'newpin') : 'six',
+              )
+            : ''),
+    ) +
+    `<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, opts.bio ? icon('finger', 29) : '', 0, icon('delete', 25)].map((k, i) => (i === 11 ? btn(k, 'erase', 'key') : i === 9 ? (opts.bio ? btn(k, 'scan', 'key') : '<span></span>') : key(k))).join('')}</div>` +
+    foot(opts.setup ? link('Go back', back) : link('Forgot PIN?', 'pinhelp'))
+  );
+}
+// PIN only: choose, confirm, then the 6-digit variant.
+const lockPin = (part, more = {}) => ({ setup: true, art: 'lock', part, ...more });
+const bioPin = (part, more = {}) => ({ setup: true, art: 'finger', part, ...more });
+page(
+  'set',
+  'Create PIN',
+  pin('security', 'Create your <em>PIN</em>', 'Choose a PIN for Personal.', 'confirm', lockPin(0.45)),
+);
+page(
+  'confirm',
+  'Confirm PIN',
+  pin('set', 'Confirm your <em>PIN</em>', 'Enter the same PIN one more time.', 'type', lockPin(0.75, { confirm: true })),
+);
+page(
+  'mismatch',
+  'PIN mismatch',
+  pages.confirm.html
+    .replace('Enter the same PIN one more time.', '<span class="warn">Those PINs didn’t match. Try again.</span>')
+    .replace('spot mini', 'spot mini sun'),
+);
+page(
+  'six',
+  'Six-digit PIN',
+  pin('security', 'Create your <em>PIN</em>', 'Choose a 6-digit PIN for Personal.', 'sixconfirm', lockPin(0.45, { n: 6 })),
+);
+page(
+  'sixconfirm',
+  'Confirm six digits',
+  pin('six', 'Confirm your <em>PIN</em>', 'Enter the same 6 digits again.', 'type', lockPin(0.75, { n: 6, confirm: true })),
+);
+// Fingerprint: backup PIN first, then the fingerprint itself.
+page(
+  'setbio',
+  'Fingerprint fallback',
+  pin(
+    'security',
+    'Choose a backup <em>PIN</em>',
+    'You can use this PIN instead of your fingerprint at any time.',
+    'confirmbio',
+    bioPin(0.4),
+  ),
+);
+page(
+  'confirmbio',
+  'Confirm backup PIN',
+  pin(
+    'setbio',
+    'Confirm your <em>PIN</em>',
+    'Enter the same PIN to finish setting up your backup.',
+    'enable',
+    bioPin(0.6, { confirm: true }),
+  ),
+);
+page(
+  'sixbio',
+  'Six-digit backup PIN',
+  pin('setbio', 'Choose a backup <em>PIN</em>', 'Use 6 digits to protect Personal.', 'confirm6bio', bioPin(0.4, { n: 6, confirm: true })),
+);
+page(
+  'confirm6bio',
+  'Confirm six-digit backup PIN',
+  pin('sixbio', 'Confirm your <em>PIN</em>', 'Enter the same 6 digits again.', 'enable', bioPin(0.6, { n: 6, confirm: true })),
+);
+page(
+  'enable',
+  'Enable fingerprint',
+  barTop('confirmbio', step(2, 0.85)) +
+    center(
+      spot('finger') +
+        title(
+          'Use your <em>fingerprint?</em>',
+          'Unlock Personal with a fingerprint saved on this device. Your PIN works on its own, too.',
+        ),
+    ) +
+    foot(btn('Enable fingerprint', 'enroll'), link('Keep PIN only', 'type')),
+  'done',
+);
+page(
+  'enroll',
+  'Device confirmation',
+  bio('Personal', 'Confirm your fingerprint', 'type', 'type', 'Keep PIN only'),
+  'biometric',
+);
+page(
+  'unavailable',
+  'Fingerprint unavailable',
+  barTop('enable', step(2, 0.85)) +
+    spot('finger', 'sun') +
+    title(
+      'Fingerprint <em>unavailable</em>',
+      'Your PIN is ready to use. You can turn on fingerprint unlock later in profile settings.',
+    ) +
+    foot(btn('Continue with PIN', 'type'), link('Try again', 'enroll')),
+);
 function bio(profile, h, to, back, label) {
   return `<div class="shade">${logo}${title(profile)}</div><section class="sheet"><div class="handle"></div>${mark}<small>Cashbook · ${profile}</small><h2>${h}</h2>${btn(icon('finger', 62), to, 'scan')}<p>Touch the fingerprint sensor</p>${link(label, back)}</section>`;
 }
-group('Account setup');
+group('Account setup', 'setup');
 const kinds = [
   ['cash', 'Cash'],
   ['mobile', 'Mobile money'],
@@ -499,9 +503,9 @@ const accountStamp = (ico, tint) =>
     : smallIcon(ico, tint);
 function types(more = false) {
   return (
-    barTop(more ? 'home' : 'security', more ? '' : step(3)) +
+    barTop(more ? 'home' : 'security', more ? '' : step(3, 0.35)) +
     title(
-      more ? 'Add an account' : 'Add your first account',
+      more ? 'Add an <em>account</em>' : 'Add your first <em>account</em>',
       more
         ? 'Where else do you keep money?'
         : 'Where do you keep your money? Choose one to start recording transactions.',
@@ -523,14 +527,14 @@ function details(i, more = false) {
   const [ico, n] = kinds[i];
   const name = names[i];
   return (
-    barTop(more ? 'add' : 'type', more ? '' : step(3)) +
+    barTop(more ? 'add' : 'type', more ? '' : step(3, 0.75)) +
     title(
-      'Account details',
+      'Account <em>details</em>',
       more
         ? 'Add another account to Personal.'
         : 'Your first account will be the default for new entries in Personal.',
     ) +
-    btn(accountArt(ico) + `<span>${n}<small>Personal · XAF</small></span>` + arrowDown, more ? 'add' : 'type', 'row') +
+    btn(accountArt(ico) + `<span>${n}<small>Personal · XAF</small></span>` + arrowDown, more ? 'add' : 'type', 'acct') +
     field('Account name', name) +
     field('Starting balance', more ? '0' : '25,000', '', 'XAF') +
     '<small>Enter the amount you have today, or start at zero.</small>' +
@@ -543,13 +547,14 @@ function details(i, more = false) {
     foot(btn(more ? 'Add account' : 'Create account', more ? 'home' : 'ready'))
   );
 }
-page('account', 'Mobile money', details(1));
+// One details screen per account type, in the order of the type grid.
+kinds.forEach(([, n], i) => page(i === 1 ? 'account' : 'kind' + i, n, details(i)));
 function complete() {
   return (
     center(
-      `<div class="celebrate">${badge('check')}</div>` +
+      art(2) +
         title(
-          'Your Cashbook<br>is ready',
+          'Your Cashbook<br>is <em>ready</em>',
           'Your first account is set up. You can start recording money in and out.',
         ),
     ) +
@@ -568,7 +573,7 @@ page(
     center(
       art(0) +
         title(
-          'Finish setting up Personal',
+          'Finish setting up <em>Personal</em>',
           'Add your first account to start recording transactions. You can begin with a zero balance.',
         ),
     ) +
@@ -577,9 +582,6 @@ page(
 );
 page('add', 'Add another account', types(true));
 page('another', 'Additional account', details(0, true));
-kinds.forEach(([ico, n], i) => {
-  if (i !== 1) page('kind' + i, n, details(i));
-});
 group('Profile access');
 function picker(both = false) {
   return (
