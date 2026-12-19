@@ -654,8 +654,9 @@ const accountViews = (() => {
       );
     return wrap(
       head('Transfer', s.back) +
-        panel(pick(from, 'From', 'aSource') + pick(to, 'To', 'aDestination'), 'acThread') +
-        moneyInput(s, 'amount', 'Amount') +
+        `<section class="txSlip"><div class="txSlipTop"><i class="entryFlow both">${icon('swap', 12)}</i>Between your accounts<span>${s.unit}</span></div>
+        <input class="txAmount" aria-label="Amount" data-key="amount" inputmode="decimal" placeholder="0" value="${s.amount ? num(s.amount) : ''}">
+        <div class="txRoute">${pick(from, 'From', 'aSource')}${pick(to, 'To', 'aDestination')}</div></section>` +
         (id === 'aLow'
           ? notice(
               'Only ' + money(s, from.balance) + ' available. Lower the amount or switch accounts.',
@@ -664,16 +665,14 @@ const accountViews = (() => {
           : s.error
             ? notice(s.error, true)
             : '') +
-        b(
+        `<div class="txCard">${b(
           icon('coin', 18) +
             'Transfer fee' +
             `<span>${s.fee ? money(s, s.fee) : 'Add fee'}</span>` +
             icon('next', 16),
           'aFee',
           'aFee',
-        ) +
-        tx.fields(s.meta) +
-        dateNote(s),
+        )}${tx.fields(s.meta)}${dateNote(s)}</div>`,
       foot(b('Review transfer', 'money:review')),
       'aForm',
     );
@@ -1157,7 +1156,7 @@ const accountViews = (() => {
       s.quick = true;
       return current;
     }
-    if (to === 'aTransfer' && !['aReview', 'aReserved', 'aFee', 'aLow'].includes(current)) {
+    if (to === 'aTransfer' && !['aReview', 'aReserved', 'aFee', 'aLow', 'aSource', 'aDestination'].includes(current)) {
       const from = ['aDetail', 'aDetailOpen', 'aZero', 'aOpening', 'aFull'].includes(current);
       return startTransfer(
         s,

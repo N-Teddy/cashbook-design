@@ -1,0 +1,163 @@
+/* Reports and review. The hero, dividers and medallions come from the shared .acRoot rules.
+   Bar colours were checked for colour-blind separation in both modes; every bar also has its
+   value written beside it, so colour never carries the number alone. */
+.rpRoot {
+  --rp-in: #0e8052;
+  --rp-out: #d9952a;
+}
+.night .rpRoot {
+  --rp-in: #52b08a;
+  --rp-out: #b0802c;
+}
+.rpRoot .pHead {
+  margin-bottom: 12px;
+}
+.rpRoot .lgPeriod .link {
+  gap: 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+.rpRoot .aBalance {
+  margin-bottom: 14px;
+}
+.rpRoot .fProgress {
+  margin-bottom: 14px;
+}
+.rpRoot .token {
+  border-radius: 50%;
+}
+.rpRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  text-align: left;
+}
+.rpRow + .rpRow {
+  border-top: 1.4px dashed var(--line);
+}
+.rpRow > :first-child {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.rpMain {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+.rpMain > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14.5px;
+  letter-spacing: -0.2px;
+}
+.rpMain b:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rpBar {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.rpBar i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--rp-in);
+}
+.rpBar.out i {
+  background: var(--rp-out);
+}
+.rpRoot .rpMain small {
+  font-size: 12px;
+}
+.rpDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--rp-in);
+}
+.rpDot.out {
+  margin-left: 12px;
+  background: var(--rp-out);
+}
+.rpRoot .rpWhen {
+  margin: -6px 0 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.rpRoot .rpInvite {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  border-radius: 22px;
+  text-align: left;
+}
+.rpInvite::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.4px dashed #75411e33;
+  border-radius: 18px;
+  pointer-events: none;
+}
+.rpInvite > div {
+  flex: 1;
+}
+.rpIntro {
+  margin-top: -14px;
+  padding-bottom: 8px;
+  text-align: center;
+}
+.rpRoot .rpIntro .spot {
+  width: 214px;
+  margin-bottom: 8px;
+}
+.rpRoot .rpIntro p {
+  margin: 10px 0 14px;
+}
+.rpNote {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px #183c350b;
+}
+.rpNote + .rpNote {
+  margin-top: 10px;
+}
+.rpNote > span {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.25px;
+}
+.rpRoot .rpNote small {
+  font-size: 12px;
+  font-weight: 550;
+}
+.night .rpRoot .oIcon {
+  background: color-mix(in srgb, var(--accent) 25%, #22362e);
+  color: color-mix(in srgb, var(--accent) 35%, white);
+}
+.night .rpRoot .rpInvite,
+.night .rpRoot .rpInvite small {
+  color: var(--ink);
+}
+.night .rpInvite::before {
+  border-color: #ffffff26;
+}

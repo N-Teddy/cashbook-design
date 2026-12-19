@@ -243,3 +243,167 @@
   width: 100%;
   margin-top: 6px;
 }
+
+/* Recording money: the amount and its account sit on one jade slip; everything optional is a
+   single card of rows beneath it. Shared by expense, income and transfer. */
+.txSlip {
+  position: relative;
+  margin: 2px 0 4px;
+  padding: 17px 19px 6px;
+  border-radius: 24px;
+  color: #fff7dc;
+  background: linear-gradient(135deg, #357f64, #114534);
+  box-shadow: 0 4px 0 #0d392e;
+}
+.txSlip::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #a9d1b33d;
+  border-radius: 19px;
+  pointer-events: none;
+}
+.txSlipTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0eee1;
+  font-size: 13px;
+  font-weight: 650;
+}
+.txSlipTop .entryFlow {
+  position: static;
+  width: 22px;
+  height: 22px;
+  box-shadow: none;
+}
+.txSlipTop span {
+  margin-left: auto;
+  color: #bcd6a7;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.txAmount {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 4px 0 11px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff7dc;
+  caret-color: #ffca62;
+  font: inherit;
+  font-size: clamp(26px, var(--valueSize, 44px), 44px);
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  font-variant-numeric: tabular-nums;
+}
+.txAmount::placeholder {
+  color: #fff7dc70;
+}
+.txFrom,
+.pRoot .txSlip .aPick {
+  position: relative;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 0;
+  border-top: 1.4px dashed #ffffff3d;
+  color: #fff7dc;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 750;
+}
+.txFrom > span,
+.txSlip .aPick > span {
+  flex: 1;
+  min-width: 0;
+}
+.pRoot .txSlip small {
+  display: block;
+  color: #bcd6a7;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.txFrom b {
+  color: #e0eee1;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.pRoot .txSlip .token,
+.pRoot .txSlip .accountArt {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e3eddb;
+}
+.txSlip .aPick .accountArt {
+  padding: 5px;
+}
+.txFrom > svg,
+.pRoot .txSlip .aPick > svg {
+  color: #bcd6a7;
+}
+.txRoute {
+  position: relative;
+}
+.txRoute::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 52px;
+  bottom: 52px;
+  z-index: 1;
+  border-left: 1.4px dashed #ffffff80;
+}
+.txCard {
+  margin-top: 14px;
+  padding: 2px 15px 4px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow:
+    0 2px 10px #27473206,
+    0 0 0 1px #183c350b;
+}
+.pRoot .txCard .txFields {
+  margin: 0;
+}
+.pRoot .txCard .txFields > *,
+.pRoot .txCard > .field,
+.pRoot .txCard > .aFee {
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1.4px dashed var(--line);
+  border-radius: 0;
+  background: none;
+}
+.pRoot .txCard > :first-child,
+.pRoot .txCard > .txFields:first-child > :first-child {
+  border-top: 0;
+}
+.pRoot .txCard :is(.oEntryField, .box, .plField, .coField > *) {
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  margin: 7px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pRoot .txCard .box {
+  font-size: 15px;
+  font-weight: 650;
+}
+.pRoot .txCard .field {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pRoot .txCard .oEntryField,
+.pRoot .txCard .box {
+  color: var(--ink);
+}

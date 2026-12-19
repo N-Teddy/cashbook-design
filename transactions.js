@@ -695,20 +695,15 @@ const tx = (() => {
           ),
         ),
       );
+    const slip = `<section class="txSlip"><div class="txSlipTop"><i class="entryFlow ${incoming ? 'in' : ''}">${icon(incoming ? 'incoming' : 'outgoing', 12)}</i>${incoming ? 'Money in' : 'Money out'}<span>${state.unit}</span></div>
+      <input class="txAmount" aria-label="Amount" data-f="amount" inputmode="numeric" placeholder="0" value="${s.amount ? num(s.amount) : ''}">
+      ${button(accountStamp(s.account.icon, s.account.tint) + `<span><small>${incoming ? 'Receive in' : 'Pay from'}</small>${esc(s.account.name)}</span><b>${money(s.account.balance)}</b>` + icon('down', 16), chooseAccount, 'txFrom')}</section>`;
     return root(
       wrap(
         head('Record ' + label, s.back, templates.useLink(s)) +
-          moneyInput(s) +
-          fundViews.ui.choice(
-            incoming ? 'Receive in' : 'Pay from',
-            accountStamp(s.account.icon, s.account.tint),
-            esc(s.account.name),
-            action(chooseAccount),
-          ) +
-          fields(s.meta, s.kind) +
-          field('Date', 'date', s.date, '', 'date') +
-          field('Note · Optional', 'note', s.note, 'Add a note') +
-          (s.error ? msg(s.error, true) : ''),
+          slip +
+          (s.error ? msg(s.error, true) : '') +
+          `<div class="txCard">${fields(s.meta, s.kind)}${field('Date', 'date', s.date, '', 'date')}${field('Note · Optional', 'note', s.note, 'Add a note')}</div>`,
         foot(btn('Review ' + label, 'txReview')),
         'aForm',
       ),

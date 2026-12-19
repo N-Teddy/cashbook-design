@@ -158,9 +158,21 @@ function transactions(data, hide, unit) {
 }
 function shortcut(id) {
   const [ico, label, tint] = modules[id];
-  if (id === 'shared') return btn(smallIcon(ico, tint) + label, 'sfOverview', 'shortcut');
-  return btn(smallIcon(ico, tint) + label, ['tools', 'categories', 'tags', 'places', 'accounts', 'funds', 'collections', 'templates'].includes(id) ? id : '', 'shortcut');
+  return btn(smallIcon(ico, tint) + label, toolTo(id), 'shortcut');
 }
+// Where a tool opens; Shared funds lives under its own first screen.
+const toolTo = (id) => (id === 'shared' ? 'sfOverview' : id);
+const toolNotes = {
+  accounts: 'Cash, mobile money and bank',
+  funds: 'Set money aside for a purpose',
+  shared: 'Collect and spend as a group',
+  reports: 'See where your money goes',
+  collections: 'Group entries for a trip or project',
+  templates: 'Record repeat entries in a tap',
+  categories: 'Sort income and spending',
+  tags: 'Label entries your own way',
+  places: 'Where you spend and earn',
+};
 function amount(value, unit, maximum, width) {
   // Reserve space for the currency and scale long amounts without truncating digits.
   const size = Math.min(
@@ -334,6 +346,7 @@ const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
   if (templates.has(id)) return templates.view(id);
+  if (reportViews.has(id)) return reportViews.view(id, state);
   if (collections.has(id)) return collections.view(id, state);
   if (sharedFundViews.has(id)) return sharedFundViews.view(id, state);
   if (fundViews.has(id)) return fundViews.view(id, state);
@@ -342,18 +355,27 @@ function appView(id, state) {
   if (people.has(id)) return people.view(id, state);
   if (id === 'tools' || id === 'customize') {
     const edit = id === 'customize';
-    return `<div class="desk">${deskTitle(edit ? 'Quick access' : 'All tools', edit ? '' : link('Edit shortcuts', 'customize'), edit ? 'tools' : goHome)}
-  ${edit ? '<p>Choose five shortcuts for Home. More always stays in the last spot.</p>' : ''}
+    const chosen = state.shortcuts;
+    const tool = (key) => {
+      const [ico, label, tint] = modules[key],
+        at = chosen.indexOf(key);
+      const body = smallIcon(ico, tint) + `<span>${label}<small>${toolNotes[key]}</small></span>`;
+      return edit
+        ? `<button class="toolRow" data-go="pick:${key}" aria-pressed="${at >= 0}" ${at < 0 && chosen.length >= 5 ? 'disabled' : ''}>${body}<i class="toolPick">${at >= 0 ? at + 1 : ''}</i></button>`
+        : btn(body + (at >= 0 ? '<i class="toolPin">On Home</i>' : '') + icon('next', 17), toolTo(key), 'toolRow');
+    };
+    const slots = [...chosen, ...Array(5 - chosen.length).fill('')]
+      .map((key) => (key ? `<span>${smallIcon(modules[key][0], modules[key][2])}${modules[key][1]}</span>` : '<span class="empty"><i class="token"></i>Empty</span>'))
+      .join('');
+    return `<div class="desk">${deskTitle(edit ? 'Edit <em>shortcuts</em>' : 'All <em>tools</em>', '', edit ? 'tools' : goHome)}
+  <section class="toolHome"><div><b>${edit ? 'Pick five for Home' : 'On your Home'}</b>${edit ? `<small>${chosen.length} of 5 chosen</small>` : link('Edit', 'customize')}</div><div class="toolStrip">${slots}</div></section>
   ${[
     ['Money', ['accounts', 'funds', 'shared', 'reports']],
     ['Organization', ['collections', 'templates', 'categories', 'tags', 'places']],
   ]
-    .map(
-      ([label, ids]) =>
-        `<h3>${label}</h3><div class="shortcuts">${ids.map((key) => (edit ? `<button class="shortcut" data-go="pick:${key}" aria-pressed="${state.shortcuts.includes(key)}">${smallIcon(modules[key][0], modules[key][2])}${modules[key][1]}${state.shortcuts.includes(key) ? icon('check', 16) : ''}</button>` : shortcut(key))).join('')}</div>`,
-    )
+    .map(([label, ids]) => `<h3>${label}</h3><div class="toolCard">${ids.map(tool).join('')}</div>`)
     .join('')}
-  ${edit ? `<button class="primary" data-go="saveTools" ${state.shortcuts.length !== 5 ? 'disabled' : ''}>Save shortcuts · ${state.shortcuts.length}/5</button>` : ''}</div>`;
+  ${edit ? `<button class="primary" data-go="saveTools" ${chosen.length !== 5 ? 'disabled' : ''}>Save shortcuts</button>` : ''}</div>`;
   }
   const panel = panels.includes(id);
   const overlay = panel || ['hint', 'quickAdd'].includes(id);
@@ -423,6 +445,7 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  to = reportViews.route(to, inside);
   to = sharedFundViews.route(to, inside);
   to = fundViews.route(to, inside);
   to = accountViews.route(to, inside);

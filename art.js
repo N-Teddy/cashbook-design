@@ -418,6 +418,12 @@ spots.slips = `<g transform="rotate(-12 80 100)"><rect x="48" y="54" width="66" 
   <path d="M93 90h52M93 102h36M93 114h44" stroke="#ecd39b" stroke-width="4.5" stroke-linecap="round"/><rect x="93" y="126" width="34" height="10" rx="5" fill="#478765"/></g>
   <circle cx="154" cy="134" r="17" fill="#c37227"/><circle cx="154" cy="131" r="17" fill="#ffca62"/><circle cx="154" cy="131" r="12.5" fill="#f4a83f" stroke="#ffdf86" stroke-width="1.6"/>
   <path d="M156 121l-8 11h6.500l-2.500 9 8-11h-6.500Z" fill="#fff1b8"/>`;
+// Reports: the month in review.
+spots.review = `<rect x="50" y="144" width="100" height="9" rx="4.5" fill="#0d392e"/>
+  <rect x="60" y="106" width="22" height="40" rx="6" fill="#88af86"/><rect x="89" y="82" width="22" height="64" rx="6" fill="#478765"/>
+  <rect x="118" y="60" width="22" height="86" rx="6" fill="#0d392e"/><rect x="118" y="56" width="22" height="86" rx="6" fill="url(#jade)"/>
+  <path d="M60 94Q94 72 124 44" fill="none" stroke="#f4a83f" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 6"/>
+  ${coin(132, 38, 0.46, -8)}${coin(52, 140, 0.34, -14)}${sparkle(156, 84, 0.5)}`;
 // A shared pot for the Shared funds balance card.
 const potArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${coin(26, 52, 0.3, -16)}${coin(49, 38, 0.38, 0)}${coin(72, 52, 0.3, 16)}<path d="M14 76H84Q84 106 49 106Q14 106 14 76Z" fill="#fff7dc"/><rect x="9" y="69" width="80" height="11" rx="5.500" fill="#f4a83f"/>${sparkle(82, 20, 0.4)}</svg>`;
 // A coin in the scene's corner saying what happened to the money: check, in, out or swap.
