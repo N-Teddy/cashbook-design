@@ -860,3 +860,56 @@
     display: none;
   }
 }
+
+/* Greeting: who is signed in, and which profile is open. */
+.greeting > div {
+  flex: 1;
+  min-width: 0;
+}
+.greeting em:after {
+  inset: auto -3px -4px;
+  border-top-width: 3px;
+}
+.whoLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+.whoLine small {
+  margin: 0;
+}
+.who {
+  gap: 5px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+.who .face {
+  width: 22px;
+}
+.who > svg:last-child {
+  color: var(--muted);
+}
+.who:hover {
+  border-color: #7ba08a;
+  background: #f2f8f2;
+}
+.total::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #a9d1b33d;
+  border-radius: 19px;
+  pointer-events: none;
+}
+.totalArt {
+  position: absolute;
+  right: -4px;
+  top: 30px;
+  width: 72px;
+  z-index: -1;
+}

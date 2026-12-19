@@ -1179,19 +1179,61 @@ small {
   transform: translateX(-50%);
   pointer-events: none;
 }
-.center .spot.mini {
+.center .spot.tiny {
   width: 124px;
   margin: -14px auto 12px;
 }
-.setup .type .accountArt,
-.acct .accountArt {
+.acctHero .accountArt {
   background: radial-gradient(circle, var(--stage, #e1ebd9) 0 30px, transparent 31px);
 }
-.setup .type:nth-child(4n + 2),
-.setup .type:nth-child(4n + 3) {
+.kinds {
+  display: grid;
+  margin-top: 26px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.kindRow {
+  height: 70px;
+  padding: 0 15px 0 11px;
+  justify-content: flex-start;
+  gap: 13px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.kindRow + .kindRow {
+  border-top: 1.4px dashed var(--line);
+}
+.kindRow:nth-child(even) {
   --stage: #f8e8c9;
 }
-.acct {
+.kindRow .accountArt {
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--stage, #e1ebd9);
+}
+.kindRow span {
+  flex: 1;
+}
+.kindRow small {
+  margin-top: 1px;
+}
+.kindRow > svg:last-child {
+  flex: none;
+  color: #8aa093;
+}
+.kindRow:hover {
+  background: #f4f8f1;
+}
+.kindRow:focus-visible {
+  outline-offset: -3px;
+}
+.acctHero {
   position: relative;
   width: 100%;
   min-height: 85px;
@@ -1208,7 +1250,7 @@ small {
   font-weight: 700;
   letter-spacing: -0.25px;
 }
-.acct:after {
+.acctHero:after {
   content: '';
   position: absolute;
   inset: 6px;
@@ -1216,30 +1258,30 @@ small {
   border-radius: 16px;
   pointer-events: none;
 }
-.acct .accountArt {
+.acctHero .accountArt {
   --stage: #dcebd3;
   width: 60px;
   height: 60px;
 }
-.acct span {
+.acctHero span {
   flex: 1;
 }
-.acct small {
+.acctHero small {
   margin-top: 2px;
   font-size: 14px;
   color: #bcd6a7;
 }
-.acct > svg {
+.acctHero > svg {
   color: #bcd6a7;
 }
-.acct.ready {
+.acctHero.ready {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   margin-top: 26px;
   padding: 16px 20px 15px 16px;
 }
-.acct.ready > div {
+.acctHero.ready > div {
   flex-basis: 100%;
   display: flex;
   justify-content: space-between;
@@ -1248,7 +1290,7 @@ small {
   padding-top: 12px;
   border-top: 1.4px dashed #90b39699;
 }
-.acct.ready b {
+.acctHero.ready b {
   color: #ffdf86;
   font-size: 21px;
   font-weight: 800;
@@ -1339,4 +1381,7 @@ small {
   font-size: 14px;
   letter-spacing: 0;
   color: var(--muted);
+}
+.mist {
+  --stage: #dce8ee;
 }

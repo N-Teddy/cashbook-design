@@ -373,7 +373,7 @@ function pin(back, h, p, to, opts = {}) {
   return (
     barTop(back, opts.setup ? step(2, opts.part) : '') +
     center(
-      (opts.art in spots ? spot(opts.art, 'mini ' + (opts.tone || '')) : opts.setup && !opts.art ? '' : avatar(opts.art || 'bag')) +
+      (opts.art in spots ? spot(opts.art, 'tiny ' + (opts.tone || '')) : opts.setup && !opts.art ? '' : avatar(opts.art || 'bag')) +
         title(h, p) +
         `<div class="pin ${opts.error ? 'bad' : ''}">${Array.from({ length: opts.n || 4 }, (_, i) => `<i class="${i < (opts.error ? 4 : 2) ? 'filled' : ''}"></i>`).join('')}</div>` +
         (opts.error
@@ -407,7 +407,7 @@ page(
   'PIN mismatch',
   pages.confirm.html
     .replace('Enter the same PIN one more time.', '<span class="warn">Those PINs didn’t match. Try again.</span>')
-    .replace('spot mini', 'spot mini sun'),
+    .replace('spot tiny', 'spot tiny sun'),
 );
 page(
   'six',
@@ -497,21 +497,27 @@ const kinds = [
   ['bag', 'Investment'],
 ];
 const accountTypesByIcon = new Map(kinds);
-const accountArt = (ico) => `<img class="accountArt" src="images/accounts/${ico}.png" alt="">`;
 const accountStamp = (ico, tint) =>
   accountTypesByIcon.has(ico)
     ? `<i class="token ${tint}">${accountArt(ico)}</i>`
     : smallIcon(ico, tint);
+const kindHints = {
+  cash: 'Notes and coins you keep',
+  mobile: 'MoMo, Orange Money and similar',
+  bank: 'A current or checking account',
+  wallet: 'A purse, pouch or e-wallet',
+  grow: 'Money you are setting aside',
+  card: 'What you owe on a card',
+  bag: 'Shares, funds or a stake',
+};
 function types(more = false) {
   return (
     barTop(more ? 'home' : 'security', more ? '' : step(3, 0.35)) +
     title(
       more ? 'Add an <em>account</em>' : 'Add your first <em>account</em>',
-      more
-        ? 'Where else do you keep money?'
-        : 'Where do you keep your money? Choose one to start recording transactions.',
+      more ? 'Where else do you keep money?' : 'Where do you keep your money? Pick one to start.',
     ) +
-    `<div class="types">${kinds.map(([ico, n], i) => btn(accountArt(ico) + n, more ? 'extra' + i : i === 1 ? 'account' : 'kind' + i, 'type')).join('')}</div>`
+    `<div class="kinds">${kinds.map(([ico, n], i) => btn(accountArt(ico) + `<span>${n}<small>${kindHints[ico]}</small></span>` + icon('next', 17), more ? 'extra' + i : i === 1 ? 'account' : 'kind' + i, 'kindRow')).join('')}</div>`
   );
 }
 page('type', 'Choose account type', types());
@@ -535,7 +541,7 @@ function details(i, more = false) {
         ? 'Add another account to Personal.'
         : 'Your first account will be the default for new entries in Personal.',
     ) +
-    btn(accountArt(ico) + `<span>${n}<small>Personal · XAF</small></span>` + arrowDown, more ? 'add' : 'type', 'acct') +
+    btn(accountArt(ico) + `<span>${n}<small>Personal · XAF</small></span>` + arrowDown, more ? 'add' : 'type', 'acctHero') +
     field('Account name', name) +
     field('Starting balance', more ? '0' : '25,000', '', 'XAF') +
     '<small>Enter the amount you have today, or start at zero.</small>' +
@@ -559,7 +565,7 @@ function complete() {
           'Your first account is set up. You can start recording money in and out.',
         ),
     ) +
-    `<div class="acct ready">${accountArt('mobile')}<span>MTN MoMo<small>Personal · Mobile money</small></span><div><small>Starting balance</small><b>25,000 XAF</b></div></div>` +
+    `<div class="acctHero ready">${accountArt('mobile')}<span>MTN MoMo<small>Personal · Mobile money</small></span><div><small>Starting balance</small><b>25,000 XAF</b></div></div>` +
     foot(btn('Go to Home', 'home'), link('Add another account', 'add'))
   );
 }

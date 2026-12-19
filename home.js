@@ -20,16 +20,6 @@ Object.assign(paths, {
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
   moon: 'M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11',
 });
-const portrait = `<svg class="face" viewBox="0 0 60 60" aria-hidden="true">
-<circle cx="30" cy="30" r="30" fill="#ffda99"/>
-<path fill="#263e34" d="M11 27C7 16 14 9 20 10C23 3 37 4 40 10Q55 13 47 34L43 43H19Z"/>
-<path fill="#b56943" d="M23 31h13v17H23Z"/>
-<path fill="#844429" d="M23 36l13 0-1 7q-9 0-12-7"/>
-<path fill="#c78553" d="M17 23Q22 25 27 15Q33 23 42 22v8q-1 11-11 11T19 31q-6 0-5-5q0-3 4-2Z"/>
-<path stroke="#37271d" stroke-width="2" stroke-linecap="round" d="M26 26v1m10-1v1"/>
-<path d="M28 33q3 3 7 0" fill="none" stroke="#fff3d8" stroke-linecap="round" stroke-width="1.6"/>
-<path fill="#3e8063" d="M9 51q4-9 14-9q5 10 13 0q11 1 15 9a30 30 0 0 1-42 0"/>
-</svg>`;
 const modules = {
   funds: ['coin', 'Funds', 'gold'],
   collections: ['folder', 'Collections', 'sky'],
@@ -167,7 +157,7 @@ function balance(state, data) {
  <div class="totalHead"><button data-go="toggleMoney" aria-label="${state.hidden ? 'Show' : 'Hide'} balances">Total balance ${icon(state.hidden ? 'hide' : 'eye', 19)}</button><span>December 2026</span></div>
  ${amount(display(data.sum), state.unit, 35, 261)}
  ${data.flow ? `<div class="month">${flow('incoming', 'Income', data.flow[0])}${flow('outgoing', 'Expenses', data.flow[1])}</div>` : '<div class="opening">Opening balance</div>'}
- </section>`;
+ ${state.large ? '' : totalArt}</section>`;
 }
 function homeSurface(state) {
   const data = state.large ? largeBalance : variants[state.base];
@@ -178,8 +168,9 @@ function homeSurface(state) {
  ${amount(state.hidden ? '••••••' : sum, state.unit, 20, sum.length > 10 ? 173 : 101)}</button>`,
     )
     .join('');
+  const who = { shop: ['shop', 'My shop'], family: ['family', 'Family'] }[state.base] || ['home', 'Personal'];
   return `<div class="homeScroll">
- <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>${data.title}</h1><small>Thursday, 17 December</small></div>${round('focus','Focus Mode','focusMode')}</div>
+ <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>Welcome, <em>Alex</em></h1><span class="whoLine"><button class="who" data-go="switch" aria-label="Current profile: ${who[1]}. Switch profile">${face(who[0])}${who[1]}${icon('down', 13)}</button><small>Thu, 17 Dec</small></span></div>${round('focus','Focus Mode','focusMode')}</div>
  ${balance(state, data)}
  ${collections.homeCard()}
  ${sectionLine('My accounts', '+ Add', 'aType')}
@@ -191,13 +182,13 @@ function homeSurface(state) {
 }
 function sidePanel(id, state) {
   const business = state.base === 'shop';
-  const person = state.photo ? `<img class="face" src="${state.photo}" alt="">` : portrait;
+  const person = state.photo ? `<img class="face" src="${state.photo}" alt="">` : face('home');
   const fr = state.lang === 'Français';
   const tr = (en, french) => (fr ? french : en);
   const profiles = {
     daily: [tr('Personal', 'Personnel'), person],
-    shop: [tr('My shop', 'Boutique'), smallIcon('bag', 'gold')],
-    family: [tr('Family', 'Famille'), smallIcon('people', 'sky')],
+    shop: [tr('My shop', 'Boutique'), face('shop')],
+    family: [tr('Family', 'Famille'), face('family')],
   };
   const activeKey = state.base === 'home' ? 'daily' : state.base;
   const [activeName, activeIcon] = profiles[activeKey];
