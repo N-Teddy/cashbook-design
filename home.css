@@ -401,7 +401,8 @@
   font-size: 12px;
 }
 .app nav {
-  background: var(--bg);
+  isolation: isolate;
+  filter: drop-shadow(0 -1px 3px #17392f12);
   height: 90px;
   flex: none;
   display: grid;
@@ -440,9 +441,18 @@
   color: #163d31;
   justify-self: center;
   transform: translateY(-23px);
-  box-shadow:
-    0 0 0 6px var(--bg),
-    0 8px 16px #50280326;
+  box-shadow: 0 8px 16px #50280326;
+}
+/* The bar is 390px wide like the phone; the path dips around the 60px button centred on it. */
+.app nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  z-index: -1;
+  width: 390px;
+  margin-left: -195px;
+  background: var(--bar, #fff);
+  clip-path: path('M0 0H147Q157 0 158.3 8A38 38 0 1 0 231.7 8Q233 0 243 0H390V90H0Z');
 }
 .compose svg {
   stroke-width: 2.3;
@@ -873,30 +883,20 @@
 .whoLine {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 5px;
 }
 .whoLine small {
   margin: 0;
 }
 .who {
-  gap: 5px;
-  padding: 2px 8px 2px 3px;
-  border-radius: 20px;
-  background: white;
-  border: 1px solid var(--line);
+  gap: 6px;
   font-size: 13px;
   font-weight: 700;
-}
-.who .face {
-  width: 22px;
-}
-.who > svg:last-child {
   color: var(--muted);
 }
-.who:hover {
-  border-color: #7ba08a;
-  background: #f2f8f2;
+.who .face {
+  width: 18px;
 }
 .total::before {
   content: '';

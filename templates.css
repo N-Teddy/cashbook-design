@@ -398,3 +398,29 @@
   color: color-mix(in srgb, var(--accent) 33%, white);
   background: color-mix(in srgb, var(--accent) 29%, #253e36);
 }
+
+/* Templates redesign: round medallions, stitched favourite cards, the template on the stage
+   when it is saved or used. Shared pieces come from .acRoot and the Transactions rules. */
+.tpRoot.acRoot .tpRail > * {
+  position: relative;
+}
+.tpRoot.acRoot .tpRail > *::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.4px dashed currentColor;
+  border-radius: 15px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.tpRoot.acRoot .tpItem + .tpItem {
+  border-top: 1.4px dashed var(--line);
+}
+.tpRoot.acRoot .tpConfirm > .oIcon {
+  outline: 1.4px dashed color-mix(in srgb, var(--accent) 42%, transparent);
+  outline-offset: 5px;
+}
+.tpRoot.acRoot .pBox > .pOption > .token + span:last-child {
+  margin-left: 0;
+  text-align: left;
+}

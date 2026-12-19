@@ -1398,7 +1398,7 @@ small {
   opacity: 1;
   scale: 0.97;
 }
-.phone :is(.round, .back, .shortcut, .compose, .pAdd, .key, .who, .profile, .newCard, .mini):not(:disabled):active {
+.phone :is(.round, .back, .shortcut, .compose, .pAdd, .key, .profile, .newCard, .mini):not(:disabled):active {
   scale: 0.93;
 }
 .phone :is(.pBox, .day, .tray) > :is(.entry, .pRow, .pOption, .aFilterChoice):is(:hover, :active):not(:disabled) {
@@ -1419,7 +1419,7 @@ small {
   scale: 1;
   background: #e4eede;
 }
-.phone :is(.link, .acEye, .aExpand, .tab, .acWho, .aPart):not(:disabled):active {
+.phone :is(.link, .acEye, .aExpand, .tab, .acWho, .aPart, .who):not(:disabled):active {
   scale: 1;
   opacity: 0.55;
 }

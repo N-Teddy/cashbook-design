@@ -406,6 +406,11 @@ Object.assign(spots, {
 });
 // Any round mark (avatar, category, token) standing on the illustration stage; a corner coin marks an outcome.
 const onStage = (inner, glyph) => `<div class="stageMark">${spot(glyph ? spotCoin(glyph) : '')}${inner}</div>`;
+// Ledger.
+spots.ledger = `<g transform="rotate(-6 100 98)"><rect x="56" y="46" width="88" height="110" rx="10" fill="#0d392e"/><rect x="56" y="41" width="88" height="110" rx="10" fill="url(#jade)"/>
+  <path d="M66 41H74V151H66Q56 151 56 141V51Q56 41 66 41Z" fill="#174e3d"/><rect x="82" y="52" width="52" height="88" rx="6" ${stitch}/>
+  <rect x="90" y="66" width="36" height="24" rx="5" fill="#fff7dc"/><path d="M96 74h24M96 82h14" stroke="#d79956" stroke-width="3" stroke-linecap="round"/>
+  <path d="M116 146v22l7-6 7 6v-22Z" fill="#e7824f"/></g>${coin(152, 62, 0.46, 12)}${coin(46, 142, 0.36, -14)}`;
 // A shared pot for the Shared funds balance card.
 const potArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${coin(26, 52, 0.3, -16)}${coin(49, 38, 0.38, 0)}${coin(72, 52, 0.3, 16)}<path d="M14 76H84Q84 106 49 106Q14 106 14 76Z" fill="#fff7dc"/><rect x="9" y="69" width="80" height="11" rx="5.500" fill="#f4a83f"/>${sparkle(82, 20, 0.4)}</svg>`;
 // A coin in the scene's corner saying what happened to the money: check, in, out or swap.

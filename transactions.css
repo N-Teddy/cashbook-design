@@ -209,3 +209,37 @@
 .txScreen.acRoot .txFilter .link {
   border-radius: 20px;
 }
+
+/* Ledger tab */
+.lgPeriod {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 13px;
+}
+.lgPeriod .round {
+  width: 37px;
+  height: 37px;
+}
+.lgPeriod .round:disabled {
+  opacity: 0.35;
+}
+.txScreen .lgPeriod .link {
+  gap: 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+.lgTotals {
+  row-gap: 13px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+}
+.lgTotals .coNet {
+  border-top: 1.4px dashed #ffffff45;
+}
+.txScreen .acEmpty + .primary {
+  width: 100%;
+  margin-top: 6px;
+}

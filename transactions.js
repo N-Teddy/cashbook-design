@@ -21,7 +21,22 @@ const tx = (() => {
   };
   group('Transaction Components');
   for (const [id, name] of Object.entries(screens)) page(id, name, '', 'app');
-  const has = (id) => Object.hasOwn(screens, id) || Object.hasOwn(places.examples, id) || Object.hasOwn(collections.examples, id);
+  // The Ledger tab: every entry of the profile by period, with money in, out and net.
+  const ledgerScreens = {
+    ledger: 'Ledger',
+    lgEarlier: 'Earlier month',
+    lgPeriod: 'Choose period',
+    lgFiltered: 'Filtered entries',
+    lgSearch: 'Search entries',
+    lgNone: 'No matches',
+    lgHidden: 'Hidden amounts',
+    lgEmpty: 'No entries yet',
+  };
+  const periods = ['October 2026', 'November 2026', 'December 2026'];
+  group('Ledger');
+  for (const [id, name] of Object.entries(ledgerScreens)) page(id, name, '', 'app');
+  const inLedger = (id) => Object.hasOwn(ledgerScreens, id);
+  const has = (id) => Object.hasOwn(screens, id) || inLedger(id) || Object.hasOwn(places.examples, id) || Object.hasOwn(collections.examples, id);
   const { head, wrap, box, line, field, moneyInput, esc, num, blank, msg } = fundViews.ui;
   const { markItem } = organize;
   let state,
@@ -414,6 +429,7 @@ const tx = (() => {
           input.value = example.amount ? num(example.amount) : '';
           input.style.setProperty('--valueSize', Math.floor(440 / Math.max(1, input.value.length)) + 'px');
         } else example[key] = input.value;
+        if (key === 'q') phone.querySelector('.lgResults').innerHTML = ledgerList(example, current).list;
       };
     }
     return true;
@@ -461,7 +477,7 @@ const tx = (() => {
       meta: m,
     };
     if (id !== 'txExpense' && id !== 'txIncome' && !preview) rows.unshift(r);
-    if (id === 'txHistory' && library().home) rows.unshift(...library().home.values());
+    if ((id === 'txHistory' || inLedger(id)) && library().home) rows.unshift(...library().home.values());
     const empty = ['txExpense', 'txIncome'].includes(id);
     const s = {
       unit: state.unit,
@@ -476,7 +492,13 @@ const tx = (() => {
       date: '2026-12-17',
       meta: empty ? clone() : m,
     };
-    if (id === 'txFiltered' || id === 'txFilters') s.labelsFilter = labels(null, 'Family');
+    if (id === 'txFiltered' || id === 'txFilters' || id === 'lgFiltered') s.labelsFilter = labels(null, 'Family');
+    if (inLedger(id)) {
+      s.period = id === 'lgEarlier' ? periods[1] : periods[2];
+      s.q = { lgSearch: 'market', lgNone: 'Wedding cake' }[id] || '';
+      if (id === 'lgEmpty') s.rows = [];
+      if (id === 'lgPeriod') choosePeriod(s);
+    }
     if (id === 'txUncategorized') s.labelsFilter = { ...clone(), noCategory: true };
     if (library().startPlace && empty) {
       s.startPlace = s.meta.place = library().startPlace;
@@ -499,8 +521,88 @@ const tx = (() => {
       picker(s.meta, kind, false, false, id === 'txQuick' ? 'Kribi trip' : '');
     return s;
   }
+  function ledgerList(s, id) {
+    const hide = state.hidden || id === 'lgHidden';
+    const rows = s.rows.filter(
+      (r) =>
+        matches(r, s.labelsFilter) &&
+        (s.period === 'All time' || r.date.includes(s.period.slice(0, 3))) &&
+        [r.name, r.account.name || r.account, r.meta.category?.name].join(' ').toLowerCase().includes(s.q.trim().toLowerCase()),
+    );
+    const cash = (n) => (hide ? '••••••' : num(n) + ' ' + state.unit);
+    const list = rows.length
+      ? sectionLine(rows.length === 1 ? '1 entry' : rows.length + ' entries') +
+        txList(
+          rows.map((r) => ({
+            mark: r.meta.category ? markItem(r.meta.category) : smallIcon('ledger', 'sky'),
+            label: esc(r.name),
+            sub: esc(r.account.name || r.account),
+            more: trail(r),
+            value: r.value,
+            date: esc(r.date),
+            to: action(() => receipt(r)),
+          })),
+          cash,
+          hide,
+        )
+      : s.rows.length
+        ? blank('search', 'No matching entries', s.q ? 'Try another name, account or category.' : 'Try another period or clear the filter.')
+        : `<div class="acEmpty">${spot('ledger')}<h2>Your ledger starts here</h2><p>Every income, expense and transfer you record is listed here, newest first.</p></div>` +
+          btn(icon('plus', 19) + 'Record a transaction', 'quickAdd');
+    return { rows, list, cash, hide };
+  }
+  function choosePeriod(s) {
+    layers.push(() =>
+      root(
+        fundViews.ui.sheet(
+          ledgerBody(s, 'ledger'),
+          '<h2>Choose period</h2>' +
+            [...periods.slice().reverse(), 'All time']
+              .map((p) =>
+                button(
+                  p + (p === s.period ? icon('check', 18) : '<i></i>'),
+                  () => {
+                    s.period = p;
+                    close();
+                  },
+                  'aFilterChoice',
+                ),
+              )
+              .join(''),
+          action(close),
+        ),
+      ),
+    );
+  }
+  function ledgerBody(s, id) {
+    const { rows, list, cash, hide } = ledgerList(s, id);
+    if (id === 'lgSearch' || id === 'lgNone')
+      return wrap(
+        head('Search entries', 'ledger') +
+          `<label class="pFind">${icon('search', 18)}<input type="search" data-f="q" value="${esc(s.q)}" placeholder="Name, account or category" aria-label="Search entries"></label>` +
+          `<div class="lgResults">${list}</div>`,
+      );
+    const sum = (sign) => rows.reduce((n, r) => n + (r.value * sign > 0 && !r.meta.excludeFromTotals ? Math.abs(r.value) : 0), 0);
+    const half = (label, ico, n) =>
+      `<div class="pHalf"><span class="pLabel">${icon(ico, 16)}${label}</span>${amount(hide ? '••••••' : num(n), state.unit, 22, 118)}</div>`;
+    const at = periods.indexOf(s.period),
+      net = sum(1) - sum(-1);
+    const step = (by, label) =>
+      `<button class="round" aria-label="${label}" ${at < 0 || !periods[at + by] ? 'disabled' : ''} data-go="${action(() => (s.period = periods[at + by]))}">${icon(by < 0 ? 'back' : 'next', 17)}</button>`;
+    return wrap(
+      `<div class="pHead"><h1><em>Ledger</em></h1>${s.rows.length ? round('search', 'Search entries', 'lgSearch') : ''}</div>` +
+        (s.rows.length
+          ? `<div class="lgPeriod">${step(-1, 'Earlier period')}${button(s.period + icon('down', 15), () => choosePeriod(s), 'link')}${step(1, 'Later period')}</div>
+            <div class="pTotals lgTotals">${half('Money in', 'incoming', sum(1))}${half('Money out', 'outgoing', sum(-1))}<div class="coNet">Net for this period <b>${hide || !net ? '' : net < 0 ? '−' : '+'}${cash(net)}</b></div></div>` +
+            filters(s)
+          : '') +
+        `<div class="lgResults">${list}</div>`,
+      tabs('Ledger'),
+    );
+  }
   function view(id) {
     if (id === 'txOnly') return accountViews.view('aTransfer', state);
+    if (inLedger(id)) return root(ledgerBody((example ??= setup(id)), id));
 
     const preview = Object.hasOwn(places.examples, id) || Object.hasOwn(collections.examples, id) ? id : '';
     if (preview) id = places.examples[id] || collections.examples[id];

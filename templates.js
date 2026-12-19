@@ -677,7 +677,7 @@ const templates = (() => {
       done = s.screen === 'done';
     return wrap(
       (done ? '' : head('Review transaction', goTo(s, 'entry'))) +
-        `<div class="fReceipt">${done ? badge('check') : mark(d, 26)}<h2>${done ? d.type + ' recorded' : esc(d.name)}</h2><h1>${cash(d.amount)}</h1><small>${done ? esc(d.name) : label(d)}</small></div>` +
+        `<div class="fReceipt">${done ? onStage(mark(d, 26), kind(d) === 'Income' ? 'in' : d.type === 'Transfer' ? 'swap' : 'out') : mark(d, 26)}<h2>${done ? d.type + ' <em>recorded</em>' : esc(d.name)}</h2><h1>${cash(d.amount)}</h1><small>${done ? esc(d.name) : label(d)}</small></div>` +
         box(lines(d) + (done ? '' : after(d))) +
         (s.update
           ? '<div class="plSaved">' +
@@ -705,7 +705,7 @@ const templates = (() => {
             goTo(s, previous),
             round('dotsMore', 'Template options', overlay(s, 'tpMenu')),
           )) +
-        `<div class="fReceipt">${saved ? badge('check') : mark(t, 28)}<h2>${saved ? (s.task === 'edit' ? 'Changes saved' : 'Template saved') : esc(t.name)}</h2><h1>${amountText(t)}</h1><small>${saved ? esc(t.name) + ' · ' : ''}${label(t)}${t.archived ? ' · Archived' : ''}</small></div>` +
+        `<div class="fReceipt">${saved ? onStage(mark(t, 28), 'check') : mark(t, 28)}<h2>${saved ? (s.task === 'edit' ? 'Changes <em>saved</em>' : 'Template <em>saved</em>') : esc(t.name)}</h2><h1>${amountText(t)}</h1><small>${saved ? esc(t.name) + ' · ' : ''}${label(t)}${t.archived ? ' · Archived' : ''}</small></div>` +
         box(lines(t, true)) +
         (saved
           ? '<p class="tpHint">Saving a template leaves your balances unchanged.</p>'
@@ -1167,7 +1167,7 @@ const templates = (() => {
           )
         : html;
     };
-    return `<div class="pRoot acct funds txScreen tpRoot" data-screen="${s.screen}">${page()}</div>`;
+    return `<div class="pRoot acct funds txScreen tpRoot acRoot" data-screen="${s.screen}">${page()}</div>`;
   }
   function bind(phone) {
     const s = formState;

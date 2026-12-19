@@ -117,7 +117,7 @@ const smallIcon = (name, tint) => `<i class="token ${tint}">${icon(name)}</i>`;
 const goHome = 'returnHome';
 function tabs(active = 'Home') {
   const tab = (ico, text) =>
-    `<button class="tab" ${text === active ? 'aria-current="page"' : ''} ${text === 'Home' ? 'data-go="returnHome"' : text === 'People' ? 'data-go="people"' : text === 'Account' ? 'data-go="accounts"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
+    `<button class="tab" ${text === active ? 'aria-current="page"' : ''} ${text === 'Home' ? 'data-go="returnHome"' : text === 'Ledger' ? 'data-go="ledger"' : text === 'People' ? 'data-go="people"' : text === 'Account' ? 'data-go="accounts"' : 'disabled'}>${icon(ico, 23)}${text}</button>`;
   return `<nav aria-label="Main">${tab('home', 'Home')}${tab('ledger', 'Ledger')}
  <button class="compose" aria-label="Add transaction" data-go="quickAdd">${icon('plus', 29)}</button>
  ${tab('wallet', 'Account')}${tab('people', 'People')}</nav>`;
@@ -190,7 +190,7 @@ function homeSurface(state) {
     .join('');
   const who = { shop: ['shop', 'My shop'], family: ['family', 'Family'] }[state.base] || ['home', 'Personal'];
   return `<div class="homeScroll">
- <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>Welcome, <em>Alex</em></h1><span class="whoLine"><button class="who" data-go="switch" aria-label="Current profile: ${who[1]}. Switch profile">${face(who[0])}${who[1]}${icon('down', 13)}</button><small>Thu, 17 Dec</small></span></div>${round('focus','Focus Mode','focusMode')}</div>
+ <div class="greeting">${round('menu', 'Open menu', 'drawer')}<div><h1>Welcome, <em>Alex</em></h1><span class="whoLine"><button class="who" data-go="switch" aria-label="Current profile: ${who[1]}. Switch profile">${face(who[0])}${who[1]}</button><small>· Thu, 17 Dec</small></span></div>${round('focus','Focus Mode','focusMode')}</div>
  ${balance(state, data)}
  ${collections.homeCard()}
  ${sectionLine('My accounts', '+ Add', 'aType')}

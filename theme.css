@@ -167,8 +167,7 @@ body.night .phone .code span:empty:after {
 body.night .phone .code.error span {
   border-color: #ffbb97;
 }
-body.night .phone .kinds,
-body.night .phone .who {
+body.night .phone .kinds {
   background: var(--paper);
   border-color: var(--line);
   color: var(--ink);
@@ -176,8 +175,7 @@ body.night .phone .who {
 body.night .phone .kindRow:nth-child(even) {
   --stage: #4b4630;
 }
-body.night .phone .kindRow:hover,
-body.night .phone .who:hover {
+body.night .phone .kindRow:hover {
   background: #29483b;
 }
 body.night .phone .mist {
@@ -227,4 +225,7 @@ body.night .phone .tab[aria-current] svg {
 }
 body.night .phone .entryFlow {
   box-shadow: 0 0 0 2px #253f36;
+}
+body.night .phone nav::before {
+  background: #213a30;
 }
