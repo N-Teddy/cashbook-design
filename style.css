@@ -1130,3 +1130,38 @@ small {
     gap: 30px;
   }
 }
+
+/* Auth: onboarding's illustration language carried into sign-in and recovery. */
+.stage {
+  fill: var(--stage, #e1ebd9);
+}
+.ground {
+  fill: var(--ground, #d4deca);
+}
+.sun {
+  --stage: #f8e8c9;
+}
+.spot {
+  display: block;
+  width: 172px;
+  margin: -22px 0 20px -16px;
+}
+.center .spot {
+  width: 262px;
+  margin: 0 auto 26px;
+}
+.corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 200px;
+  z-index: -1;
+  pointer-events: none;
+  --stage: #f8e8c9;
+}
+.auth .or:before,
+.auth .or:after {
+  height: 0;
+  background: none;
+  border-top: 1.4px dashed #b4c4b4;
+}

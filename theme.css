@@ -144,3 +144,26 @@ body.night .phone .logo svg {
   background: #e8efe5;
   border-radius: 9px;
 }
+body.night .phone {
+  --stage: #2b4b3d;
+  --ground: #1b352b;
+}
+body.night .phone :is(.sun, .corner) {
+  --stage: #4b4630;
+}
+body.night .phone.auth :is(.body, .status) {
+  background: none;
+}
+body.night .phone .code span {
+  background: var(--paper);
+  border-color: var(--line);
+}
+body.night .phone .code span:empty {
+  border-color: #9fe7bd;
+}
+body.night .phone .code span:empty:after {
+  background: #9fe7bd;
+}
+body.night .phone .code.error span {
+  border-color: #ffbb97;
+}

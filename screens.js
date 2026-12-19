@@ -78,12 +78,12 @@ const step = (n) => `<div class="steps">Step ${n} of 3 <i style="--n:${n}"></i><
 const center = (content) => `<div class="center">${content}</div>`;
 const pages = {};
 const sections = [];
-function group(name) {
-  sections.push({ name, ids: [] });
+function group(name, cls = '') {
+  sections.push({ name, ids: [], cls });
 }
 function page(id, name, html, cls = '') {
   sections.at(-1).ids.push(id);
-  pages[id] = { name, html, cls, section: sections.length - 1 };
+  pages[id] = { name, html, cls: (cls + ' ' + sections.at(-1).cls).trim(), section: sections.length - 1 };
 }
 group('Onboarding');
 [
@@ -116,11 +116,11 @@ group('Onboarding');
     'intro',
   );
 });
-group('Authentication');
+group('Authentication', 'auth');
 page(
   'welcome',
   'Welcome',
-  center(logo + art(1) + title('Welcome to Cashbook', 'A home for your everyday money.')) +
+  center(logo + art(1) + title('Welcome to <em>Cashbook</em>', 'A home for your everyday money.')) +
     foot(
       btn('Sign up with email', 'signup'),
       googleBtn('profile'),
@@ -132,8 +132,8 @@ page(
 page(
   'signup',
   'Sign up',
-  barTop('welcome') +
-    title('Sign up with email', 'Keep your Cashbook with you across devices.') +
+  barTop('welcome', corner()) +
+    title('Sign up with <em>email</em>', 'Keep your Cashbook with you across devices.') +
     email +
     pass() +
     rules +
@@ -145,13 +145,13 @@ page(
 page(
   'verify',
   'Verify email',
-  otp('signup', 'Check your email', 'Enter the 6-digit code sent to', 'profile', 'Verify email'),
+  otp('signup', 'Check your <em>email</em>', 'Enter the 6-digit code sent to', 'profile', 'Verify email'),
 );
 page(
   'login',
   'Sign in',
-  barTop('welcome') +
-    title('Welcome back', 'Sign in to open your Cashbook.') +
+  barTop('welcome', corner()) +
+    title('Welcome <em>back</em>', 'Sign in to open your Cashbook.') +
     email +
     pass() +
     `<div class="right">${link('Forgot password?', 'forgot')}</div>` +
@@ -163,10 +163,10 @@ page(
 page(
   'google',
   'Google account found',
-  barTop('login') +
-    badge('user') +
+  barTop('login', '') +
+    spot('user') +
     title(
-      'You joined with Google',
+      'You joined with <em>Google</em>',
       `Use Google to sign in as <b>${mail}</b>, or add a password to this login.`,
     ) +
     googleBtn('picker') +
@@ -176,8 +176,8 @@ page(
 page(
   'link',
   'Link password',
-  barTop('google') +
-    title('Add a password', `Enter the code sent to <b>${mail}</b> to sign in with Google or a password.`) +
+  barTop('google', corner()) +
+    title('Add a <em>password</em>', `Enter the code sent to <b>${mail}</b> to sign in with Google or a password.`) +
     code() +
     pass('New password') +
     rules +
@@ -188,8 +188,7 @@ function code(error = '', resend = '') {
 }
 function otp(prev, h, p, to, label, err = '') {
   return (
-    barTop(prev) +
-    badge('mail') +
+    (prev === 'pinhelp' ? barTop(prev) + badge('mail') : barTop(prev, '') + spot('mail')) +
     title(h, `${p} <b>${mail}</b>.`) +
     code(err, err ? 'verify' : '') +
     foot(
@@ -209,27 +208,27 @@ page(
 page(
   'exists',
   'Already registered',
-  barTop('signup') +
-    badge('user') +
-    title('You’re already registered', `Sign in with <b>${mail}</b> to pick up where you left off.`) +
+  barTop('signup', '') +
+    spot('user') +
+    title('You’re already <em>registered</em>', `Sign in with <b>${mail}</b> to pick up where you left off.`) +
     foot(btn('Sign in', 'login'), link('Forgot password?', 'forgot')),
 );
 page(
   'signedout',
   'Session ended',
-  barTop('welcome') +
-    badge('lock') +
-    title('Sign in again', 'Your session has ended. Sign in to reopen your Cashbook.') +
+  barTop('welcome', '') +
+    spot('lock') +
+    title('Sign in <em>again</em>', 'Your session has ended. Sign in to reopen your Cashbook.') +
     foot(btn('Sign in', 'login'), link('Use another email', 'welcome')),
 );
-group('Recovery');
+group('Recovery', 'auth');
 page(
   'forgot',
   'Forgot password',
-  barTop('login') +
-    badge('key') +
+  barTop('login', '') +
+    spot('key') +
     title(
-      'Forgot your password?',
+      'Forgot your <em>password?</em>',
       'Enter the email you use for Cashbook. If you have a login, we’ll send a reset code.',
     ) +
     email +
@@ -238,13 +237,13 @@ page(
 page(
   'resetcode',
   'Reset code',
-  otp('forgot', 'Check your inbox', 'Enter the reset code sent to', 'newpass', 'Verify code'),
+  otp('forgot', 'Check your <em>inbox</em>', 'Enter the reset code sent to', 'newpass', 'Verify code'),
 );
 page(
   'newpass',
   'New password',
-  barTop('resetcode') +
-    title('Choose a new password', 'You’ll use this password the next time you sign in.') +
+  barTop('resetcode', corner()) +
+    title('Choose a new <em>password</em>', 'You’ll use this password the next time you sign in.') +
     pass('New password') +
     rules +
     pass('Confirm password') +
@@ -253,11 +252,11 @@ page(
 page(
   'passdone',
   'Password updated',
-  barTop('login') +
+  barTop('login', '') +
     center(
-      badge('check') +
+      spot('check') +
         title(
-          'Password updated',
+          'Password <em>updated</em>',
           'You’ve been signed out on all devices. Sign in again with your new password.',
         ),
     ) +
@@ -269,7 +268,7 @@ page(
   'Incorrect code',
   otp(
     'signup',
-    'Check your email',
+    'Check your <em>email</em>',
     'Enter the 6-digit code sent to',
     'profile',
     'Verify email',
@@ -279,10 +278,10 @@ page(
 page(
   'expired',
   'Expired code',
-  barTop('forgot') +
-    badge('clock') +
+  barTop('forgot', '') +
+    spot('clock', 'sun') +
     title(
-      'That code has expired',
+      'That code has <em>expired</em>',
       `Request another reset code for <b>${mail}</b>. Only the newest code will work.`,
     ) +
     foot(btn('Send a new code', 'resetcode'), link('Change email', 'forgot')),
