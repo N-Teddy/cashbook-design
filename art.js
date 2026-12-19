@@ -364,6 +364,21 @@ Object.assign(spots, {
   <rect x="64" y="96" width="72" height="15" rx="6" fill="#e7824f"/><path d="M72 103h36" stroke="#f6b08a" stroke-width="3" stroke-linecap="round"/>
   ${coin(144, 142, 0.4, 14)}${sparkle(150, 66, 0.5)}`,
 });
+// Shared funds and People.
+Object.assign(spots, {
+  pot: `${coin(62, 66, 0.42, -18)}${coin(100, 44, 0.52, 0)}${coin(138, 66, 0.42, 18)}
+  <path d="M70 86q4 6 10 9M130 86q-4 6-10 9M100 72v12" fill="none" stroke="#f4a83f" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="M46 104H154Q154 156 100 156Q46 156 46 104Z" fill="#0d392e"/><path d="M46 100H154Q154 152 100 152Q46 152 46 100Z" fill="url(#jade)"/>
+  <rect x="40" y="92" width="120" height="15" rx="7.5" fill="#2c7056"/><path d="M52 99h60" stroke="#689c7c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 116Q100 132 138 116" ${stitch}/>`,
+  gift: `<rect x="58" y="94" width="84" height="60" rx="9" fill="#0d392e"/><rect x="58" y="90" width="84" height="60" rx="9" fill="url(#jade)"/>
+  <rect x="50" y="74" width="100" height="22" rx="7" fill="#2c7056"/><path d="M60 81h26" stroke="#689c7c" stroke-width="3" stroke-linecap="round"/>
+  <rect x="92" y="74" width="16" height="76" fill="#f4a83f"/><rect x="101" y="74" width="7" height="76" fill="#db8226"/>
+  <path d="M100 74Q76 38 60 56Q58 74 100 74" fill="#ffca62"/><path d="M100 74Q124 38 140 56Q142 74 100 74" fill="#f4a83f"/>
+  <circle cx="100" cy="74" r="7.5" fill="#c37227"/><circle cx="100" cy="72.500" r="7.500" fill="#ffca62"/>${coin(154, 140, 0.42, 14)}${coin(46, 142, 0.34, -14)}`,
+});
+// A shared pot for the Shared funds balance card.
+const potArt = `<svg class="totalArt" viewBox="0 0 90 110" aria-hidden="true">${coin(26, 52, 0.3, -16)}${coin(49, 38, 0.38, 0)}${coin(72, 52, 0.3, 16)}<path d="M14 76H84Q84 106 49 106Q14 106 14 76Z" fill="#fff7dc"/><rect x="9" y="69" width="80" height="11" rx="5.500" fill="#f4a83f"/>${sparkle(82, 20, 0.4)}</svg>`;
 // A coin in the scene's corner saying what happened to the money: check, in, out or swap.
 const spotCoin = (glyph) => `<circle cx="152" cy="61" r="17" fill="#c37227"/><circle cx="152" cy="58" r="17" fill="#ffca62"/><circle cx="152" cy="58" r="12.6" fill="#f4a83f" stroke="#ffdf86" stroke-width="1.6"/>
   <path d="${{ check: 'M146 58l4.5 5 8-9.5', in: 'M158 52l-11 11m0-8.5v8.500h8.500', out: 'M146 64l11-11m-8.500 0h8.500v8.500', swap: 'M144.500 54h14l-3.500-3.500M159.500 62h-14l3.500 3.500' }[glyph]}" fill="none" stroke="#fff1b8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;

@@ -72,6 +72,9 @@ const sharedFundViews = (() => {
     num,
     big,
     cash,
+    pic,
+    named,
+    scene,
   } = fundViews.ui;
   const { mark } = fundViews;
   const { avatar } = people;
@@ -258,10 +261,13 @@ const sharedFundViews = (() => {
         split('Withdrawals', total(rows, 'Withdrawal')) +
         split('Refunds', total(rows, 'Refund'))
       : open.map((x) => split(esc(x.name), total(x.rows))).join('');
-    return `<section class="aBalance fHero"><div class="aTop"><button data-go="sf:hide">${f ? 'Available balance' : 'Shared balance'}${icon(s.hidden ? 'hide' : 'eye', 17)}</button><span>${f ? status(f) : plural(open.length, 'open fund')}</span></div>
+    return `<section class="aBalance fHero">
+      ${f ? btn(pic(f) + named(f, esc(f.description) || 'Shared fund') + icon('next', 16), 'sfInfo', 'acWho') : ''}
+      <div class="aTop"><button class="acEye" aria-label="${s.hidden ? 'Show' : 'Hide'} balances" data-go="sf:hide">${f ? 'Available balance' : 'Shared balance'}${icon(s.hidden ? 'hide' : 'eye', 17)}</button><span>${f ? status(f) : plural(open.length, 'open fund')}</span></div>
       ${big(s, balance)}
       ${s.hidden ? '' : f ? progress(s, f, true) : collected ? `<div class="aBar"><i style="width:${(balance * 100) / collected}%"></i></div><div class="aLegend">${metric('Collected', collected)}${metric('Spent & refunded', spent)}</div>` : ''}
-      ${!s.hidden && collected ? `${s.expanded ? '<div class="sfBreakdown">' + breakdown + '</div>' : ''}<button class="aExpand" aria-expanded="${s.expanded}" data-go="sf:expand">${s.expanded ? 'Hide' : 'View'} ${f ? 'balance' : 'fund'} breakdown${icon('down', 16)}</button>` : ''}</section>`;
+      ${!s.hidden && collected ? `${s.expanded ? '<div class="sfBreakdown">' + breakdown + '</div>' : ''}<button class="aExpand" aria-expanded="${s.expanded}" data-go="sf:expand">${s.expanded ? 'Hide' : 'View'} ${f ? 'balance' : 'fund'} breakdown${icon('down', 16)}</button>` : ''}
+      ${f ? '' : potArt}</section>`;
   }
   function faces(list) {
     return `<span class="sfFaces" aria-hidden="true">${list.slice(0, 3).map(avatar).join('')}${list.length > 3 ? '<b>+' + (list.length - 3) + '</b>' : ''}</span>`;
@@ -278,8 +284,8 @@ const sharedFundViews = (() => {
         .map((f) => {
           const list = members(f);
           return btn(
-            `<span class="aTop">${mark(f)}<span class="fName">${esc(f.name)}<small>${f.closed ? 'Closed · ' : ''}${plural(list.length, 'contributor')}</small></span>${big(s, total(f.rows), 16, 112)}${icon('next', 15)}</span>` +
-              progress(s, f),
+            `<i class="acStub ${f.tint}">${pic(f)}</i><span class="acMain"><span class="aTop"><span class="aName">${esc(f.name)}</span>${faces(list)}</span><small>${f.closed ? 'Closed · ' : ''}${plural(list.length, 'contributor')}</small>
+            <span class="aFoot">${big(s, total(f.rows), 21, 120)}</span>${progress(s, f)}</span>`,
             'sf:open:' + s.list.indexOf(f),
             'aCard',
           );
@@ -294,7 +300,7 @@ const sharedFundViews = (() => {
   function overview(s) {
     const any = funds(s).length;
     const title = head(
-      'My money',
+      'My <em>money</em>',
       '',
       round('search', 'Search shared funds', 'sfSearch') + round('dotsMore', 'Shared fund tools', 'sfTools'),
     );
@@ -341,7 +347,6 @@ const sharedFundViews = (() => {
         f.archived ? 'sfArchived' : 'sfOverview',
         round('dotsMore', 'Fund options', 'sfOptions'),
       ) +
-        btn(identity(f) + icon('next', 18), 'sfInfo', 'aDetailName') +
         hero(s, f) +
         (locked
           ? msg(f.archived ? 'Archived · History is still available.' : 'This fund is closed.')
@@ -354,11 +359,7 @@ const sharedFundViews = (() => {
             ) +
             sectionLine('Recent activity', 'See all' + icon('next', 15), 'sfHistory') +
             entries(s, f.rows.slice(0, 3))
-          : blank(
-              'people',
-              'No contributions yet',
-              'Record the first contribution to start tracking this fund.',
-            )),
+          : `<div class="acEmpty">${spot('pot')}<h2>No contributions yet</h2><p>Record the first contribution to start tracking this fund.</p></div>`),
       f.archived ? foot(btn('Restore fund', 'sfRestore')) : '',
     );
   }
@@ -602,7 +603,7 @@ const sharedFundViews = (() => {
           : 'Refunded to';
     return wrap(
       (done ? '' : head(title, review ? form : s.entryBack || 'sfHistory')) +
-        `<div class="fReceipt">${done ? badge('check') : smallIcon(ico, tint)}<h2>${done ? title : esc(s.f.name)}</h2>${big(s, value, 31, 228)}</div>` +
+        `<div class="fReceipt">${done ? scene(s.f, incoming ? 'in' : 'out') : smallIcon(ico, tint)}<h2>${done ? title : esc(s.f.name)}</h2>${big(s, value, 31, 228)}</div>` +
         box(
           (done ? line('Shared fund', esc(s.f.name)) : '') +
             (person
@@ -629,12 +630,7 @@ const sharedFundViews = (() => {
     const d = s.draft;
     return wrap(
       head('New shared fund', 'sfOverview') +
-        btn(
-          `<span class="aIdentity">${mark(d)}<span>Appearance<small>Icon and colour</small></span></span>` +
-            icon('palette', 21),
-          'sfStyle',
-          'aStyle',
-        ) +
+        btn(pic(d) + named(d, 'Icon and colour') + icon('palette', 20), 'sfStyle', 'acctHero') +
         field('Fund name', 'name', d.name, 'Family reunion') +
         field('Description · Optional', 'description', d.description, 'What are you collecting for?') +
         field('Target · ' + s.unit + ' · Optional', 'goal', d.goal ? num(d.goal) : '', 'No target') +
@@ -669,9 +665,9 @@ const sharedFundViews = (() => {
     const f = review ? s.draft : s.f;
     return wrap(
       (done
-        ? `<div class="aSuccess">${badge('check')}<h1>Shared fund created</h1><p>${esc(f.name)} is ready for its first contribution.</p></div>`
+        ? `<div class="aSuccess">${scene(f, 'check')}<h1>Shared fund <em>created</em></h1><p>${esc(f.name)} is ready for its first contribution.</p></div>`
         : head(review ? 'Review shared fund' : 'Fund information', review ? 'sfRules' : home(f)) +
-          `<div class="fReceipt">${mark(f)}<h2>${esc(f.name)}</h2></div>`) +
+          `<div class="acctHero">${pic(f)}${named(f, esc(f.description) || status(f))}</div>`) +
         box(
           (f.description ? line('Description', esc(f.description)) : '') +
             line('Target', f.goal ? cash(s, f.goal) : 'None') +
@@ -862,7 +858,7 @@ const sharedFundViews = (() => {
         ? example(id, state.base, state.large)
         : (live ??= example(id, state.base, state.large));
     s.unit = state.unit;
-    return `<div class="pRoot acct funds sf">${screen(s, id)}</div>`;
+    return `<div class="pRoot acct funds sf acRoot fRoot">${screen(s, id)}</div>`;
   }
   function route(to, inside) {
     if (!inside) {

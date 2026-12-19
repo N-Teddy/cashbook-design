@@ -830,3 +830,102 @@
 .pRoot .tab[aria-current] svg path {
   fill: none;
 }
+
+/* People redesign: each person stands on the illustration stage, balances sit in stitched cards,
+   and a row's status is a pill. The root also carries .acRoot for the shared dashed dividers
+   and medallion sheet icons. */
+.ppRoot .pTotals {
+  position: relative;
+  padding: 21px 0 19px;
+  background: linear-gradient(135deg, #357f64, #114534);
+  box-shadow: 0 4px 0 #0d392e;
+}
+.ppRoot .pTotals::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed #a9d1b33d;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.ppRoot .pHalf + .pHalf {
+  border-left: 1.4px dashed #ffffff45;
+}
+.ppRoot .pTotals + .pChips {
+  margin-top: 18px;
+}
+.ppRoot .pBox > .pRow + .pRow,
+.ppRoot .pTray .pOption + .pOption {
+  border-top: 1.4px dashed var(--line);
+}
+.ppRoot .pTray .pOption .token {
+  border-radius: 50%;
+}
+.ppRoot .pRow > .pValue small {
+  display: table;
+  margin: 4px 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e6eae5;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.ppRoot .pRow > .pGreen small {
+  background: #dcefdf;
+}
+.ppRoot .pRow > .pRust small {
+  background: #fbe3d6;
+}
+.ppStage {
+  position: relative;
+  width: 206px;
+  margin: -8px auto 2px;
+}
+.ppRoot .ppStage .spot {
+  width: 100%;
+  margin: 0;
+}
+.ppRoot .ppStage .pFace {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 92px;
+  height: 92px;
+  margin: 0;
+  translate: -50% -50%;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.ppRoot .pReceipt:has(.ppStage) {
+  padding-top: 26px;
+}
+.ppRoot .pSummary {
+  position: relative;
+  border-radius: 24px;
+  padding: 20px 14px 19px;
+}
+.ppRoot .pSummary::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.4px dashed currentColor;
+  border-radius: 19px;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.ppRoot .pPay {
+  position: relative;
+  background: #fffdf6;
+  box-shadow: 0 2px 0 #17493622;
+}
+.ppRoot .pBlank .spot {
+  width: 190px;
+}
+.ppRoot .pBlank:has(.spot) {
+  padding-top: 22px;
+}
+.ppRoot .pClear .token {
+  border-radius: 50%;
+}
+body.night .phone .ppRoot .pRow > .pValue small {
+  background: #ffffff14;
+}

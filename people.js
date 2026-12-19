@@ -227,6 +227,8 @@ const people = (() => {
   const sheet = (base, content, back) =>
     `<div class="pUnder" inert>${base}</div><button class="scrim" aria-label="Dismiss" data-go="${back}"></button><div class="tray pTray"><i></i>${content}</div>`;
   const money = (s, n) => (s.hidden ? '••••••' : number(n) + ' ' + s.unit);
+  // The person on the illustration stage; a corner coin says what just happened (check, in, out, swap).
+  const stage = (p, glyph) => `<div class="ppStage">${spot(glyph ? spotCoin(glyph) : '')}${avatar(p)}</div>`;
   const focusId = (p) => (p.archived ? 'pRead' : p.net > 0 ? 'pOwed' : p.net < 0 ? 'pOwing' : 'pSettled');
   const identity = (p) =>
     `<div class="pIdentity">${avatar(p)}<div>${escape(p.name)}<small>${escape(p.relation || p.phone || 'Personal contact')}</small></div></div>`;
@@ -278,7 +280,7 @@ const people = (() => {
     );
     return matches.length
       ? `<div class="pBox">${matches.map((p) => btn(identity(p) + personStatus(s, p), 'person:' + s.list.indexOf(p), 'pRow')).join('')}</div>`
-      : `<div class="pBlank">${icon(archived ? 'archive' : 'search', 30)}<h2>${archived ? 'No archived people' : 'No matches'}</h2>${archived ? '' : link('Clear search and filters', 'clearPeople')}</div>`;
+      : `<div class="pBlank">${spot(archived ? 'crate' : 'lens')}<h2>${archived ? 'No archived people' : 'No matches'}</h2>${archived ? '' : link('Clear search and filters', 'clearPeople')}</div>`;
   }
   function overview(s, id) {
     if (id === 'pArchived')
@@ -295,7 +297,7 @@ const people = (() => {
           `<div class="pResults">${rows(s)}</div>`,
       );
     const top = head(
-      'People',
+      '<em>People</em>',
       '',
       round('archive', 'Archived people', 'pArchived') +
         (id === 'pEmpty' ? '' : round('search', 'Search people', 'pSearch')),
@@ -389,7 +391,7 @@ const people = (() => {
   function history(s, full = false) {
     const p = s.person;
     if (!p.history.length)
-      return '<div class="pBlank"><h2>No entries yet</h2><p>Loans, repayments and gifts will appear here.</p></div>';
+      return `<div class="pBlank">${spot('gift')}<h2>No entries yet</h2><p>Loans, repayments and gifts will appear here.</p></div>`;
     const rows = p.history.filter((item) => !full || tx.matches(item[4] || item[6] || {}, s.labelsFilter));
     if (!rows.length) return '<p>No entries match these filters.</p>';
     return txList(
@@ -446,7 +448,7 @@ const people = (() => {
       ${p.archived ? '<p>Restore this person to make changes.</p>' : p.net ? btn(icon('swap', 18) + (p.net > 0 ? 'Record repayment' : 'Record payment'), 'pRepay', 'pPay') : ''}</section>`;
     return wrap(
       head('Person', p.archived ? 'pArchived' : 'people', round('dotsMore', 'More options', 'pMenu')) +
-        `<div class="pBio">${avatar(p)}<h1>${escape(p.name)}</h1><small>${[p.relation, p.phone].filter(Boolean).map(escape).join(' · ')}</small></div>` +
+        `<div class="pBio">${stage(p)}<h1>${escape(p.name)}</h1><small>${[p.relation, p.phone].filter(Boolean).map(escape).join(' · ')}</small></div>` +
         (p.archived || p.history.length ? summary : '') +
         (p.history.length
           ? sectionLine('Recent entries', 'View history' + icon('next', 15), 'pHistory')
@@ -678,7 +680,7 @@ const people = (() => {
       line(done ? 'Current balance' : 'After this entry', netLabel(s, done ? p.net : net));
     return wrap(
       (done ? '' : head(write ? 'Review write-off' : 'Review entry', 'p' + t)) +
-        `<div class="pReceipt">${done ? badge('check') : avatar(p)}<h2>${done ? 'Entry saved' : escape(p.name)}</h2>
+        `<div class="pReceipt">${done ? stage(p, write ? 'check' : incoming ? 'in' : 'out') : avatar(p)}<h2>${done ? 'Entry <em>saved</em>' : escape(p.name)}</h2>
       ${amount(number(v), s.unit, 34, 248)}<p>${write ? 'No money moved' : incoming ? 'From ' : 'To '}${write ? '' : escape(p.name)}</p></div>
       <div class="pBox">${details}</div>` +
         (write && !done
@@ -797,7 +799,7 @@ const people = (() => {
     else if (['pLow', 'pMissing'].includes(id) || types[id.slice(1)]) content = form(s, id);
     else if (['pExcess', 'pConfirm', 'pReview', 'pSuccess'].includes(id)) content = review(s, id);
     else content = management(s, id);
-    return `<div class="pRoot">${content}</div>`;
+    return `<div class="pRoot acRoot ppRoot">${content}</div>`;
   }
   function route(to, inside) {
     if (!inside) {

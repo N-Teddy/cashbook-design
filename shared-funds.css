@@ -149,3 +149,28 @@ body.night .phone .sf .aSheet .pOption,
 body.night .phone .sf .aDetailName {
   background-color: transparent;
 }
+
+/* Shared funds redesign: the root also carries .acRoot and .fRoot, so the hero, ticket cards
+   and medallions come from Accounts and Funds. Only the differences are here. */
+.sf.fRoot .sfBreakdown {
+  border-top: 1.4px dashed #ffffff3d;
+}
+.sf.fRoot .acMain .sfFaces > * {
+  width: 24px;
+  height: 24px;
+  border-width: 1.5px;
+  font-size: 9px;
+}
+.sf.fRoot .acMain .sfFaces > * + * {
+  margin-left: -8px;
+}
+.sf.fRoot .sfRoster {
+  margin-top: 4px;
+  border-radius: 21px;
+  box-shadow: 0 0 0 1px #183c350b;
+}
+.sf.fRoot .sfStyles button[aria-pressed='true'] .token {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px #f4a83f;
+}
