@@ -174,3 +174,50 @@ body.night .phone .sf .aDetailName {
     0 0 0 3px var(--bg),
     0 0 0 5px #f4a83f;
 }
+
+/* Review and information: the fund card with its target, rules as two tiles, then the account. */
+.sf.fRoot .acctHero.ready {
+  margin: 2px 0 12px;
+}
+.sfRules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sfRule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px #183c350b;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+.sfRule .token {
+  width: 38px;
+  height: 38px;
+}
+.sfRule small {
+  margin-top: 1px;
+  color: var(--credit);
+  font-weight: 650;
+}
+.sfRule.off,
+.sfRule.off small {
+  color: var(--muted);
+}
+.sf.fRoot .pBox > div.pOption {
+  min-height: 66px;
+}
+.sf.fRoot .pBox + .pBox,
+.sf.fRoot .pBox + .pNotice {
+  margin-top: 12px;
+}
+.sf.fRoot .pBox > div.pOption > span {
+  margin-left: 0;
+  text-align: left;
+}

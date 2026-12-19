@@ -122,18 +122,21 @@ const organize = (() => {
   const wrap=(html,bottom='')=>`<div class="pScreen"><div class="pBody">${html}</div>${bottom}</div>`;
   const overlay=(under,body,back)=>`<div class="pUnder" inert>${under}</div><button class="scrim" aria-label="Dismiss" data-go="org:${back}"></button><div class="tray pTray oTray"><i></i>${body}</div>`;
   const search=(q,placeholder)=>`<label class="pFind">${icon('search',19)}<input type="search" value="${esc(q)}" placeholder="${placeholder}" aria-label="${placeholder}"></label>`;
-  const chip=(x,to,selected=false)=>button(`<span ${tone(x)}>${icon('hashtag',15)}${esc(x.name)}${selected?icon('close',14):''}</span>`,to,'oChip');
+  const chip=(x,to,selected=false,n=0)=>button(`<span ${tone(x)}>${icon('hashtag',15)}${esc(x.name)}${n?`<small>${n}</small>`:''}${selected?icon('close',14):''}</span>`,to,'oChip');
   const status=x=>x.archived?'Archived':x.hidden?'Hidden':x.system?'Default':'Custom';
-  const empty=(ico,title,desc)=>`<div class="oEmpty">${smallIcon(ico,'mint')}<h2>${title}</h2><p>${desc}</p></div>`;
+  // The item on the illustration stage; a corner coin marks an outcome.
+  const stage=(x,size,glyph)=>`<div class="ogStage">${spot(glyph?spotCoin(glyph):'')}${markItem(x,size)}</div>`;
+  const empty=(ico,title,desc)=>`<div class="oEmpty">${spot({search:'lens',ledger:'label',calendar:'calendar'}[ico]||'crate')}<h2>${title}</h2><p>${desc}</p></div>`;
   const segment=(choices,val,cmd)=>`<div class="oSegment">${choices.map(n=>button(n,cmd+':'+n,val===n?'selected':'')).join('')}</div>`;
   function grouping(s,items,title){
     if(!items.length)return '';
     const to=x=>'open:'+list(s).indexOf(x);
     const body=s.category?`<div class="pBox">${items.map(x=>{
       const n=transactions(s,x).length;
-      return button(markItem(x)+`<span>${esc(x.name)}<small>${x.purpose}</small></span>
-        <span class="oCount">${n?n+' entr'+(n===1?'y':'ies'):'Unused'}</span>`+icon('next',16),to(x),'pRow');
-    }).join('')}</div>`:`<div class="oCloud">${items.map(x=>chip(x,to(x))).join('')}</div>`;
+      const flow={Income:['in','incoming'],Both:['both','swap']}[x.purpose]||['','outgoing'];
+      return button(markItem(x)+`<i class="entryFlow ${flow[0]}">${icon(flow[1],10)}</i><span>${esc(x.name)}<small>${x.purpose}</small></span>
+        <span class="oCount ${n?'':'none'}">${n?n+' entr'+(n===1?'y':'ies'):'Unused'}</span>`+icon('next',16),to(x),'pRow');
+    }).join('')}</div>`:`<div class="oCloud">${items.map(x=>chip(x,to(x),false,transactions(s,x).length)).join('')}</div>`;
     return `<section class="oGroup"><h2>${title}<small>${items.length}</small></h2>${body}</section>`;
   }
   function results(s){
@@ -212,7 +215,7 @@ const organize = (() => {
     const total=sign=>rows.filter(r=>!r.excludeFromTotals&&r.value*sign>0).reduce((sum,r)=>sum+Math.abs(r.value),0);
     const title=history?'History':s.category?'Category':'Tag';
     const top=heading(title,history?'detail':s.returnTo,history?'':circle('dotsMore','More options','menu'));
-    const identity=`<div class="oBio ${history?'oCompact':''}">${markItem(x,history?23:34)}<div><h1>${x.ico?'':'#'}${esc(x.name)}</h1><small>${status(x)}${x.ico?' · '+x.purpose:''}</small></div></div>`;
+    const identity=`<div class="oBio ${history?'oCompact':''}">${history?markItem(x,23):stage(x,34)}<div><h1>${x.ico?'':'#'}${esc(x.name)}</h1><small>${status(x)}${x.ico?' · '+x.purpose:''}</small></div></div>`;
     const period=all.length?`<div class="oPeriod"><span>${rows.length} ${rows.length===1?'entry':'entries'}</span>${button(s.period+(s.period==='All time'?'':' 2026')+icon('down',15),'period','link')}</div>`:'';
     const sum=(title,value)=>`<div><span>${title}</span>${amount(s.hidden?'••••••':value.toLocaleString('en-US'),s.unit,24,107)}</div>`;
     const summary=history||!rows.length?'':`<div class="oSummary">${x.purpose==='Expense'&&!total(1)?'':sum('Income',total(1))}${x.purpose==='Income'&&!total(-1)?'':sum('Expenses',total(-1))}</div>`;
@@ -318,7 +321,7 @@ const organize = (() => {
         `<span>${name} ${locked?icon('lock',13):''}<small>${info}</small></span>`+tick,choosing&&!previous?'target:'+key:'noop','pRow'+(picked?' picked':''));
     }).join('');
     const title=log?'Copy history':choosing?'Copy to profiles':'Review copies';
-    if(success)return wrap(`<div class="oSuccess">${badge('check')}<h1>Copied to ${options.length} profile${options.length>1?'s':''}</h1>
+    if(success)return wrap(`<div class="oSuccess">${stage(x,34,'check')}<h1>Copied to <em>${options.length} profile${options.length>1?'s':''}</em></h1>
        <p>Each profile now has its own copy of ${esc(x.name)}.</p></div><div class="pBox">${rows}</div>`,foot(button('Done','detail'),button('View copy history','copies','link')));
     if(s.screen==='verify'||s.screen==='pin'){
       const fingerprint=s.screen==='verify';
@@ -355,7 +358,7 @@ const organize = (() => {
     const s=mode==='gallery'?sample(id):(live??=sample(id,state.base));
     if(mode==='view'&&['categories','tags'].includes(id)&&s.screen==='list') Object.assign(s,tx.library());
     s.unit=state.unit;s.hidden=state.hidden;
-    return `<div class="pRoot organize">${surface(s)}</div>`;
+    return `<div class="pRoot organize acRoot ogRoot">${surface(s)}</div>`;
   }
 
   function choose(s,x){

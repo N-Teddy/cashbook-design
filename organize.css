@@ -128,3 +128,31 @@
 .organize .oPicker .oEmpty {padding-top:26px}
 .organize .oTray .oPreview {padding-top:3px}
 .organize .oTray .oPreview + .oPalette {margin-top:25px}
+
+/* Categories and Tags redesign (scoped to .ogRoot: the transaction pickers reuse .organize).
+   Icons become round medallions, a category or tag stands on the illustration stage,
+   and totals sit in the stitched jade card. */
+.oEmpty .spot {width:190px;height:auto;margin:0 auto 14px}
+.ogRoot .oEmpty:has(.spot) {padding-top:30px}
+.oPicker .oEmpty .spot {width:150px}
+.ogRoot .oIcon {border-radius:50%}
+.ogRoot :is(.oPreview,.oCopyItem,.oBio.oCompact,.oIconLine,.oEntryField) .oIcon {outline:1.4px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px}
+.ogRoot .oPreview .oIcon {margin-bottom:18px;outline-offset:5px}
+.ogRoot .oGroup .pRow {position:relative}
+.ogRoot .pBox>.pRow+.pRow,.ogRoot .oTray .pOption+.pOption,.ogRoot .oTray>.pRow+.pRow {border-top:1.4px dashed var(--line)}
+.ogRoot .oTray .pOption .token,.ogRoot .oIntro .token {border-radius:50%}
+.ogRoot .oGroup .pRow .oCount {padding:3px 9px;border-radius:11px;background:color-mix(in srgb,var(--green) 9%,transparent);color:var(--green);font-weight:700;font-size:11.5px}
+.ogRoot .oGroup .pRow .oCount.none {padding:0;background:none;color:var(--muted);font-weight:550}
+.entryFlow.both {background:#2a6486}
+.ogRoot .oChip>span {outline:1.4px dashed color-mix(in srgb,var(--accent) 34%,transparent);outline-offset:-5px;padding-inline:16px}
+.ogRoot .oChip small {display:inline-grid;place-items:center;min-width:19px;height:19px;margin:0 0 0 7px;padding:0 5px;border-radius:10px;background:color-mix(in srgb,var(--accent) 20%,var(--paper));color:inherit;font-size:11px;font-weight:800;line-height:1}
+.ogStage {position:relative;width:204px;margin:-10px auto 0}
+.ogRoot .ogStage .spot {width:100%;margin:0}
+.ogRoot .ogStage .oIcon {position:absolute;left:50%;top:49%;width:86px;height:86px;margin:0;translate:-50% -50%;box-shadow:0 0 0 4px var(--bg)}
+.ogRoot .oSuccess .ogStage {margin:44px auto 10px}
+.ogRoot .oSummary {position:relative;margin-bottom:4px;padding:20px 0 19px;border-radius:24px;background:linear-gradient(135deg,#357f64,#114534);box-shadow:0 4px 0 #0d392e}
+.ogRoot .oSummary::before {content:'';position:absolute;inset:6px;border:1.4px dashed #a9d1b33d;border-radius:19px;pointer-events:none}
+.ogRoot .oSummary>div+div {border-left:1.4px dashed #ffffff45}
+.ogRoot .oIntro {position:relative;border-radius:22px}
+.ogRoot .oIntro::before {content:'';position:absolute;inset:5px;border:1.4px dashed #75411e33;border-radius:18px;pointer-events:none}
+.ogRoot .oIconLine,.ogRoot .oEntryField {border-radius:18px}

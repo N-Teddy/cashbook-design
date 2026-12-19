@@ -662,19 +662,40 @@ const sharedFundViews = (() => {
   function info(s, id) {
     const done = id === 'sfCreated',
       review = id === 'sfCreateReview';
-    const f = review ? s.draft : s.f;
+    const f = review ? s.draft : s.f,
+      list = review || done ? [] : members(f);
+    const rule = (ico, tint, label, on) =>
+      `<div class="sfRule ${on ? '' : 'off'}">${smallIcon(ico, on ? tint : 'stone')}<span>${label}<small>${on ? 'Allowed' : 'Off'}</small></span></div>`;
+    const facts =
+      sectionLine('Collection rules') +
+      `<div class="sfRules">${rule('refund', 'lilac', 'Refunds', f.refunds)}${rule('outgoing', 'gold', 'Withdrawals', f.withdrawals)}</div>` +
+      box(
+        `<div class="pOption">${accountIcon(f.account)}<span>${esc(f.account.name)}<small>Receives contributions by default</small></span></div>`,
+      );
+    const hero = `<div class="acctHero ready">${pic(f)}${named(f, esc(f.description) || 'Shared fund')}<div><small>${f.goal ? 'Target' : 'No target set'}</small><b>${f.goal ? cash(s, f.goal) : ''}</b></div></div>`;
     return wrap(
       (done
-        ? `<div class="aSuccess">${scene(f, 'check')}<h1>Shared fund <em>created</em></h1><p>${esc(f.name)} is ready for its first contribution.</p></div>`
+        ? `<div class="aSuccess">${scene(f, 'check')}<h1>Shared fund <em>created</em></h1><p>${esc(f.name)} is ready for its first contribution.</p></div>` +
+          box(line('Target', f.goal ? cash(s, f.goal) : 'None'))
         : head(review ? 'Review shared fund' : 'Fund information', review ? 'sfRules' : home(f)) +
-          `<div class="acctHero">${pic(f)}${named(f, esc(f.description) || status(f))}</div>`) +
-        box(
-          (f.description ? line('Description', esc(f.description)) : '') +
-            line('Target', f.goal ? cash(s, f.goal) : 'None') +
-            line('Receiving account', esc(f.account.name)) +
-            line('Refunds', f.refunds ? 'Allowed' : 'Off') +
-            line('Withdrawals', f.withdrawals ? 'Allowed' : 'Off'),
-        ),
+          hero +
+          (list.length
+            ? btn(
+                faces(list) + `<span>${plural(list.length, 'contributor')}</span>${icon('next', 17)}`,
+                'sfContributors',
+                'sfRoster',
+              )
+            : '')) +
+        facts +
+        (review
+          ? msg('You can’t change the refund rule once the fund opens.')
+          : done
+            ? ''
+            : box(
+                line('Status', status(f)) +
+                  line('Collected so far', cash(s, total(f.rows, 'Contribution'))) +
+                  line('Available balance', cash(s, total(f.rows))),
+              )),
       done
         ? foot(btn('View fund', 'sfDetail'), link('All shared funds', 'sfOverview'))
         : review
