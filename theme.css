@@ -151,7 +151,7 @@ body.night .phone {
 body.night .phone :is(.sun, .corner) {
   --stage: #4b4630;
 }
-body.night .phone.auth :is(.body, .status) {
+body.night .phone:has(.corner) :is(.body, .status) {
   background: none;
 }
 body.night .phone .code span {
@@ -179,4 +179,23 @@ body.night .phone .steps i {
 }
 body.night .phone .photo {
   color: #9fe7bd;
+}
+body.night .phone .corner.pill {
+  --stage: #2b4b3d;
+}
+body.night .phone .profile {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+body.night .phone .profile.new {
+  background: transparent;
+}
+body.night .phone .profile.new > span {
+  color: #9fe7bd;
+  border-color: var(--line);
+}
+body.night .phone .profile:hover {
+  background: #29483b;
+  border-color: #6eaa88;
 }

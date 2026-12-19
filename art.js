@@ -149,10 +149,91 @@ function spot(kind, tone = '') {
   <circle cx="18" cy="72" r="2.2" fill="#46785e"/><circle cx="168" cy="20" r="2.2" fill="#dc8e36"/>
   ${sparkle(36, 32, 0.6)}${sparkle(180, 50, 0.4, '#41815c')}</svg>`;
 }
-// Form screens: the same scene peeking from the top-right corner, so it costs no layout height.
-function corner() {
-  const shape = `<circle cx="152" cy="76" r="25" fill="#ffd47d"/>${sprig(208, 132, 0.6, -60)}${coin(112, 122, 0.5, -14)}`;
-  return `<svg class="corner" viewBox="0 0 200 180" aria-hidden="true">${defs}
+Object.assign(spots, {
+  book: `<path d="M32 76Q70 64 98 84V154Q70 140 32 148Z" fill="#0d392e"/><path d="M102 84Q130 64 168 76V148Q130 140 102 154Z" fill="#0d392e"/>
+  <path d="M32 70Q70 58 98 80V150Q70 136 32 144Z" fill="url(#jade)"/><path d="M102 80Q130 58 168 70V144Q130 136 102 150Z" fill="#174e3d"/>
+  <path d="M40 64Q72 56 98 76V142Q72 126 40 134Z" fill="#fff7dc"/><path d="M102 76Q128 56 160 64V134Q128 126 102 142Z" fill="#f6e6bd"/>
+  <path d="M50 80Q70 78 88 90M50 94Q70 92 88 104M50 108Q70 106 80 112" fill="none" stroke="#dcc790" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M112 90Q130 80 150 80M112 118Q126 110 138 109" fill="none" stroke="#88af86" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M112 104Q130 94 150 94" fill="none" stroke="#f4a83f" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M136 128v26l7-6 7 6v-28Z" fill="#e7824f"/>
+  <path d="M100 80Q97 58 104 40" fill="none" stroke="#28664d" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M103 54Q102 22 140 16Q136 50 103 54" fill="#267659"/><path d="M103 54Q106 26 140 16Q116 30 103 54" fill="#55996c"/>
+  <path d="M99 62Q74 58 68 30Q96 34 99 62" fill="#f4a83f"/><path d="M99 62Q78 54 68 30Q82 46 99 62" fill="#db8226"/>
+  ${coin(44, 144, 0.5, -12)}${coin(166, 142, 0.4, 14)}${sparkle(152, 40, 0.5)}`,
+  hourglass: `<rect x="64" y="142" width="72" height="12" rx="5" fill="#0d392e"/>
+  <rect x="71" y="52" width="6" height="88" fill="#5f9778"/><rect x="123" y="52" width="6" height="88" fill="#5f9778"/>
+  <path d="M80 54H120Q120 80 104 96Q120 112 120 138H80Q80 112 96 96Q80 80 80 54Z" fill="#f6f8ea" stroke="#88af86" stroke-width="2"/>
+  <path d="M86 70H114Q110 82 100 91Q90 82 86 70Z" fill="#f4a83f"/><path d="M100 90V116" stroke="#f4a83f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M83 136Q85 118 100 112Q115 118 117 136Z" fill="#ffca62"/><path d="M83 136Q85 124 96 116Q90 126 90 136Z" fill="#f4a83f"/>
+  <rect x="64" y="42" width="72" height="12" rx="5" fill="url(#jade)"/><rect x="64" y="138" width="72" height="12" rx="5" fill="url(#jade)"/>
+  <path d="M72 46h40" stroke="#689c7c" stroke-width="2.4" stroke-linecap="round"/>`,
+  plane: `<path d="M24 132Q50 146 76 126" fill="none" stroke="#5f9778" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 6"/>
+  <path d="M166 54L116 148L97 110Z" fill="#c9b47c"/><path d="M38 94L166 50L97 106Z" fill="#fff7dc"/><path d="M166 50L112 142L97 106Z" fill="#f0d7a4"/>
+  <path d="M97 106L99 136L110 122Z" fill="#d9c58f"/><path d="M166 50L97 106" stroke="#f4a83f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M60 92L120 72" stroke="#ecd39b" stroke-width="3" stroke-linecap="round"/>
+  ${coin(60, 56, 0.4, -12)}${sparkle(146, 108, 0.5)}`,
+  mailbox: `<rect x="93" y="112" width="14" height="40" fill="#d79956"/><rect x="101" y="112" width="6" height="40" fill="#b9793a"/>
+  <rect x="128" y="40" width="6" height="34" rx="2" fill="#c37227"/><rect x="134" y="40" width="22" height="15" rx="3" fill="#f4a83f"/>
+  <path d="M50 120V90a25 25 0 0 1 25-25h56a23 23 0 0 1 23 23v32Z" fill="#0d392e"/>
+  <path d="M50 115V86a25 25 0 0 1 25-25h56a23 23 0 0 1 23 23v27Z" fill="url(#jade)"/>
+  <path d="M50 115V86a25 25 0 0 1 50 0v29Z" fill="#174e3d"/><path d="M56 110V87a19 19 0 0 1 38 0v23Z" ${stitch}/>
+  <g transform="rotate(-8 76 92)"><rect x="60" y="80" width="34" height="24" rx="3" fill="#fff7dc"/><path d="M60 82l17 12 17-12" fill="none" stroke="#e2c98f" stroke-width="2.2"/><circle cx="77" cy="97" r="3.4" fill="#e7824f"/></g>
+  <path d="M110 80h32M110 92h22" stroke="#689c7c" stroke-width="4" stroke-linecap="round"/>`,
+  pad: `<rect x="60" y="40" width="80" height="114" rx="17" fill="#0d392e"/><rect x="60" y="35" width="80" height="114" rx="17" fill="url(#jade)"/>
+  <rect x="67" y="42" width="66" height="100" rx="11" ${stitch}/>
+  <rect x="74" y="50" width="52" height="19" rx="9.5" fill="#fff7dc"/>
+  <g fill="#174e3d"><circle cx="86" cy="59.5" r="3.2"/><circle cx="95.5" cy="59.5" r="3.2"/></g><g fill="none" stroke="#88af86" stroke-width="1.6"><circle cx="105" cy="59.5" r="2.6"/><circle cx="114.5" cy="59.5" r="2.6"/></g>
+  <g fill="#bcd6a7">${[0, 1, 2].map((r) => [0, 1, 2].map((c) => (r === 1 && c === 1 ? '' : `<circle cx="${84 + 16 * c}" cy="${83 + 16 * r}" r="5.6"/>`)).join('')).join('')}<circle cx="100" cy="131" r="5.6"/></g>
+  <circle cx="100" cy="101" r="7.5" fill="#c37227"/><circle cx="100" cy="99" r="7.5" fill="#ffcf70"/>`,
+  unlocked: `<path d="M78 98V62a22 22 0 0 1 44 0v8" fill="none" stroke="#5f9778" stroke-width="12" stroke-linecap="round"/>
+  <path d="M74 80V62a26 26 0 0 1 14-23" fill="none" stroke="#b0c798" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="60" y="92" width="80" height="60" rx="15" fill="#c37227"/><rect x="60" y="88" width="80" height="60" rx="15" fill="#ffca62"/>
+  <rect x="67" y="95" width="66" height="46" rx="10" fill="#f4a83f" stroke="#ffdf86" stroke-width="2"/>
+  <path fill="#174e3d" d="M100 104a8.5 8.5 0 0 1 4.6 15.6L107 132H93l2.4-12.4A8.5 8.5 0 0 1 100 104"/>${sparkle(140, 56, 0.5)}`,
+  safe: `<rect x="62" y="144" width="16" height="10" rx="3" fill="#0d392e"/><rect x="122" y="144" width="16" height="10" rx="3" fill="#0d392e"/>
+  <rect x="50" y="50" width="100" height="98" rx="15" fill="#0d392e"/><rect x="50" y="45" width="100" height="98" rx="15" fill="url(#jade)"/>
+  <rect x="59" y="54" width="82" height="80" rx="10" fill="#174e3d"/><rect x="59" y="54" width="82" height="80" rx="10" ${stitch}/>
+  <rect x="54" y="64" width="6" height="12" rx="2" fill="#5f9778"/><rect x="54" y="112" width="6" height="12" rx="2" fill="#5f9778"/>
+  <circle cx="92" cy="97" r="20" fill="#c37227"/><circle cx="92" cy="94" r="20" fill="#ffca62"/><circle cx="92" cy="94" r="14" fill="#f4a83f" stroke="#ffdf86" stroke-width="2"/>
+  <path d="M92 94V83" stroke="#fff1b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="92" cy="94" r="3.4" fill="#fff1b8"/>
+  <path d="M92 70v3M92 115v3M68 94h3M113 94h3" stroke="#bcd6a7" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="123" y="80" width="8" height="28" rx="4" fill="#bcd6a7"/>${coin(158, 138, 0.42, 14)}`,
+  devices: `<rect x="62" y="50" width="100" height="70" rx="9" fill="url(#jade)"/><rect x="69" y="57" width="86" height="54" rx="4" fill="#fff7dc"/>
+  <path d="M50 120H174L165 134H59Z" fill="#174e3d"/><path d="M50 120H174L172 124H52Z" fill="#0d392e"/><path d="M100 128h24" stroke="#5f9778" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M80 70h24M80 80h14" stroke="#e2c98f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="128" cy="86" r="14" fill="#c37227"/><circle cx="128" cy="84" r="14" fill="#f4a83f" stroke="#ffdf86" stroke-width="2"/>
+  <path d="M121 84h13m-5-5 5 5-5 5" fill="none" stroke="#fff1b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="80" width="44" height="74" rx="10" fill="#0d392e"/><rect x="36" y="76" width="44" height="74" rx="10" fill="#2c7056"/><rect x="41" y="83" width="34" height="58" rx="5" fill="#fff2cd"/>
+  <path d="M48 93h14" stroke="#e2c98f" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="58" cy="118" r="10" fill="#f4a83f" stroke="#ffdf86" stroke-width="1.6"/><path d="M53 118h9m-3.5-3.5 3.5 3.5-3.5 3.5" fill="none" stroke="#fff1b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+});
+// Profile avatars: a house for personal profiles, a market stall for business ones.
+const faces = {
+  home: `<ellipse class="ground" cx="50" cy="82" rx="36" ry="4.5"/><rect x="60" y="26" width="9" height="16" fill="#2c7056"/>
+  <path d="M26 52L50 31L74 52V81H26Z" fill="#fff2cd"/><path d="M62 42L74 52V81H62Z" fill="#f0d7a4"/>
+  <path d="M19 55L50 28L81 55" fill="none" stroke="#174e3d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 54L50 30L78 54" fill="none" stroke="#388166" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="5" fill="#71a28b" stroke="#205846" stroke-width="2.2"/>
+  <path d="M43 81V68a7 7 0 0 1 14 0v13Z" fill="#22634e"/><circle cx="53.5" cy="73" r="1.4" fill="#ffc668"/>`,
+  shop: `<ellipse class="ground" cx="50" cy="83" rx="36" ry="4.5"/><rect x="26" y="46" width="48" height="36" fill="#f6d59d"/><rect x="64" y="46" width="10" height="36" fill="#eeb470"/>
+  <rect x="24" y="58" width="52" height="6" fill="#d79956"/><rect x="31" y="67" width="15" height="10" fill="#7ca997"/><path d="M33 75l8-7" stroke="#b3cfb2" stroke-width="2"/>
+  <rect x="53" y="66" width="13" height="16" rx="2" fill="#194e41"/><circle cx="56" cy="75" r="1.2" fill="#ffde8c"/>
+  <rect x="23" y="29" width="54" height="11" rx="3.5" fill="#b95937"/>
+  ${[0, 1, 2, 3].map((i) => `<path fill="${i % 2 ? '#e7824f' : '#fff7dc'}" d="M${24 + 13 * i} 38h13v9a6.5 6.5 0 0 1-13 0Z"/>`).join('')}
+  ${coin(76, 80, 0.26, 12)}`,
+};
+const face = (kind) =>
+  `<svg class="face ${kind === 'shop' ? 'sun' : ''}" viewBox="0 0 100 100" aria-hidden="true">${defs}<circle class="stage" cx="50" cy="50" r="48"/>${faces[kind]}<g opacity=".24" filter="url(#grain)">${faces[kind]}</g></svg>`;
+// Form screens: a scene peeking from the top-right corner, so it costs no layout height.
+const corners = {
+  sun: `<circle cx="152" cy="76" r="25" fill="#ffd47d"/>${sprig(208, 132, 0.6, -60)}${coin(112, 122, 0.5, -14)}`,
+  pill: `${sprig(210, 150, 0.56, -52)}<g transform="rotate(-9 142 80)"><rect x="92" y="66" width="100" height="38" rx="19" fill="#0d392e"/><rect x="92" y="61" width="100" height="38" rx="19" fill="url(#jade)"/>
+  <rect x="98" y="67" width="88" height="26" rx="13" ${stitch}/><g fill="#ffcf70"><circle cx="116" cy="80" r="5.5"/><circle cx="133" cy="80" r="5.5"/><circle cx="150" cy="80" r="5.5"/><circle cx="167" cy="80" r="5.5"/></g></g>`,
+};
+function corner(kind = 'sun') {
+  const shape = corners[kind];
+  return `<svg class="corner ${kind}" viewBox="0 0 200 180" aria-hidden="true">${defs}
   <circle class="stage" cx="146" cy="60" r="86"/>
   <path d="M4 80C24 22 92 12 118 46S84 88 96 56S150 18 198 30" fill="none" stroke="#98af98" stroke-width="1.3" stroke-dasharray="4 6"/>
   ${shape}<g opacity=".24" filter="url(#grain)">${shape}</g>

@@ -191,7 +191,8 @@ function code(error = '', resend = '') {
 }
 function otp(prev, h, p, to, label, err = '') {
   return (
-    (prev === 'pinhelp' ? barTop(prev) + badge('mail') : barTop(prev, '') + spot('mail')) +
+    barTop(prev, '') +
+    spot(prev === 'pinhelp' ? 'mailbox' : 'mail') +
     title(h, `${p} <b>${mail}</b>.`) +
     code(err, err ? 'verify' : '') +
     foot(
@@ -291,7 +292,7 @@ page(
 );
 group('Profile setup', 'setup');
 const arrowDown = icon('down', 18);
-const avatar = (ico = 'home') => `<div class="avatar">${tile(ico, ico === 'bag' ? 'warm' : '')}</div>`;
+const avatar = (ico = 'home') => `<div class="avatar">${face(ico === 'bag' ? 'shop' : 'home')}</div>`;
 const flag = (country) => `<i aria-hidden="true" class="flag">${country.flag}</i>`;
 const defaultCountry = countries.find((c) => c.code === 'CM');
 const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
@@ -372,7 +373,7 @@ function pin(back, h, p, to, opts = {}) {
   return (
     barTop(back, opts.setup ? step(2, opts.part) : '') +
     center(
-      (opts.setup ? (opts.art ? spot(opts.art, 'mini') : '') : avatar('bag')) +
+      (opts.art in spots ? spot(opts.art, 'mini ' + (opts.tone || '')) : opts.setup && !opts.art ? '' : avatar(opts.art || 'bag')) +
         title(h, p) +
         `<div class="pin ${opts.error ? 'bad' : ''}">${Array.from({ length: opts.n || 4 }, (_, i) => `<i class="${i < (opts.error ? 4 : 2) ? 'filled' : ''}"></i>`).join('')}</div>` +
         (opts.error
@@ -552,18 +553,15 @@ kinds.forEach(([, n], i) => page(i === 1 ? 'account' : 'kind' + i, n, details(i)
 function complete() {
   return (
     center(
-      art(2) +
+      spot('book') +
         title(
           'Your Cashbook<br>is <em>ready</em>',
           'Your first account is set up. You can start recording money in and out.',
         ),
     ) +
-    `<div class="summary">${pair('Profile', 'Personal')}${pair('Account', 'MTN MoMo')}${pair('Starting balance', '25,000 XAF')}</div>` +
+    `<div class="acct ready">${accountArt('mobile')}<span>MTN MoMo<small>Personal · Mobile money</small></span><div><small>Starting balance</small><b>25,000 XAF</b></div></div>` +
     foot(btn('Go to Home', 'home'), link('Add another account', 'add'))
   );
-}
-function pair(a, b) {
-  return `<div><span>${a}</span><b>${b}</b></div>`;
 }
 page('ready', 'Setup complete', complete(), 'done');
 page(
@@ -583,92 +581,23 @@ page(
 page('add', 'Add another account', types(true));
 page('another', 'Additional account', details(0, true));
 group('Profile access');
+const profileTile = (kind, name, desc, to, locked) =>
+  `<button class="profile" data-go="${to}">${face(kind)}${locked ? `<i>${icon('lock', 15)}</i>` : ''}<b>${name}</b><small>${desc}</small></button>`;
 function picker(both = false) {
   return (
     barTop('', link('Sign out', 'welcome')) +
-    title('Choose a profile', `Signed in as <b>${mail}</b>`) +
-    row(
-      'home',
-      'Personal',
-      both ? 'PIN · Default' : 'Default profile',
-      both ? 'personalpin' : 'daily',
-      '',
-      both ? icon('lock') : icon('next'),
-    ) +
-    row('bag', 'My shop', 'Fingerprint or PIN', 'scan', 'warm', icon('lock')) +
-    btn(icon('plus', 21) + 'Create a profile', 'profile', 'outline') +
+    title('Choose a <em>profile</em>', `Signed in as <b>${mail}</b>`) +
+    `<div class="profiles">${profileTile('home', 'Personal', both ? 'PIN · Default' : 'Default profile', both ? 'personalpin' : 'daily', both)}${profileTile('shop', 'My shop', 'Fingerprint or PIN', 'scan', true)}<button class="profile new" data-go="profile"><span>${icon('plus', 22)}</span><b>Create a profile<small>Personal or business</small></b></button></div>` +
     foot(link('Manage profiles', 'settings'))
   );
 }
 page('picker', 'Choose a profile', picker());
+page('both', 'Two protected profiles', picker(true));
 page(
   'scan',
   'Fingerprint unlock',
   bio('My shop', 'Unlock My shop', 'shop', 'unlock', 'Use PIN instead'),
   'biometric',
-);
-page(
-  'unlock',
-  'PIN unlock',
-  pin('picker', 'Unlock My shop', 'Enter your profile PIN.', 'shop', { bio: true }),
-);
-page(
-  'personalpin',
-  'PIN only',
-  pin('both', 'Unlock Personal', 'Enter your profile PIN.', 'daily').replace(avatar('bag'), avatar()),
-);
-page('both', 'Two protected profiles', picker(true));
-page(
-  'incorrect',
-  'Incorrect PIN',
-  pin('picker', 'Unlock My shop', 'Enter your profile PIN.', 'shop', { bio: true, error: true }),
-);
-page(
-  'locked',
-  'Temporary lockout',
-  barTop('picker', '') +
-    center(
-      badge('clock') +
-        title(
-          'My shop is locked',
-          'You’ve entered 5 incorrect PINs. Try again in 15 minutes or reset your PIN by email.',
-        ),
-    ) +
-    foot(btn('Reset PIN', 'pinhelp'), link('Choose another profile', 'picker')),
-  'done',
-);
-group('Security');
-page(
-  'pinhelp',
-  'Forgot profile PIN',
-  barTop('unlock') +
-    badge('mail') +
-    title(
-      'Reset your PIN?',
-      `We’ll send a code to <b>${mail}</b>. This will only change the PIN for My shop.`,
-    ) +
-    foot(action('Send code', 'pincode'), link('Cancel', 'unlock')),
-);
-page(
-  'pincode',
-  'Verify PIN reset',
-  otp('pinhelp', 'Check your email', 'Enter the code for My shop sent to', 'newpin', 'Continue'),
-);
-page(
-  'newpin',
-  'New profile PIN',
-  pin('pinhelp', 'Set a new PIN', 'Choose a new PIN for My shop.', 'repeat', {
-    setup: true,
-    confirm: true,
-  }).replace(step(2), ''),
-);
-page(
-  'repeat',
-  'Confirm new PIN',
-  pin('newpin', 'Confirm your PIN', 'Enter the new PIN again to open My shop.', 'shop', {
-    setup: true,
-    confirm: true,
-  }).replace(step(2), ''),
 );
 page(
   'bioFail',
@@ -680,12 +609,70 @@ page(
   'biometric',
 );
 page(
+  'unlock',
+  'PIN unlock',
+  pin('picker', 'Unlock <em>My shop</em>', 'Enter your profile PIN.', 'shop', { bio: true }),
+);
+page(
+  'incorrect',
+  'Incorrect PIN',
+  pin('picker', 'Unlock <em>My shop</em>', 'Enter your profile PIN.', 'shop', { bio: true, error: true }),
+);
+page(
+  'locked',
+  'Temporary lockout',
+  barTop('picker', '') +
+    center(
+      spot('hourglass', 'sun') +
+        title(
+          'My shop is <em>locked</em>',
+          'You’ve entered 5 incorrect PINs. Try again in 15 minutes or reset your PIN by email.',
+        ),
+    ) +
+    foot(btn('Reset PIN', 'pinhelp'), link('Choose another profile', 'picker')),
+  'done',
+);
+page(
+  'personalpin',
+  'PIN only',
+  pin('both', 'Unlock <em>Personal</em>', 'Enter your profile PIN.', 'daily', { art: 'home' }),
+);
+group('Security');
+// PIN screens outside first-time setup: same pad, no stepper.
+const plainPin = (back, h, p, to, art, tone) =>
+  pin(back, h, p, to, { setup: true, confirm: true, art, tone }).replace(step(2), '');
+page(
+  'pinhelp',
+  'Forgot profile PIN',
+  barTop('unlock', '') +
+    spot('plane') +
+    title(
+      'Reset your <em>PIN?</em>',
+      `We’ll send a code to <b>${mail}</b>. This will only change the PIN for My shop.`,
+    ) +
+    foot(action('Send code', 'pincode'), link('Cancel', 'unlock')),
+);
+page(
+  'pincode',
+  'Verify PIN reset',
+  otp('pinhelp', 'Check your <em>email</em>', 'Enter the code for My shop sent to', 'newpin', 'Continue'),
+);
+page('newpin', 'New profile PIN', plainPin('pinhelp', 'Set a new <em>PIN</em>', 'Choose a new PIN for My shop.', 'repeat', 'pad'));
+page(
+  'repeat',
+  'Confirm new PIN',
+  plainPin('newpin', 'Confirm your <em>PIN</em>', 'Enter the new PIN again to open My shop.', 'shop', 'pad'),
+);
+const profileRow = (kind, name, desc, to) =>
+  `<button class="row" data-go="${to}">${face(kind)}<span>${name}<small>${desc}</small></span>${icon('next', 19)}</button>`;
+page(
   'settings',
   'Profile settings',
   barTop('home', '') +
-    title('Your profiles', mail) +
-    row('home', 'Personal', 'Default profile', 'protect') +
-    row('bag', 'My shop', 'Locked', 'scan', 'warm') +
+    title('Your <em>profiles</em>', mail) +
+    profileRow('home', 'Personal', 'Default profile', 'protect') +
+    profileRow('shop', 'My shop', 'Locked', 'scan') +
+    '<h2 class="label">Your login</h2>' +
     row('key', 'Change password', 'Sign out on all devices', 'change', 'plain') +
     foot(btn('Sign out', 'welcome', 'secondary'), link('Sign out everywhere', 'logout')),
 );
@@ -693,51 +680,35 @@ page(
   'protect',
   'Profile security',
   barTop('settings', '') +
-    title('Profile security', 'Manage access to Personal on this device.') +
+    spot('safe') +
+    title('Profile <em>security</em>', 'Manage access to Personal on this device.') +
     row('lock', 'Change PIN', 'Update your profile PIN', 'oldpin') +
     row('finger', 'Fingerprint', 'Set up quick unlock', 'enable', 'warm') +
     row('open', 'Remove profile lock', 'Verify your PIN first', 'remove', 'plain'),
 );
-page(
-  'oldpin',
-  'Change PIN',
-  pin('protect', 'Current PIN', 'Enter your PIN for Personal.', 'changePin', {
-    setup: true,
-    confirm: true,
-  }).replace(step(2), ''),
-);
-page(
-  'changePin',
-  'Choose new PIN',
-  pin('oldpin', 'New PIN', 'Choose a new PIN for Personal.', 'changeConfirm', {
-    setup: true,
-    confirm: true,
-  }).replace(step(2), ''),
-);
+page('oldpin', 'Change PIN', plainPin('protect', 'Current <em>PIN</em>', 'Enter your PIN for Personal.', 'changePin', 'home'));
+page('changePin', 'Choose new PIN', plainPin('oldpin', 'New <em>PIN</em>', 'Choose a new PIN for Personal.', 'changeConfirm', 'pad'));
 page(
   'changeConfirm',
   'Confirm changed PIN',
-  pin('changePin', 'Confirm your PIN', 'Enter your new PIN for Personal again.', 'protect', {
-    setup: true,
-    confirm: true,
-  }).replace(step(2), ''),
+  plainPin('changePin', 'Confirm your <em>PIN</em>', 'Enter your new PIN for Personal again.', 'protect', 'pad'),
 );
 page(
   'remove',
   'Remove lock',
-  pin(
+  plainPin(
     'protect',
-    'Remove profile lock?',
+    'Remove profile <em>lock?</em>',
     'Enter your PIN to remove PIN and fingerprint protection from Personal.',
     'settings',
-    { setup: true, confirm: true },
-  ).replace(step(2), ''),
+    'unlocked',
+  ),
 );
 page(
   'change',
   'Change password',
-  barTop('settings', '') +
-    title('Change password', 'This will sign you out of all devices.') +
+  barTop('settings', corner('pill')) +
+    title('Change <em>password</em>', 'This will sign you out of all devices.') +
     pass('Current password') +
     pass('New password') +
     rules +
@@ -748,7 +719,7 @@ page(
   'logout',
   'Sign out everywhere',
   barTop('settings', '') +
-    badge('out') +
-    title('Sign out everywhere?', 'You’ll need to sign in again on every device, including this one.') +
+    spot('devices', 'sun') +
+    title('Sign out <em>everywhere?</em>', 'You’ll need to sign in again on every device, including this one.') +
     foot(btn('Sign out everywhere', 'welcome'), link('Cancel', 'settings')),
 );

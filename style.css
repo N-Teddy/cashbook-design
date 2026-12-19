@@ -1232,10 +1232,111 @@ small {
 .acct > svg {
   color: #bcd6a7;
 }
-.done .art {
-  width: 232px;
-  margin: 0 auto 16px;
+.acct.ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 26px;
+  padding: 16px 20px 15px 16px;
 }
-.setup .summary > div + div {
-  border-top: 1.4px dashed var(--line);
+.acct.ready > div {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1.4px dashed #90b39699;
+}
+.acct.ready b {
+  color: #ffdf86;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+.corner.pill {
+  --stage: #e1ebd9;
+}
+
+/* Profile access and security. */
+.profile .face {
+  width: 108px;
+}
+.face {
+  display: block;
+  width: 96px;
+  flex: none;
+}
+.avatar .face {
+  margin: 0 auto;
+}
+.row > .face {
+  width: 52px;
+}
+.profiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 31px;
+}
+.profile {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  padding: 20px 8px 17px;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 16px;
+}
+.profile b {
+  margin-top: 13px;
+  letter-spacing: -0.25px;
+}
+.profile small {
+  margin-top: 2px;
+}
+.profile > i {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffebcf;
+  color: #9d542a;
+}
+.profile.new {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 15px 17px;
+  text-align: left;
+  background: transparent;
+  border: 1.4px dashed #a6b8a9;
+}
+.profile.new b {
+  margin: 0;
+}
+.profile.new > span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.4px dashed #8aaf98;
+  color: #216649;
+}
+.profile:hover {
+  border-color: #7ba08a;
+  background: #f2f8f2;
+}
+.label {
+  margin: 26px 0 -3px;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--muted);
 }

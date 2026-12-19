@@ -151,7 +151,7 @@ function render() {
       body.innerHTML = body.innerHTML
         .replace('MTN MoMo', chosen)
         .replace('Mobile money', kinds[account][1])
-        .replace(icon('mobile', 25), icon(kinds[account][0], 25));
+        .replace(accountArt('mobile'), accountArt(kinds[account][0]));
     }
     if (current === 'set' || current === 'confirm' || current === 'enable') {
       if (fromSettings) main.querySelector('.steps')?.remove();
