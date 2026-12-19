@@ -167,15 +167,20 @@ const tx = (() => {
     const content = `<span style="--accent:${x.color}">${icon('hashtag', 14)}${esc(x.name)}${remove ? icon('close', 14) : ''}</span>`;
     return fn ? button(content, fn, 'oChip') : `<span class="oChip">${content}</span>`;
   }
-  function fields(m, kind = '', filtering = false, inherit = false, collectionControl) {
+  // One row of the details card that holds an input (date, note…).
+  const inputRow = (ico, attrs) => `<label class="txRow"><i class="txIco">${icon(ico, 17)}</i><input ${attrs}></label>`;
+  // The details card: collection, category, tags and place as uniform rows. `before` and `after`
+  // let a form add its own rows (a fee, the date, a note) so everything optional sits in one card.
+  function fields(m, kind = '', filtering = false, inherit = false, collectionControl, after = '', before = '') {
     if (inherit) collections.inherit(m);
     const x = m.category;
     const choose = button(
       (x
-        ? markItem(x, 20) + esc(x.name)
-        : icon('grid', 19) + (filtering ? 'All categories' : 'Choose category')) + icon('next', 17),
+        ? markItem(x, 18) + `<span>${esc(x.name)}</span><span class="plCaption">Category</span>`
+        : `<i class="txIco">${icon('grid', 17)}</i><span>${filtering ? 'All categories' : 'Choose category'}</span>`) +
+        icon('next', 16),
       () => picker(m, kind, true, filtering),
-      'oEntryField',
+      'txRow',
     );
     const chips = m.tags.map((t) => tag(t, () => (m.tags = m.tags.filter((x) => x !== t)), true)).join('');
     const add = button(
@@ -183,10 +188,10 @@ const tx = (() => {
       () => picker(m, kind, false, filtering),
       'oMore',
     );
-    return `<div class="txFields">${collectionControl ?? collections.field(m, filtering)}${kind ? '<div class="field">Category' + (filtering ? '' : ' · Optional') + choose + '</div>' : ''}
+    return `<div class="txFields txCard">${before}${collectionControl ?? collections.field(m, filtering)}${kind ? choose : ''}
     ${x && (x.archived || x.hidden) ? '<small>This category is archived or hidden. Keep it here or choose another.</small>' : ''}
-    <div class="field">Tags${filtering ? '' : ' · Optional'}<div class="oCloud">${chips}${add}</div></div>
-    ${places.field(m, filtering, !kind)}</div>`;
+    <div class="txRow"><i class="txIco">${icon('hashtag', 17)}</i><div class="oCloud">${chips}${add}</div></div>
+    ${places.field(m, filtering, !kind)}${after}</div>`;
   }
   const data = (r) => r.fundRecord || r;
   function matches(r, filter) {
@@ -250,8 +255,7 @@ const tx = (() => {
         wrap(
           head('Edit details', action(close)) +
             `<div class="aStatement">${smallIcon('ledger', 'sky')}<span class="fName">${esc(r.name || r.kind || 'Transaction')}<small>${esc(r.date || '')}</small></span><b>${money(r.value)}</b></div>` +
-            fields(m, kind) +
-            `<label class="field">Note · Optional<input class="box" data-tx-note value="${esc(note)}" placeholder="Add a note" maxlength="100"></label>` +
+            fields(m, kind, false, false, undefined, inputRow('edit', `data-tx-note aria-label="Note" value="${esc(note)}" placeholder="Add a note" maxlength="100"`)) +
             msg('The amount and balances will stay the same.'),
           foot(
             button('Save changes', () => {
@@ -703,7 +707,15 @@ const tx = (() => {
         head('Record ' + label, s.back, templates.useLink(s)) +
           slip +
           (s.error ? msg(s.error, true) : '') +
-          `<div class="txCard">${fields(s.meta, s.kind)}${field('Date', 'date', s.date, '', 'date')}${field('Note · Optional', 'note', s.note, 'Add a note')}</div>`,
+          fields(
+            s.meta,
+            s.kind,
+            false,
+            false,
+            undefined,
+            inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(s.date)}"`) +
+              inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(s.note)}"`),
+          ),
         foot(btn('Review ' + label, 'txReview')),
         'aForm',
       ),
@@ -755,6 +767,7 @@ const tx = (() => {
     labels,
     clone,
     fields,
+    inputRow,
     summary,
     details,
     filters,

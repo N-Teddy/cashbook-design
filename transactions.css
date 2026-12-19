@@ -359,51 +359,121 @@
   z-index: 1;
   border-left: 1.4px dashed #ffffff80;
 }
-.txCard {
-  margin-top: 14px;
-  padding: 2px 15px 4px;
+.pRoot .txCard {
+  display: block;
+  margin: 14px 0 4px;
+  padding: 2px 14px;
   border-radius: 22px;
   background: var(--paper);
   box-shadow:
     0 2px 10px #27473206,
     0 0 0 1px #183c350b;
 }
-.pRoot .txCard .txFields {
-  margin: 0;
-}
-.pRoot .txCard .txFields > *,
-.pRoot .txCard > .field,
-.pRoot .txCard > .aFee {
-  margin: 0;
-  padding: 12px 0;
-  border-top: 1.4px dashed var(--line);
-  border-radius: 0;
-  background: none;
-}
-.pRoot .txCard > :first-child,
-.pRoot .txCard > .txFields:first-child > :first-child {
-  border-top: 0;
-}
-.pRoot .txCard :is(.oEntryField, .box, .plField, .coField > *) {
+/* Every child is the same kind of row, whichever module built it. */
+.pRoot .txCard > :is(button, div, label) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
   width: 100%;
-  min-height: 0;
-  height: auto;
-  margin: 7px 0 0;
-  padding: 0;
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 0;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-}
-.pRoot .txCard .box {
-  font-size: 15px;
+  color: var(--ink);
+  text-align: left;
+  font-size: 14.5px;
   font-weight: 650;
+  letter-spacing: -0.2px;
 }
-.pRoot .txCard .field {
-  font-size: 12px;
+.pRoot .txCard > * + * {
+  border-top: 1.4px dashed var(--line);
+}
+.pRoot .txCard > small {
+  display: block;
+  padding: 0 0 10px 44px;
+  border-top: 0;
+}
+/* The leading icon is always a 32px disc, whether it is a wrapper or a bare svg. */
+.txIco,
+.pRoot .txCard > :is(.coChoose, .plField) > svg:first-child {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+  color: var(--green);
+}
+.pRoot .txCard > * > :is(.oIcon, .plMark, .coThumb) {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.pRoot .txCard > * > svg:last-child {
+  flex: none;
+  margin-left: auto;
   color: var(--muted);
 }
-.pRoot .txCard .oEntryField,
-.pRoot .txCard .box {
+.pRoot .txCard .plCaption {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pRoot .txCard .plCaption + svg {
+  margin-left: 0;
+}
+.pRoot .txCard .oCloud {
+  flex: 1;
+  gap: 6px;
+  margin: 0;
+}
+.pRoot .txCard .oChip > span,
+.pRoot .txCard .oMore {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.pRoot .txCard .oMore:only-child {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 14.5px;
+  font-weight: 650;
   color: var(--ink);
+}
+.pRoot .txCard .oMore:only-child svg {
+  display: none;
+}
+.pRoot .txCard .coPick {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 12px;
+  text-align: left;
+}
+.txRow input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.txRow input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.txRow:focus-within .txIco {
+  background: #ffca62;
+  color: #4a2b05;
 }

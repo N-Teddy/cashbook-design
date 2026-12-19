@@ -639,8 +639,8 @@ const accountViews = (() => {
   const moneyInput = (s, key, title) =>
     `<div class="pMoney"><label>${title} · ${s.unit}<input data-key="${key}" inputmode="decimal" value="${num(s[key])}" aria-label="${title}"></label></div>`;
   const dateNote = (s) =>
-    searchFields('Date', 'day', s.day, '', 'date') +
-    searchFields('Note · Optional', 'note', s.note, 'Add a note');
+    tx.inputRow('calendar', `data-key="day" type="date" aria-label="Date" value="${escape(s.day)}"`) +
+    tx.inputRow('edit', `data-key="note" aria-label="Note" placeholder="Add a note" maxlength="65" value="${escape(s.note)}"`);
   function transfer(s, id) {
     const from = s.list[s.from],
       to = s.list[s.to];
@@ -665,14 +665,20 @@ const accountViews = (() => {
           : s.error
             ? notice(s.error, true)
             : '') +
-        `<div class="txCard">${b(
-          icon('coin', 18) +
-            'Transfer fee' +
-            `<span>${s.fee ? money(s, s.fee) : 'Add fee'}</span>` +
-            icon('next', 16),
-          'aFee',
-          'aFee',
-        )}${tx.fields(s.meta)}${dateNote(s)}</div>`,
+        tx.fields(
+          s.meta,
+          '',
+          false,
+          false,
+          undefined,
+          dateNote(s),
+          b(
+            `<i class="txIco">${icon('coin', 17)}</i><span>Transfer fee</span><span class="plCaption">${s.fee ? money(s, s.fee) : 'Add fee'}</span>` +
+              icon('next', 16),
+            'aFee',
+            'txRow',
+          ),
+        ),
       foot(b('Review transfer', 'money:review')),
       'aForm',
     );
@@ -738,8 +744,7 @@ const accountViews = (() => {
         `<div class="acctHero ready">${pic(a)}${named(a)}<div><small>Recorded balance</small><b>${money(s, a.balance)}</b></div></div>` +
         moneyInput(s, 'actual', 'Actual balance') +
         '<small>Enter the amount you counted or the balance shown by your provider.</small>' +
-        tx.fields(s.meta) +
-        dateNote(s) +
+        tx.fields(s.meta, '', false, false, undefined, dateNote(s)) +
         (s.error ? notice(s.error, true) : ''),
       foot(b('Compare balances', 'money:compare')),
       'aForm aCompare',

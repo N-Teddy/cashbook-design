@@ -543,8 +543,14 @@ const sharedFundViews = (() => {
           esc(s.account.name),
           refund ? 'sfRefundAccount' : 'sfAccount',
         ) +
-        tx.fields(s.meta, out && !s.handoff ? 'Expense' : '', false, out && !s.handoff) +
-        field('Note · Optional', 'note', s.note, 'Add a note') +
+        tx.fields(
+          s.meta,
+          out && !s.handoff ? 'Expense' : '',
+          false,
+          out && !s.handoff,
+          undefined,
+          tx.inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(s.note)}"`),
+        ) +
         (out && p ? '<small class="sfHint">This won’t change their debt balance.</small>' : ''),
       foot(
         `<div class="pNotice pError sfError" role="alert" ${s.error ? '' : 'hidden'}>${icon('warn', 18)}${s.error}</div>`,

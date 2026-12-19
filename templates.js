@@ -604,11 +604,14 @@ const templates = (() => {
           d.account && !incoming(d) ? cash(available(d)) + ' available' : '',
         );
     const behavior = setup
-      ? choose(
-          'Collection',
-          'tpFocus',
-          smallIcon(d.policy === 0 ? 'focus' : 'folder', 'lilac'),
-          esc(d.meta.collection?.name || policies[d.policy]),
+      ? B(
+          `<i class="txIco">${icon(d.policy === 0 ? 'focus' : 'folder', 17)}</i><span>${esc(d.meta.collection?.name || policies[d.policy])}</span><span class="plCaption">Collection</span>` +
+            icon('next', 16),
+          () => {
+            s.modal = 'tpFocus';
+            s.query = '';
+          },
+          'txRow',
         )
       : undefined;
     return (
@@ -617,9 +620,15 @@ const templates = (() => {
       person +
       from +
       funding +
-      tx.fields(d.meta, kind(d), false, false, behavior) +
-      (setup ? '' : field('Date', 'date', d.date, '', 'date')) +
-      field('Note · Optional', 'note', d.note, 'Add a note')
+      tx.fields(
+        d.meta,
+        kind(d),
+        false,
+        false,
+        behavior,
+        (setup ? '' : tx.inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(d.date)}"`)) +
+          tx.inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(d.note)}"`),
+      )
     );
   }
   function form(s) {

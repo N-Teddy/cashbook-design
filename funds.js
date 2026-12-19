@@ -751,10 +751,16 @@ const fundViews = (() => {
         esc(s.person?.name || 'Select a person'),
         deposit ? 'fPerson' : 'fPayee',
       );
-    if (!initial) fields += tx.fields(s.meta, external(s) ? (deposit ? 'Income' : 'Expense') : '', false, external(s));
     if (!initial)
-      fields +=
-        field('Date', 'date', s.date, '', 'date') + field('Note · Optional', 'note', s.note, 'Add a note');
+      fields += tx.fields(
+        s.meta,
+        external(s) ? (deposit ? 'Income' : 'Expense') : '',
+        false,
+        external(s),
+        undefined,
+        tx.inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(s.date)}"`) +
+          tx.inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(s.note)}"`),
+      );
     const error =
       s.error ||
       {

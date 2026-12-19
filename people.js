@@ -622,15 +622,16 @@ const people = (() => {
         amountField +
         acct +
         (write ? '' : fundField(s, incoming)) +
-        tx.fields(s.meta, gift ? (incoming ? 'Income' : 'Expense') : '', false, gift) +
-        (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
-        input('Date', 'day', s.day, '', 'date') +
-        input(
-          write ? 'Reason' : 'Note · Optional',
-          'note',
-          s.note,
-          write ? 'Why are you writing this off?' : 'What was this for?',
+        tx.fields(
+          s.meta,
+          gift ? (incoming ? 'Income' : 'Expense') : '',
+          false,
+          gift,
+          undefined,
+          tx.inputRow('calendar', `data-field="day" type="date" aria-label="Date" value="${escape(s.day || '')}"`) +
+            tx.inputRow('edit', `data-field="note" aria-label="${write ? 'Reason' : 'Note'}" placeholder="${write ? 'Why are you writing this off?' : 'What was this for?'}" value="${escape(s.note || '')}"`),
         ) +
+        (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
         (!message
           ? `<div class="pNotice">${icon('ledger', 18)}<span>${gift ? 'Gifts don’t change your balance with ' + first(p) + '.' : write ? 'Only the debt changes. No money moves.' : 'After this entry · ' + netLabel(s, net)}</span></div>`
           : ''),
