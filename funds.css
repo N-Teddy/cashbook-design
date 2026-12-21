@@ -50,10 +50,6 @@ button.aPart {
   justify-content: space-between;
   align-items: center;
 }
-.funds .fLong > div + div {
-  border: 0;
-  padding: 0;
-}
 .funds .fLong strong {
   margin: 0;
 }
@@ -276,24 +272,115 @@ button.aPart {
 .fReceipt h2 {
   font-size: 22px;
 }
+.fSplits {
+  padding: 2px 13px;
+}
 .fSplit {
   display: flex;
-  gap: 10px;
   align-items: center;
-  margin: 14px 0;
-  font-weight: 650;
-  font-size: 14px;
+  gap: 8px;
+  padding: 11px 0;
+}
+.fSplit + .fSplit {
+  border-top: 1.4px dashed var(--line);
+}
+.fSplitWho {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+  font-size: 14.5px;
+}
+.fSplitWho b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 750;
+  letter-spacing: -0.25px;
+}
+.fSplitWho b svg {
+  color: var(--muted);
+}
+.fSplitWho .token {
+  width: 40px;
+  height: 40px;
+}
+.pRoot .fSplitWho small {
+  font-size: 11.5px;
+}
+.pRoot .fSplit.over small {
+  color: var(--debit);
+  font-weight: 700;
 }
 .fSplit input {
-  margin-left: auto;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  text-align: right;
+  flex: none;
+  width: 98px;
+  padding: 13px 10px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  width: 105px;
-  padding: 15px 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fSplit.over input {
+  border-color: var(--debit);
+}
+.fSplitDrop {
+  flex: none;
+  width: 30px;
+  height: 40px;
+  margin-right: -6px;
+  color: var(--muted);
+}
+.fSplitAdd {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 10px;
+  gap: 8px;
+  border: 1.4px dashed #90b396;
+  border-radius: 20px;
+  color: var(--green);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+/* How much of the payment has an account. */
+.fSplitStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.fSplitBar {
+  flex-basis: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.fSplitBar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #398468;
+}
+.pRoot .fSplitStatus b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--credit);
+}
+.pRoot .fSplitStatus b.off {
+  color: var(--debit);
 }
 .fVoid .pValue {
   text-decoration: line-through;
@@ -396,12 +483,16 @@ button.aPart {
   width: 214px;
   margin: 2px auto 0;
 }
-.fRoot .fSplit input {
-  border-radius: 16px;
-}
 .fRoot .aList .pBody:has(.fFirst) {
   padding-bottom: 36px;
 }
 .fRoot .aList .pBody:has(.fFirst) {
   padding-bottom: 52px;
+}
+
+.fRoot .pBody > .pBox + .pBox {
+  margin-top: 12px;
+}
+.acRoot .fHero > strong + .aLegend {
+  margin: 14px 0 4px;
 }

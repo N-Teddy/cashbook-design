@@ -473,7 +473,7 @@
   color: var(--ink);
   opacity: 1;
 }
-.txRow:focus-within .txIco {
+.txRow:has(input:focus) .txIco {
   background: #ffca62;
   color: #4a2b05;
 }

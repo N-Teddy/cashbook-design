@@ -404,6 +404,28 @@ Object.assign(spots, {
   <rect x="44" y="94" width="112" height="58" rx="11" fill="#f4a83f"/><rect x="44" y="90" width="112" height="57" rx="11" fill="#ffca62"/>
   <rect x="58" y="112" width="38" height="10" rx="5" fill="#fff1b8"/>${coin(160, 140, 0.4, 14)}`,
 });
+// Help.
+const bust = (x, coat, shade, skin, hair) => `<path d="M${x - 27} 152Q${x - 27} 108 ${x} 108T${x + 27} 152Z" fill="${coat}"/><path d="M${x + 6} 109Q${x + 27} 112 ${x + 27} 152H${x + 10}Z" fill="${shade}"/>
+  <circle cx="${x}" cy="86" r="18" fill="${skin}"/><path d="M${x - 19} 86Q${x - 21} 64 ${x} 64T${x + 19} 86Q${x + 10} 76 ${x} 77T${x - 19} 86" fill="${hair}"/>`;
+Object.assign(spots, {
+  loan: `${bust(56, 'url(#jade)', '#0d392e', '#b9744a', '#3b2418')}${bust(144, '#f4a83f', '#db8226', '#8a5233', '#251710')}
+  <path d="M74 58Q100 30 126 58" fill="none" stroke="#e7824f" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>
+  <path d="M119 57l8 2 1-9" fill="none" stroke="#e7824f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${coin(100, 112, 0.62, -8)}`,
+  target: `<circle cx="94" cy="102" r="50" fill="#0d392e"/><circle cx="94" cy="98" r="50" fill="url(#jade)"/><circle cx="94" cy="98" r="42" ${stitch}/>
+  <circle cx="94" cy="98" r="34" fill="#fff7dc"/><circle cx="94" cy="98" r="22" fill="#e7824f"/><circle cx="94" cy="98" r="10" fill="#fff2cd"/>
+  <path d="M94 98L142 50" stroke="#c37227" stroke-width="5" stroke-linecap="round"/><path d="M136 56l3-20 17-14 1 18 17 3-15 16Z" fill="#ffca62"/><path d="M136 56l21-16 17 3-15 16Z" fill="#f4a83f"/>
+  ${coin(154, 138, 0.42, 14)}`,
+  idea: `<path d="M100 32a44 44 0 0 1 25 80q-5 4-5 13H80q0-9-5-13a44 44 0 0 1 25-80Z" fill="#c37227"/><path d="M100 27a44 44 0 0 1 25 80q-5 4-5 13H80q0-9-5-13a44 44 0 0 1 25-80Z" fill="#ffca62"/>
+  <path d="M108 28a44 44 0 0 1 17 79q-5 4-5 13H104Q140 82 108 28Z" fill="#f4a83f"/><path d="M68 74a33 33 0 0 1 19-31" fill="none" stroke="#fff1b8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 119V88M100 96Q82 96 80 78Q99 78 100 96M100 90Q102 70 121 69Q121 89 100 90" fill="#267659" stroke="#267659" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="79" y="119" width="42" height="11" rx="5" fill="url(#jade)"/><rect x="82" y="131" width="36" height="10" rx="5" fill="#2c7056"/><path d="M90 143h20q-2 9-10 9t-10-9Z" fill="#0d392e"/>`,
+  chat: `<path d="M48 54H122Q134 54 134 66V102Q134 114 122 114H82L62 132V114H48Q36 114 36 102V66Q36 54 48 54Z" fill="#0d392e"/>
+  <path d="M48 49H122Q134 49 134 61V97Q134 109 122 109H82L62 127V109H48Q36 109 36 97V61Q36 49 48 49Z" fill="url(#jade)"/><rect x="43" y="56" width="84" height="46" rx="8" ${stitch}/>
+  <path d="M56 72h54M56 86h32" stroke="#bcd6a7" stroke-width="5.500" stroke-linecap="round"/>
+  <path d="M100 92H152Q163 92 163 103V127Q163 138 152 138H150V153L132 138H100Q89 138 89 127V103Q89 92 100 92Z" fill="#c37227"/>
+  <path d="M100 88H152Q163 88 163 99V123Q163 134 152 134H150V149L132 134H100Q89 134 89 123V99Q89 88 100 88Z" fill="#ffca62"/>
+  <g fill="#c37227"><circle cx="110" cy="111" r="4.800"/><circle cx="126" cy="111" r="4.800"/><circle cx="142" cy="111" r="4.800"/></g>`,
+});
 // Any round mark (avatar, category, token) standing on the illustration stage; a corner coin marks an outcome.
 const onStage = (inner, glyph) => `<div class="stageMark">${spot(glyph ? spotCoin(glyph) : '')}${inner}</div>`;
 // Ledger.

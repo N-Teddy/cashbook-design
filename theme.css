@@ -80,6 +80,10 @@ body.night .phone :is(.back, .row, .type, .sheet, .summary, .box, .option, .pBox
   color: var(--ink);
   border-color: var(--line);
 }
+/* Rows in a sheet lie flat on it, as in light mode. */
+body.night .phone .pRoot .pTray > .pOption {
+  background-color: transparent;
+}
 body.night .phone :is(.field input, .field select, .pFind, .pMoney, .pAccountField, .fSplit input, .search input) {
   background: var(--paper);
   color: var(--ink);
@@ -118,7 +122,7 @@ body.night .phone .pError {
   background: #55372f;
   color: #ffd5c6;
 }
-body.night .phone :is(.sheet, .tray, .drawer, .tip, .pUnder) {
+body.night .phone :is(.sheet, .tray, .drawer, .pUnder) {
   color: var(--ink);
 }
 body.night .phone .scrim,

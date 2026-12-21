@@ -8,6 +8,9 @@ const tx = (() => {
     txIncomePicker: 'Income categories',
     txExpensePicker: 'Expense categories',
     txCreated: 'Category created during entry',
+    txNoMoney: 'Account with no money',
+    txDate: 'Choose a date',
+    txMonth: 'Choose a month',
     txTags: 'Multiple tags',
     txQuick: 'Quick-create a tag',
     txReview: 'Review transaction',
@@ -191,7 +194,7 @@ const tx = (() => {
     return `<div class="txFields txCard">${before}${collectionControl ?? collections.field(m, filtering)}${kind ? choose : ''}
     ${x && (x.archived || x.hidden) ? '<small>This category is archived or hidden. Keep it here or choose another.</small>' : ''}
     <div class="txRow"><i class="txIco">${icon('hashtag', 17)}</i><div class="oCloud">${chips}${add}</div></div>
-    ${places.field(m, filtering, !kind)}${after}</div>`;
+    ${places.field(m, filtering)}${after}</div>`;
   }
   const data = (r) => r.fundRecord || r;
   function matches(r, filter) {
@@ -520,6 +523,10 @@ const tx = (() => {
     else if (preview) places.prepare(preview, s);
     if (id === 'txFilters') filterPage(s);
     if (id === 'txEdit') edit(r, kind);
+    if (id === 'txNoMoney') {
+      book.list.push({ ...a, name: 'Rainy day', type: 4, icon: 'grow', tint: 'lilac', balance: 0, default: false, parts: [], rows: [] });
+      chooseAccount(s);
+    }
     if (id.endsWith('Picker')) picker(s.meta, kind, true);
     if (id === 'txTags' || id === 'txQuick')
       picker(s.meta, kind, false, false, id === 'txQuick' ? 'Kribi trip' : '');
@@ -604,6 +611,35 @@ const tx = (() => {
       tabs('Ledger'),
     );
   }
+  // A credit card is spent from what is owed, so an empty one can still pay.
+  const isCard = (a) => a.type === 5;
+  const chooseAccount = (s) =>
+    layers.push(() =>
+      root(
+        wrap(
+          head('Choose account', action(close)) +
+            box(
+              s.book.list
+                .filter((a) => !a.archived)
+                .map((a) =>
+                  s.kind === 'Expense' && a.balance <= 0 && !isCard(a)
+                    ? blockedRow(accountStamp(a.icon, a.tint), esc(a.name), noMoney, money(a.balance))
+                    : button(
+                        accountStamp(a.icon, a.tint) +
+                          `<span>${esc(a.name)}</span><b>${money(a.balance)}</b>${icon(s.account === a ? 'check' : 'next', 16)}`,
+                        () => {
+                          s.account = a;
+                          s.error = '';
+                          close();
+                        },
+                        'pOption',
+                      ),
+                )
+                .join(''),
+            ),
+        ),
+      ),
+    );
   function view(id) {
     if (id === 'txOnly') return accountViews.view('aTransfer', state);
     if (inLedger(id)) return root(ledgerBody((example ??= setup(id)), id));
@@ -675,33 +711,9 @@ const tx = (() => {
           foot(btn('Add account', 'aType')),
         ),
       );
-    const chooseAccount = () =>
-      layers.push(() =>
-        root(
-          wrap(
-            head('Choose account', action(close)) +
-              box(
-                s.book.list
-                  .filter((a) => !a.archived)
-                  .map((a) =>
-                    button(
-                      accountStamp(a.icon, a.tint) +
-                        `<span>${esc(a.name)}</span>${icon(s.account === a ? 'check' : 'next', 16)}`,
-                      () => {
-                        s.account = a;
-                        close();
-                      },
-                      'pOption',
-                    ),
-                  )
-                  .join(''),
-              ),
-          ),
-        ),
-      );
     const slip = `<section class="txSlip"><div class="txSlipTop"><i class="entryFlow ${incoming ? 'in' : ''}">${icon(incoming ? 'incoming' : 'outgoing', 12)}</i>${incoming ? 'Money in' : 'Money out'}<span>${state.unit}</span></div>
       <input class="txAmount" aria-label="Amount" data-f="amount" inputmode="numeric" placeholder="0" value="${s.amount ? num(s.amount) : ''}">
-      ${button(accountStamp(s.account.icon, s.account.tint) + `<span><small>${incoming ? 'Receive in' : 'Pay from'}</small>${esc(s.account.name)}</span><b>${money(s.account.balance)}</b>` + icon('down', 16), chooseAccount, 'txFrom')}</section>`;
+      ${button(accountStamp(s.account.icon, s.account.tint) + `<span><small>${incoming ? 'Receive in' : 'Pay from'}</small>${esc(s.account.name)}</span><b>${money(s.account.balance)}</b>` + icon('down', 16), () => chooseAccount(s), 'txFrom')}</section>`;
     return root(
       wrap(
         head('Record ' + label, s.back, templates.useLink(s)) +
@@ -713,7 +725,7 @@ const tx = (() => {
             false,
             false,
             undefined,
-            inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(s.date)}"`) +
+            dateRow('data-f="date"', s.date) +
               inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(s.note)}"`),
           ),
         foot(btn('Review ' + label, 'txReview')),
@@ -727,6 +739,10 @@ const tx = (() => {
     if (to === 'txReview') {
       if (!s.amount || !s.date) {
         s.error = 'Enter an amount and date.';
+        return current;
+      }
+      if (s.kind === 'Expense' && s.amount > s.account.balance && !isCard(s.account)) {
+        s.error = `${esc(s.account.name)} has only ${money(s.account.balance)}. Lower the amount or choose another account.`;
         return current;
       }
       s.error = '';

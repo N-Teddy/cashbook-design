@@ -16,7 +16,7 @@ const organize = (() => {
     custom:'Custom colour', edit:'Edit category', detail:'Category details',
     unused:'No transactions', system:'Default category', menu:'Category options',
     history:'Category history', archive:'Archive category', archived:'Archived categories',
-    restore:'Restore category', used:'Category in use', template:'Linked template',
+    restore:'Restore category', used:'Delete unavailable', template:'Linked template',
     picker:'Choose category', pickSearch:'Search categories', inline:'Create during entry',
     unavailable:'Unavailable category',
   });
@@ -236,7 +236,10 @@ const organize = (() => {
         action('repeatCopy','Copy to profiles','Create independent copies','copy','lilac')+
         action('archive','Archive '+n,'Keep existing entries','archive','gold');
       if(x.copies?.length)html+=action('people','Copy history','View previous destinations','copies','sky');
-      html+=action('bin','Delete '+n,'Remove from this profile','remove','rose');
+      const uses=transactions(s,x).length;
+      html+=uses?lockedRow('bin','Delete '+n,`Used by ${uses} ${uses===1?'entry':'entries'}`+(x.archived?', so it must be kept':'. Archive it instead')):
+        x.template?lockedRow('bin','Delete '+n,'Used by the “'+esc(x.template)+'” template'):
+        action('bin','Delete '+n,'Never used, so it can be removed','remove','rose');
     }
     return overlay(detail(s),html+button('Cancel','detail','link'),'detail');
   }
@@ -246,7 +249,6 @@ const organize = (() => {
       archive:['archive','Archive '+name+'?','It will disappear from new entries. Your existing entries and history will stay intact.','Archive '+n,'doArchive'],
       restore:['archive','Restore '+name+'?','You’ll be able to choose it again when recording an entry.','Restore '+n,'doRestore'],
       remove:['bin','Delete '+name+'?','No transactions use this '+n+'. Deleting it here won’t affect copies in other profiles.','Delete '+n,'doDelete'],
-      used:['ledger','This '+n+' is in use','Past entries still reference '+name+'. You can keep their history by archiving it.',x.archived?'View history':'Archive instead',x.archived?'history':'archive'],
       hide:['hide','Hide '+name+'?','This default will stay in your history. You can show it again from Hidden defaults.','Hide in this profile','doHide'],
       template:['list','Used by a template','“'+esc(x.template)+'” uses this category. Remove it from the template before continuing.','Remove from template','unlink'],
     };
@@ -343,7 +345,7 @@ const organize = (() => {
       case 'create':case 'edit':case 'inline':return editor(s);
       case 'colors':case 'custom':case 'icons':return appearance(s);
       case 'detail':case 'unused':case 'system':return detail(s);
-      case 'menu':return menu(s);
+      case 'menu':case 'used':return menu(s);
       case 'history':return detail(s,true);
       case 'period':return overlay(detail(s,s.periodBack==='history'),'<h2>Choose period</h2>'+['December','November','October','All time'].map(m=>button(m+(m===s.period?icon('check'):''),'month:'+m,'pRow')).join(''),s.periodBack);
       case 'duplicate':return duplicate(s);

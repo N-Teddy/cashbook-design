@@ -4,6 +4,7 @@ Object.assign(paths, {
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q4 12 12 22Q20 12 12 2',
   theme: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 2v20M16 4v16M19 6v12',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17v.3',
+  idea: 'M9 18h6M10 21h4M9 15q0-1.500-1.500-3a6.500 6.500 0 1 1 9 0q-1.500 1.500-1.500 3Z',
   hide: 'M3 3l18 18M9 5Q17 3 22 12l-3 4M6 7l-4 5q6 10 15 6M9 10q-2 6 5 5',
   folder: 'M3 19V6q0-2 2-2h5l3 3h6q2 0 2 2v10q0 1-2 1H5q-2 0-2-1M3 11h18',
   chart: 'M3 20h18M5 16v-5m7 5V4m7 12V8',
@@ -34,7 +35,7 @@ const modules = {
 };
 const defaultTools = ['funds', 'collections', 'reports', 'templates', 'shared'];
 const homePages = ['daily', 'home', 'shop', 'family'];
-const panels = ['drawer', 'language', 'appearance', 'switch', 'partial', 'signout', 'help'];
+const panels = ['drawer', 'language', 'appearance', 'switch', 'partial', 'signout'];
 const family = {
   title: 'Family',
   sum: '164,500',
@@ -114,6 +115,11 @@ const round = (ico, label, to) =>
 const sectionLine = (label, more = '', to = '') =>
   `<div class="sectionLine"><h2>${label}</h2>${more ? link(more, to) : ''}</div>`;
 const smallIcon = (name, tint) => `<i class="token ${tint}">${icon(name)}</i>`;
+// An option that cannot be used, with the reason in place of its description. value is its amount, if it has one.
+const blockedRow = (mark, label, why, value = '') =>
+  `<button class="pOption locked" disabled>${mark}<span>${label}<small>${why}</small></span>${value && `<b>${value}</b>`}${icon('lock', 17)}</button>`;
+const lockedRow = (ico, label, why) => blockedRow(smallIcon(ico, 'stone'), label, why);
+const noMoney = 'No money in this account';
 const goHome = 'returnHome';
 function tabs(active = 'Home') {
   const tab = (ico, text) =>
@@ -260,12 +266,6 @@ function sidePanel(id, state) {
         'theme:',
       )
     );
-  if (id === 'help')
-    return (
-      head('Help & support') +
-      title('Using Cashbook') +
-      `<p>Swipe right from the left edge of Home to open this menu. Tap your profile card to switch profiles.</p><p>Open More on Home to choose your five favorite shortcuts.</p>`
-    );
   if (id === 'switch') {
     const alternatives = Object.entries(profiles)
       .filter(([id]) => id !== activeKey)
@@ -308,12 +308,11 @@ function sidePanel(id, state) {
       'toggleMoney',
       `<i class="toggle ${state.hidden ? 'on' : ''}"></i>`,
     ) +
-    section(tr('Security', 'Sécurité')) +
-    choice('shield', tr('Profile security', 'Sécurité du profil'), 'protect') +
-    (business ? choice('lock', tr('Lock profile', 'Verrouiller le profil'), 'unlock', '') : '') +
     section(tr('General', 'Général')) +
+    (business ? choice('lock', tr('Lock profile', 'Verrouiller le profil'), 'unlock', '') : '') +
     choice('gear', tr('Settings', 'Paramètres'), 'settings') +
     choice('help', tr('Help & support', 'Aide et support'), 'help') +
+    choice('idea', tr('Suggestions & improvements', 'Suggestions et améliorations'), 'feedback') +
     `<div class="exit">${choice('out', tr('Sign out', 'Se déconnecter'), 'signout', '')}</div>`
   );
 }
@@ -321,8 +320,6 @@ function drawerLayer(id, state) {
   return `<button class="scrim" aria-label="Dismiss menu" data-go="${goHome}"></button><aside class="drawer"><div class="panel">${sidePanel(id, state)}</div></aside>`;
 }
 function popup(id) {
-  if (id === 'hint')
-    return `<div class="scrim"></div><div class="tip"><h2>Your personal menu</h2><p>Swipe right from the left edge to switch profiles or change your preferences.</p><div><span class="swipeLine">${icon('arrow', 24)}</span>${link('Got it', goHome)}</div></div>${round('menu', 'Open menu', 'drawer')}`;
   const logout = id === 'signout';
   return `<button class="scrim" aria-label="Dismiss" data-go="${logout ? 'drawer' : goHome}"></button><div class="tray"><i></i>${
     logout
@@ -345,6 +342,7 @@ function popup(id) {
 const deskTitle = (h, extra = '', back = goHome) =>
   `<div class="deskTitle">${round('back', 'Back', back)}<h1>${h}</h1>${extra}</div>`;
 function appView(id, state) {
+  if (helpViews.has(id)) return helpViews.view(id, state);
   if (templates.has(id)) return templates.view(id);
   if (reportViews.has(id)) return reportViews.view(id, state);
   if (collections.has(id)) return collections.view(id, state);
@@ -378,8 +376,8 @@ function appView(id, state) {
   ${edit ? `<button class="primary" data-go="saveTools" ${chosen.length !== 5 ? 'disabled' : ''}>Save shortcuts</button>` : ''}</div>`;
   }
   const panel = panels.includes(id);
-  const overlay = panel || ['hint', 'quickAdd'].includes(id);
-  return `<div class="surface" ${overlay ? 'inert' : ''}>${homeSurface(state)}</div>${panel ? (id === 'signout' ? '<div inert>' + drawerLayer(id, state) + '</div>' : drawerLayer(id, state)) : ''}${['hint', 'quickAdd', 'signout'].includes(id) ? popup(id) : ''}`;
+  const overlay = panel || id === 'quickAdd';
+  return `<div class="surface" ${overlay ? 'inert' : ''}>${homeSurface(state)}</div>${panel ? (id === 'signout' ? '<div inert>' + drawerLayer(id, state) + '</div>' : drawerLayer(id, state)) : ''}${['quickAdd', 'signout'].includes(id) ? popup(id) : ''}`;
 }
 group('Home');
 const homeScreens = {
@@ -391,7 +389,6 @@ const homeScreens = {
   switchPin: 'My shop · PIN',
   shop: 'My shop · Unlocked',
   home: 'First account',
-  hint: 'Swipe hint',
   partial: 'Opening menu',
   language: 'Language',
   appearance: 'Appearance',
@@ -405,12 +402,11 @@ const homeScreens = {
 
   tools: 'All tools',
   customize: 'Edit shortcuts',
-  help: 'Help & support',
 };
 function sceneState(id) {
   const state = demoState();
   if (homePages.includes(id)) state.base = id;
-  if (id === 'hint') state.base = 'home';
+  if (id.startsWith('tour')) state.base = 'home';
   if (id === 'large') state.large = true;
   if (id === 'hidden') state.hidden = true;
   return state;
@@ -445,6 +441,7 @@ let transition = '',
   releasePoint = null;
 function routeApp(to, inside) {
   transition = '';
+  to = helpViews.route(to, inside);
   to = reportViews.route(to, inside);
   to = sharedFundViews.route(to, inside);
   to = fundViews.route(to, inside);
@@ -503,21 +500,8 @@ function routeApp(to, inside) {
     to = goHome;
   }
   if (to === goHome) to = demo.base;
-  if (to === 'home' && current === 'ready') {
-    try {
-      if (!localStorage.getItem('cashbook-intro-menu')) to = 'hint';
-    } catch {}
-  }
-  if (current === 'hint')
-    try {
-      localStorage.setItem('cashbook-intro-menu', '1');
-    } catch {}
-  if (current === 'protect' && to === 'settings' && demo.settings) {
-    demo.settings = false;
-    to = 'drawer';
-  }
-
-  if (current === 'drawer' && ['settings', 'protect'].includes(to)) demo.settings = true;
+  if (to === 'home' && current === 'ready' && helpViews.wantsTour()) to = 'tour1';
+  if (current === 'drawer' && to === 'settings') demo.settings = true;
   if (demo.settings && current === 'settings' && homePages.includes(to)) {
     to = 'drawer';
     demo.settings = false;
@@ -540,6 +524,7 @@ function bindApp() {
   const phone = main.querySelector('.app');
   if (!phone) return;
   if (demo.theme === 'Dark') phone.classList.add('night');
+  if (helpViews.has(current)) return helpViews.bind(phone);
   if (sharedFundViews.has(current)) return sharedFundViews.bind(phone);
   if (fundViews.has(current)) return fundViews.bind(phone);
   if (accountViews.has(current)) return accountViews.bind(phone);
@@ -585,11 +570,7 @@ function bindApp() {
       if (Math.abs(dx) < 8) return;
       phone.setPointerCapture(e.pointerId);
       drag.started = true;
-      if (!isOpen) {
-        if (current === 'hint')
-          phone.querySelectorAll('.tip,.tip+.round,.scrim').forEach((el) => el.remove());
-        phone.insertAdjacentHTML('beforeend', drawerLayer('drawer', demo));
-      }
+      if (!isOpen) phone.insertAdjacentHTML('beforeend', drawerLayer('drawer', demo));
     }
     const start = current === 'partial' ? 0.57 : isOpen ? 1 : 0;
     drag.progress = Math.max(0, Math.min(1, start + dx / (phone.getBoundingClientRect().width * 0.86)));

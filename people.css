@@ -265,7 +265,6 @@
 .pChips,
 .pToggle {
   display: flex;
-  justify-content: space-between;
   gap: 7px;
   margin: 0 0 15px;
 }
@@ -962,4 +961,39 @@ body.night .phone .ppRoot .pRow > .pValue small {
 }
 .pScreen > .pBody:has(+ footer > :not(.primary, .secondary, .link)) {
   padding-bottom: 20px;
+}
+
+/* Unavailable option: greyed, but its reason stays readable. */
+.pRoot .pOption.locked:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.pOption.locked .token {
+  opacity: 0.55;
+}
+.pOption.locked > svg:last-child {
+  color: var(--muted);
+}
+body.night .phone .pRoot .pOption.locked {
+  color: var(--muted);
+}
+
+/* A field that is off until its condition is met, such as the money source without a fund. */
+.pRoot .pAccountField:disabled {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.pRoot .pAccountField:disabled b {
+  color: var(--muted);
+}
+.pAccountField:disabled .token {
+  opacity: 0.55;
+}
+.pOption.locked > span {
+  flex: 1;
+  min-width: 0;
+}
+.pRoot .pOption.locked b {
+  margin-left: 0;
+  color: inherit;
+  font-size: 13px;
 }

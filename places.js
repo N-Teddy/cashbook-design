@@ -20,7 +20,7 @@ const places = (() => {
     plInactive: 'Archived place details',
     plRestore: 'Restore place',
     plDelete: 'Delete unused place',
-    plBlocked: 'Linked transactions',
+    plBlocked: 'Delete unavailable',
   };
   const examples = {
     plPicker: 'txFilled',
@@ -149,7 +149,7 @@ const places = (() => {
     if (inline) startForm(s);
     tx.open(() => draw(s));
   }
-  function field(m, filtering, compact) {
+  function field(m, filtering) {
     const p = m.place;
     const label = p
       ? mark(p, 17) + '<span>' + esc(p.name) + (p.archived ? ' · Archived' : '') + '</span>'
@@ -157,7 +157,7 @@ const places = (() => {
     return button(
       label + (p ? '<span class="plCaption">Place</span>' : '') + icon('next', 16),
       () => pick(m, filtering),
-      'plField' + (compact && !p ? ' plCompact' : ''),
+      'plField',
     );
   }
   function summary(p, interactive, prefix) {
@@ -602,7 +602,7 @@ const places = (() => {
         button('Cancel', dismiss, 'link')
       );
     }
-    if (s.modal === 'plMenu')
+    if (s.modal === 'plMenu' || s.modal === 'plBlocked')
       return (
         '<h2>' +
         esc(p.name) +
@@ -617,33 +617,24 @@ const places = (() => {
         (p.archived
           ? opt('archive', 'Restore place', 'Use for new entries', modal(s, 'plRestore'))
           : opt('archive', 'Archive place', 'Keep your history', modal(s, 'plArchive'), 'gold')) +
-        opt(
-          'bin',
-          'Delete place',
-          'Only available for unused places',
-          modal(s, records(p).length ? 'plBlocked' : 'plDelete'),
-          'rose',
-        ) +
+        (records(p).length
+          ? lockedRow(
+              'bin',
+              'Delete place',
+              'Used by ' + count(records(p).length) + (p.archived ? ', so it must be kept' : '. Archive it instead'),
+            )
+          : opt('bin', 'Delete place', 'Never used, so it can be removed', modal(s, 'plDelete'), 'rose')) +
         button('Cancel', dismiss, 'link')
       );
     const remove = s.modal === 'plDelete',
-      blocked = s.modal === 'plBlocked',
       restore = s.modal === 'plRestore';
     const verb = remove ? 'Delete' : restore ? 'Restore' : 'Archive';
-    const title = blocked ? 'This place is in use' : verb + ' ' + esc(p.name) + '?';
-    const text = blocked
-      ? count(records(p).length) +
-        ' linked to ' +
-        esc(p.name) +
-        '. ' +
-        (p.archived
-          ? 'This place is already archived.'
-          : 'Archive it to keep the history and hide it from new entries.')
-      : remove
-        ? 'This place has no linked transactions. Deleting it can’t be undone.'
-        : restore
-          ? 'This place will appear in your list and when you record a transaction.'
-          : 'Existing transactions will stay linked. You can restore this place at any time.';
+    const title = verb + ' ' + esc(p.name) + '?';
+    const text = remove
+      ? 'This place has no linked transactions. Deleting it can’t be undone.'
+      : restore
+        ? 'This place will appear in your list and when you record a transaction.'
+        : 'Existing transactions will stay linked. You can restore this place at any time.';
     function confirm() {
       const lib = tx.library();
       if (remove) lib.places = lib.places.filter((x) => x !== p);
@@ -655,14 +646,14 @@ const places = (() => {
       Object.assign(s, session(), { archived: remove && !!p.archived, modal: '', created: false });
     }
     return (
-      smallIcon(remove ? 'bin' : blocked ? 'warn' : 'archive', remove ? 'rose' : 'gold') +
+      smallIcon(remove ? 'bin' : 'archive', remove ? 'rose' : 'gold') +
       '<h2>' +
       title +
       '</h2><p>' +
       text +
       '</p>' +
       foot(
-        blocked && p.archived ? '' : button(verb + ' place', confirm, remove ? 'primary pDanger' : 'primary'),
+        button(verb + ' place', confirm, remove ? 'primary pDanger' : 'primary'),
         button('Cancel', dismiss, 'link'),
       )
     );

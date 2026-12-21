@@ -67,7 +67,7 @@ const accountViews = (() => {
     aRestore: 'Restore account',
     aArchive: 'Archive account',
     aRemaining: 'Balance remaining',
-    aUsed: 'History retained',
+    aUsed: 'Delete unavailable',
     aDelete: 'Delete account',
   };
   group('Accounts');
@@ -97,7 +97,6 @@ const accountViews = (() => {
     balance,
     parts: [],
     provider: '',
-    ref: '',
     notes: '',
     icon: kinds[type][0],
     tint: tints[type],
@@ -142,7 +141,6 @@ const accountViews = (() => {
     if (daily) {
       Object.assign(list[0], {
         provider: 'MTN Cameroon',
-        ref: '6873',
         notes: 'Everyday payments',
         parts: [50000, 0, 25000],
         rows: [
@@ -167,7 +165,6 @@ const accountViews = (() => {
       ];
       Object.assign(list[2], {
         provider: 'Afriland First Bank',
-        ref: '8042',
         parts: [250000, 150000, 75000],
       });
     }
@@ -175,6 +172,7 @@ const accountViews = (() => {
     if (['aPlain', 'aSingle', 'aOnly'].includes(id)) list.forEach((a) => (a.parts = []));
     if (id === 'aFull') list[0].parts = [150000, 75000, 25000];
     if (id === 'aMany') list[2].parts = [250000, 150000, 75000, 60000, 55000, 25000, 15000];
+    if (id === 'aSource') list.push(fresh(4, 'Rainy day'));
     const original = list[0];
     if (id === 'aEmpty') list = [];
     const archived = {
@@ -188,7 +186,7 @@ const accountViews = (() => {
     if (['aDefault', 'aRemaining'].includes(id)) index = 1;
     if (['aArchive', 'aUsed', 'aDelete', 'aZero', 'aOpening', 'aCreated'].includes(id)) {
       const value = ['aOpening', 'aCreated'].includes(id) ? 25000 : 0;
-      const other = { ...fresh(1, 'Orange Money', value), provider: 'Orange', ref: '4839', tint: 'rose' };
+      const other = { ...fresh(1, 'Orange Money', value), provider: 'Orange', tint: 'rose' };
       if (value) other.rows = [opening(value)];
       if (['aArchive', 'aUsed'].includes(id)) other.rows = archived.rows.slice();
       index = list.push(other) - 1;
@@ -197,7 +195,6 @@ const accountViews = (() => {
     const draft = {
       ...fresh(draftType, ['Pocket cash', 'Orange Money', 'Savings bank'][draftType], 25000),
       provider: ['', 'Orange', 'UBA'][draftType],
-      ref: ['', '4839', '6234'][draftType],
       tint: ['mint', 'rose', 'sky'][draftType],
     };
     const s = {
@@ -263,8 +260,7 @@ const accountViews = (() => {
   const empty = (ico, title, desc) =>
     `<div class="acEmpty">${spot({ wallet: 'jar', search: 'lens', ledger: 'slip', archive: 'crate' }[ico])}<h2>${title}</h2><p>${desc}</p></div>`;
   const stamp = (a) => accountStamp(a.icon, a.tint);
-  const sub = (a) => kind(a) + (a.ref ? ' · •••• ' + escape(a.ref.slice(-4)) : '');
-  const named = (a) => `<span><span class="aName">${escape(a.name) || kind(a)}</span><small>${sub(a)}</small></span>`;
+  const named = (a) => `<span><span class="aName">${escape(a.name) || kind(a)}</span><small>${kind(a)}</small></span>`;
   const identity = (a) => `<span class="aIdentity">${stamp(a)}${named(a)}</span>`;
   // The account's illustration; custom icons fall back to a plain glyph.
   const pic = (a) =>
@@ -289,7 +285,7 @@ const accountViews = (() => {
       `<div><span><i style="background:${color}"></i>${name}</span>${display(s, value, 16, 97)}</div>`;
     const bar = have
       ? `<div class="aBar">${breakdown.map((x) => `<i style="width:${(100 * x.value) / total}%;background:${x.color}"></i>`).join('')}</div>
-      <div class="aLegend">${legend('Allocated', used, swatches[0])}${legend('Unallocated', total - used, '#ffffff69')}</div>`
+      <div class="aLegend">${legend('Allocated', used, swatches[0])}${legend('Unallocated' + helpDot('unallocated'), total - used, '#ffffff69')}</div>`
       : '';
     const rows = breakdown
       .slice(0, s.expandedList ? undefined : 5)
@@ -320,7 +316,7 @@ const accountViews = (() => {
           ? 'No entries yet'
           : '';
     return b(
-      `<i class="acStub ${a.tint}">${pic(a)}</i><span class="acMain"><span class="aTop"><span class="aName">${escape(a.name) || kind(a)}</span>${def(a)}</span><small>${sub(a)}</small>
+      `<i class="acStub ${a.tint}">${pic(a)}</i><span class="acMain"><span class="aTop"><span class="aName">${escape(a.name) || kind(a)}</span>${def(a)}</span><small>${kind(a)}</small>
       <span class="aFoot">${display(s, a.balance, 21, 120)}${info ? `<small>${info}</small>` : ''}</span></span>`,
       'money:open:' + s.list.indexOf(a),
       'aCard',
@@ -332,7 +328,7 @@ const accountViews = (() => {
         (a) =>
           !!a.archived === archived &&
           (s.filter === 'All' || kind(a) === s.filter) &&
-          [a.name, a.provider, a.ref].join(' ').toLowerCase().includes(s.q.trim().toLowerCase()),
+          [a.name, a.provider].join(' ').toLowerCase().includes(s.q.trim().toLowerCase()),
       )
       .sort((a, b) => Number(!!b.default) - Number(!!a.default) || a.name.localeCompare(b.name));
   function results(s, archived = false) {
@@ -341,7 +337,7 @@ const accountViews = (() => {
       ? list.map((a) => card(s, a)).join('')
       : archived
         ? empty('archive', 'No archived accounts', 'Accounts you archive will appear here.')
-        : empty('search', 'No matching accounts', 'Try another name, provider or last four digits.') +
+        : empty('search', 'No matching accounts', 'Try another name or provider.') +
           link('Clear search and filters', 'accounts');
   }
   function overview(s) {
@@ -375,18 +371,18 @@ const accountViews = (() => {
       head(archived ? 'Archived accounts' : 'Find an account', 'accounts') +
         (archived
           ? '<p>Restore an account to record new transactions.</p>'
-          : `<label class="pFind">${icon('search', 18)}<input type="search" placeholder="Name, provider or last four digits" value="${escape(s.q)}"></label>`) +
+          : `<label class="pFind">${icon('search', 18)}<input type="search" placeholder="Name or provider" value="${escape(s.q)}"></label>`) +
         `<div class="aResults">${results(s, archived)}</div>`,
     );
   }
 
   const searchFields = (label, key, value = '', hint = '', type = 'text') =>
-    `<label class="field">${label}<input class="box" data-key="${key}" type="${type}" value="${escape(value)}" placeholder="${hint}" ${key === 'ref' ? 'maxlength="4" inputmode="numeric"' : key === 'balance' || key === 'fee' ? 'inputmode="decimal"' : 'maxlength="65"'}></label>`;
+    `<label class="field">${label}<input class="box" data-key="${key}" type="${type}" value="${escape(value)}" placeholder="${hint}" ${key === 'balance' || key === 'fee' ? 'inputmode="decimal"' : 'maxlength="65"'}></label>`;
   const check = (title, text, on, to) =>
     b(`<span>${title}<small>${text}</small></span><i class="toggle ${on ? 'on' : ''}"></i>`, to, 'aSwitch');
   function chooseType(s) {
     return wrap(
-      head('Add an <em>account</em>', 'accounts') +
+      flowHead('Add an <em>account</em>', 'accounts', ['Type', 'Details'], 1) +
         '<p>Where do you keep this money?</p>' +
         `<div class="kinds">${kinds.map(([ico, name], i) => b(accountArt(ico) + `<span>${name}<small>${kindHints[ico]}</small></span>` + icon('next', 17), 'money:type:' + i, 'kindRow')).join('')}</div>`,
     );
@@ -406,13 +402,7 @@ const accountViews = (() => {
       searchFields('Account name', 'name', d.name, 'e.g. Everyday cash') +
       (s.editing ? '' : searchFields('Opening balance · ' + s.unit, 'balance', num(d.balance), '0')) +
       (provider
-        ? searchFields(provider + ' · Optional', 'provider', d.provider, 'Enter provider name') +
-          searchFields(
-            (d.type === 1 ? 'Phone' : d.type === 5 ? 'Card' : 'Account') + ' · Last four digits only',
-            'ref',
-            d.ref,
-            'Optional',
-          )
+        ? searchFields(provider + ' · Optional', 'provider', d.provider, 'Enter provider name')
         : '');
     const preference = !active(s).length
       ? notice('Your first account is automatically the default.')
@@ -420,7 +410,7 @@ const accountViews = (() => {
         ? notice('To change your default, select another account.')
         : check('Make default', 'Use for new transactions', d.default, 'money:default');
     return wrap(
-      head(s.editing ? 'Edit account' : 'New account', s.editing ? 'aDetail' : 'aType') +
+      (s.editing ? head('Edit account', 'aDetail') : flowHead('New <em>account</em>', 'aType', ['Type', 'Details'], 2)) +
         b(pic(d) + named(d) + icon('palette', 20), 'aPersonalize', 'acctHero') +
         main +
         preference +
@@ -539,11 +529,13 @@ const accountViews = (() => {
             ) +
             row('swap', 'Reconcile balance', 'Compare with your actual balance', 'aReconcile', 'sky') +
             (a.default
-              ? ''
+              ? lockedRow('archive', 'Archive account', 'Choose another default first')
               : row('archive', 'Archive account', 'Keep your transaction history', 'aArchive', 'stone'))) +
-        (a.default
-          ? notice('Choose another default before archiving or deleting this account.')
-          : row('bin', 'Delete account', 'Only available for unused accounts', 'aDelete', 'rose')) +
+        (a.rows.length
+          ? lockedRow('bin', 'Delete account', a.archived ? 'Its past entries must be kept' : 'Has past entries. Archive it instead')
+          : a.default
+            ? lockedRow('bin', 'Delete account', 'Choose another default first')
+            : row('bin', 'Delete account', 'Never used, so it can be removed', 'aDelete', 'rose')) +
         link('Cancel', 'aDetail'),
       'aDetail',
     );
@@ -558,7 +550,6 @@ const accountViews = (() => {
             line('Currency', s.unit) +
             line('Status', a.archived ? 'Archived' : a.default ? 'Default' : 'Active') +
             (a.provider ? line('Provider', escape(a.provider)) : '') +
-            (a.ref ? line('Reference', '•••• ' + escape(a.ref)) : '') +
             line('Notes', escape(a.notes) || 'None'),
         ),
       a.archived ? '' : foot(b('Edit account', 'aEdit')),
@@ -619,6 +610,9 @@ const accountViews = (() => {
       .filter((a) => a !== s.list[skip])
       .map((a) => {
         const idx = s.list.indexOf(a);
+        // Money already set aside in funds cannot be transferred either.
+        const why = !source ? '' : a.balance <= 0 ? noMoney : a.balance <= allocated(a) ? 'All its money is set aside in funds' : '';
+        if (why) return blockedRow(stamp(a), escape(a.name), why, money(s, a.balance));
         return b(
           identity(a) +
             `<span class="pValue">${money(s, a.balance)}</span>` +
@@ -639,7 +633,7 @@ const accountViews = (() => {
   const moneyInput = (s, key, title) =>
     `<div class="pMoney"><label>${title} · ${s.unit}<input data-key="${key}" inputmode="decimal" value="${num(s[key])}" aria-label="${title}"></label></div>`;
   const dateNote = (s) =>
-    tx.inputRow('calendar', `data-key="day" type="date" aria-label="Date" value="${escape(s.day)}"`) +
+    dateRow('data-key="day"', s.day) +
     tx.inputRow('edit', `data-key="note" aria-label="Note" placeholder="Add a note" maxlength="65" value="${escape(s.note)}"`);
   function transfer(s, id) {
     const from = s.list[s.from],
@@ -740,7 +734,7 @@ const accountViews = (() => {
   function reconcile(s) {
     const a = currentAccount(s);
     return wrap(
-      head('Reconcile balance', 'aDetail') +
+      head('Reconcile balance' + helpDot('reconcile'), 'aDetail') +
         `<div class="acctHero ready">${pic(a)}${named(a)}<div><small>Recorded balance</small><b>${money(s, a.balance)}</b></div></div>` +
         moneyInput(s, 'actual', 'Actual balance') +
         '<small>Enter the amount you counted or the balance shown by your provider.</small>' +
@@ -827,17 +821,10 @@ const accountViews = (() => {
         'Delete account',
         'money:delete',
       ],
-      aUsed: [
-        'ledger',
-        'Keep the statement',
-        'This account has transaction history. Archive it to keep the records accessible.',
-        a.archived ? 'View statement' : 'Archive instead',
-        a.archived ? 'aHistory' : 'aArchive',
-      ],
       aRemaining: [
         'wallet',
         'Balance remaining',
-        'Move the remaining ' + money(s, a.balance) + ' before archiving or deleting ' + name + '.',
+        'Move the remaining ' + money(s, a.balance) + ' before archiving ' + name + '.',
         'Transfer balance',
         'money:remaining',
       ],
@@ -972,6 +959,7 @@ const accountViews = (() => {
       case 'aRead':
         return detail(s);
       case 'aMenu':
+      case 'aUsed':
         return menu(s);
       case 'aInfo':
         return info(s);
@@ -1047,7 +1035,6 @@ const accountViews = (() => {
         );
       case 'aArchive':
       case 'aRestore':
-      case 'aUsed':
       case 'aRemaining':
       case 'aDelete':
       case 'aDefault':
@@ -1327,7 +1314,7 @@ const accountViews = (() => {
       };
     for (const input of root.querySelectorAll('[data-key]')) {
       const k = input.dataset.key;
-      const target = ['name', 'provider', 'balance', 'ref', 'notes'].includes(k) ? s.draft : s;
+      const target = ['name', 'provider', 'balance', 'notes'].includes(k) ? s.draft : s;
       const numeric = ['balance', 'actual', 'amount', 'fee'].includes(k);
       if (numeric) input.onfocus = () => input.select();
       input.oninput = () => {

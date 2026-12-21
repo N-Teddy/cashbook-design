@@ -17,11 +17,6 @@
   flex: none;
   min-height: 35px;
 }
-.tpRoot .pHead + .pChips button,
-.tpRoot .pFind + .pChips button {
-  padding: 0 9px;
-  flex: 1;
-}
 .tpRoot .sectionLine,
 .tpChooser .sectionLine {
   margin: 20px 0 12px;
@@ -490,7 +485,8 @@
 .tpRoot .tpSlip .aFoot small {
   font-size: 11.5px;
 }
-.tpRoot .tpAsk {
+.tpRoot .tpAsk,
+.tpSlip .aFoot .tpAsk {
   padding: 3px 9px;
   border: 1.4px dashed #90b396;
   border-radius: 11px;

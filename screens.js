@@ -8,7 +8,7 @@ const paths = {
   play: 'M6 4l13 8-13 8Z',
   expand: 'M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7',
   close: 'M6 6l12 12M6 18 18 6',
-  menu: 'M3 6h18M3 12h18M3 18h18',
+  menu: 'M4 8.5h16M4 15.5h9',
   user: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2Z',
   mail: 'M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM3 6l9 7 9-7',
   lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3M12 14v3',
@@ -76,8 +76,12 @@ const gap = '<div class="or">or</div>';
 const action = (text, to) => btn(text + icon('arrow', 20), to);
 const phases = ['Profile', 'Security', 'Account'];
 // One segment per phase; the current one fills as its screens advance, so the bar is never full before the end.
-const step = (n, part = 0.5) =>
-  `<div class="steps" role="img" aria-label="Step ${n} of 3: ${phases[n - 1]}">${phases[n - 1]}<span>${phases.map((_, i) => `<i style="--p:${i + 1 < n ? 1 : i + 1 === n ? part : 0}"></i>`).join('')}</span></div>`;
+const stepper = (names, n, part = 0.5) =>
+  `<div class="steps" role="img" aria-label="Step ${n} of ${names.length}: ${names[n - 1]}">${names[n - 1]}<span>${names.map((_, i) => `<i style="--p:${i + 1 < n ? 1 : i + 1 === n ? part : 0}"></i>`).join('')}</span></div>`;
+const step = (n, part) => stepper(phases, n, part);
+// Header for creating a record in steps, laid out like setup: back and stepper on top, the page name below.
+const flowHead = (h, back, names, n) =>
+  `<div class="flowHead">${barTop(back, stepper(names, n))}<h1>${h}</h1></div>`;
 const center = (content) => `<div class="center">${content}</div>`;
 const pages = {};
 const sections = [];
@@ -109,7 +113,7 @@ group('Onboarding');
   page(
     'intro' + i,
     name,
-    barTop('', link('Skip', 'welcome')) +
+    barTop('', i === 2 ? '' : link('Skip', 'welcome')) +
       art(i) +
       title(h, p) +
       foot(
@@ -469,7 +473,10 @@ page(
 page(
   'enroll',
   'Device confirmation',
-  bio('Personal', 'Confirm your fingerprint', 'type', 'type', 'Keep PIN only'),
+  bio('Personal', 'Confirm your fingerprint', 'type', 'type', 'Keep PIN only').replace(
+    'Touch the fingerprint sensor',
+    'Touch the fingerprint sensor on this device',
+  ),
   'biometric',
 );
 page(
@@ -545,12 +552,7 @@ function details(i, more = false) {
     field('Account name', name) +
     field('Starting balance', more ? '0' : '25,000', '', 'XAF') +
     '<small>Enter the amount you have today, or start at zero.</small>' +
-    (i === 1 || i === 2
-      ? field(
-          i === 1 ? 'Phone number (optional)' : 'Bank name (optional)',
-          i === 1 ? '+237 6•• ••• •••' : 'Enter a bank name',
-        )
-      : '') +
+    (i === 2 ? field('Bank name (optional)', 'Enter a bank name') : '') +
     foot(btn(more ? 'Add account' : 'Create account', more ? 'home' : 'ready'))
   );
 }
@@ -676,8 +678,9 @@ page(
   'Profile settings',
   barTop('home', '') +
     title('Your <em>profiles</em>', mail) +
-    profileRow('home', 'Personal', 'Default profile', 'protect') +
+    profileRow('home', 'Personal', 'Default profile', 'personalpin') +
     profileRow('shop', 'My shop', 'Locked', 'scan') +
+    row('shield', 'Profile security', 'PIN and fingerprint for Personal', 'protect') +
     '<h2 class="label">Your login</h2>' +
     row('key', 'Change password', 'Sign out on all devices', 'change', 'plain') +
     foot(btn('Sign out', 'welcome', 'secondary'), link('Sign out everywhere', 'logout')),

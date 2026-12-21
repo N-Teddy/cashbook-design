@@ -1,39 +1,64 @@
-- remouve the skip on the last page of the onboarding
-- on profile setup device confirmation, say "touch the fingerprint sensor on this device"
-- what happens when a user click cancel on the sign out everywhere of the change password module
+# Cashbook design: improvements
 
-- this app has some pretty complex flow and concepts that the user might not understand right of the bat, we need a help section for that. where do you propose we add them?, also, we will have to guide the user showing where e can find a guide section depending on how we implement it just like with how we show him where the sidebar is. we need to plan a guided tour of the app, showing the user some stuffs
+Tasks for the design mock in `cashbook-design/`. Nothing here has been started.
 
-- in the people screen, the chips don't have to be equally spaced, remouve that and do that for all screens with chips
-- improuve on the design of the history page in the people, the area before the all entries
+## Decide first
 
-- on the forms where transactions occur, the money source field, or allocate to should only be ative if the user has an active fund
-- also, on the transaction forms in all page, add an arrow next to the "add place" like with the "add collection"
-- when performing a transaction where money has to leave the user, accounts or funds with no money should be displayed but disabled with a suitable message.
-- since it should not be possible to delete an entry, disable the option in the menu, and display a suitable message that having the user being able to click only to see an error or restriction
-- on all the date fileds, on the input, the icon should be to the far left, and we need a custom date component that follow out style
-- for creation action like the shared fund creation where multiple steps are involved, add a steper like the one in the account and profile setup
+These are open questions. Each needs an answer before the related work can be designed.
 
-- in the accounts, if the allocations are too much, like more that four, i think it is better to have the "view all" redirect to another screen for better visibility
-- in the account creation form, remouve the fields for sensitive info, not needed
-- on the account card, we need to have a breakdown of the expense and income of that account that month, or on a seperate component, find a way to add it, or you could add it in the statement page
-- we need to rethink on the account types on the account creation or the account name, mobile money makes it too specific, we need a name that indicate that we are talking about money in electronic account or mobile apps
+- [ ] **Change password:** decide what happens when the user taps Cancel on "Sign out everywhere".
+- [x] **Help section:** decide where it lives. The app has complex flows and concepts that a new user may not understand straight away.
+- [x] **Guided tour:** plan a tour of the app that shows the user key things, including where to find the help section (the same way we already show where the sidebar is). Depends on the help section decision.
+- [ ] **Account type name:** choose a replacement for "Mobile money". It is too specific; the name should cover money held in electronic accounts or mobile apps. Applies to account creation and account names.
 
-- redesign the large balance screen on the funds module
-- splitting between accounts is not only between two account so we need to be able to include other accounts or change
-- we need a breakdown of the expense of a fund
+## Onboarding, setup and security
 
-- for a template, "pay from" should be optional
-- you should be able to enter tags for a template and categories too if possible
+- [x] Remove "Skip" from the last onboarding page.
+- [x] Profile setup, device confirmation: change the text to "Touch the fingerprint sensor on this device".
 
-- on the report, the instead of using horizontal progress bar on the by account, use a circular one
+## Home, sidebar and settings
 
-- we need to implement a gallery, like google does where we will have a larger repertory of images the user can choose from when editing record that need image or icon,
-- it will be organised by style, category or type
+- [ ] Add a Settings page covering accounts, profile management, password change and email change.
+- [ ] Add a greeting setting: per profile, choose whether Home greets the profile name, the user's name, or another name of their choice. Allow setting it once for all profiles.
+- [x] Remove the Security section from the sidebar. It moves into Settings.
 
-- also we need to add the uploads
+## Across the app
 
-- on we need a settings page where the user can see different settings obout accounts, profile management, password change, email change, 
-- also, on the home header, we need a settings where for each profile, we determine who the greetings should be addressed to, do we address the greeting to the profile name or the user name or another name of thier choice and this should be per profile and there should be a possibility of having it globally
+- [x] **Chips:** stop spacing chips equally across the row. Fix it on the People screen, then on every screen with chips.
+- [x] **Date fields:** put the icon at the far left of the input.
+- [x] **Date picker:** design a custom date component in our style, to replace the browser one.
+- [x] **Multi-step creation:** add a stepper, like the one in profile and account setup, to creation flows with several steps (for example shared fund creation).
+- [x] **Delete in menus:** where something cannot be deleted, show the Delete option disabled with a short reason, instead of letting the user tap it only to hit an error.
+- [ ] **Image gallery:** add a gallery with a larger library of images to choose from when editing a record that needs an image or icon (similar to Google's). Organise it by style, category or type.
+- [ ] **Uploads:** add uploads.
 
-- remouve the security part from the sidebar, it will be in the setting
+## Transaction forms across the app
+
+- [x] Make the "Money source" / "Allocate to" field active only when the user has an active fund.
+- [x] Add an arrow next to "Add place", matching "Add collection", on the transaction forms on every page.
+- [x] When money leaves the user, show accounts and funds with no money as disabled, with a suitable message.
+
+## Accounts
+
+- [ ] When an account has more than four allocations, make "View all" open a separate screen instead of expanding in place.
+- [x] Account creation form: remove the fields for sensitive information.
+- [ ] Show the account's income and expenses for the month. Options: on the account card, as a separate component, or on the statement page.
+
+## Funds
+
+- [x] Fix the display of the "total balance" and "allocated" on the  "Large balances" screen card.
+- [x] Split between accounts: allow more than two accounts, so the user can add other accounts or change them.
+- [x] Add a breakdown of a fund's expenses.
+
+## People
+
+- [ ] History page: improve the design of the area above "All entries".
+
+## Templates
+
+- [x] Make "Pay from" optional.
+- [x] Allow tags on a template, and categories too if possible.
+
+## Reports
+
+- [x] "By account": replace the horizontal progress bars with circular ones.

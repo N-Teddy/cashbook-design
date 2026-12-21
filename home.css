@@ -58,8 +58,7 @@
 .month,
 .mini span,
 .choice,
-.profileCard,
-.tip > div {
+.profileCard {
   display: flex;
   align-items: center;
 }
@@ -710,64 +709,11 @@
   }
 }
 
-.tip,
 .tray {
   position: absolute;
   z-index: 4;
   background: var(--bg);
   border-radius: 22px;
-}
-.tip {
-  top: 123px;
-  left: 17px;
-  width: 301px;
-  padding: 22px;
-  box-shadow: 0 18px 32px #123c322b;
-}
-.tip:before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: 17px;
-  background: inherit;
-  transform: rotate(45deg);
-  width: 18px;
-  height: 18px;
-}
-.tip p {
-  font-size: 15px;
-}
-.tip + .round {
-  position: absolute;
-  left: 20px;
-  top: 59px;
-  z-index: 2;
-  box-shadow: 0 0 0 6px #fff7;
-}
-.tip > div {
-  justify-content: space-between;
-  margin-top: 14px;
-}
-.swipeLine {
-  background: #dcead9;
-  display: flex;
-  width: 92px;
-  align-items: center;
-  height: 7px;
-  border-radius: 12px;
-}
-.swipeLine svg {
-  animation: swipe 2s ease-in-out infinite;
-}
-@keyframes swipe {
-  0%,
-  15% {
-    transform: translateX(0);
-  }
-  70%,
-  100% {
-    transform: translateX(70px);
-  }
 }
 .tray {
   padding: 33px 22px 50px;
@@ -831,7 +777,7 @@
   color: var(--ink);
   color-scheme: dark;
 }
-.night :is(.drawer, .tray, .tip) {
+.night :is(.drawer, .tray) {
   background: var(--bg);
 }
 .night :is(.round, .day, .profileCard, .choice:hover, .homeScroll > .shortcuts, .box, .optionGroup) {

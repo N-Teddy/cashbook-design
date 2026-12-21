@@ -34,6 +34,7 @@ const people = (() => {
     pRepay: 'Repayment',
     pExcess: 'Overpayment',
     pGift: 'Gift',
+    pNoFund: 'No active fund',
     pFunds: 'Choose money source',
     pFundIn: 'Receive into a fund',
     pFundLow: 'Insufficient allocation',
@@ -54,7 +55,7 @@ const people = (() => {
     pLow: 'Insufficient balance',
     pMissing: 'No active account',
     pDebt: 'Outstanding debt',
-    pKeep: 'History retained',
+    pKeep: 'Delete unavailable',
   };
   group('People');
   for (const [id, label] of Object.entries(screens)) page(id, label, '', 'app');
@@ -156,6 +157,7 @@ const people = (() => {
       meta: type === 'Gift' ? tx.labels('Gifts', 'Family') : tx.labels(null, 'School fees'),
       value: { pExcess: 40000, pLow: 300000, pLimited: 300000, pWrite: 35000, pConfirm: 35000 }[id] || 15000,
       manyAccounts: id === 'pMany',
+      noFunds: id === 'pNoFund',
       filter: 'All',
       query: id === 'pSearch' ? 'Friend' : '',
       selections: [],
@@ -357,7 +359,7 @@ const people = (() => {
       );
     if (id === 'pContacts')
       return wrap(
-        head('Choose contacts', 'pAccess') +
+        flowHead('Choose <em>contacts</em>', 'pAccess', ['Choose', 'Review'], 1) +
           search('', 'Search contacts') +
           `<div class="pBox pResults">${contactRows(s)}</div>`,
         foot(btn('Review selection', 'importPeople')),
@@ -371,9 +373,10 @@ const people = (() => {
       <label class="pUpload">${icon('camera')} Choose a photo<input type="file" accept="image/*"></label>`,
         foot(btn('Use photo', 'usePhoto'), link('Remove photo', 'removePhoto')),
       );
-    const title = s.editing ? 'Edit person' : s.importing ? 'Review contact' : 'Add person';
     return wrap(
-      head(title, s.editing ? focusId(s.person) : s.importing ? 'pContacts' : back) +
+      (s.importing
+        ? flowHead('Review <em>contact</em>', 'pContacts', ['Choose', 'Review'], 2)
+        : head(s.editing ? 'Edit person' : 'Add person', s.editing ? focusId(s.person) : back)) +
         `<div class="pForm"><button class="pPhoto" data-go="pPhoto" aria-label="Change photo">${avatar(f)}${smallIcon('camera', 'mint')}</button>
       ${s.importing ? `<small>${s.queue.length ? 'Review each contact before saving.' : 'From your phone contacts'}</small>` : ''}
       ${input('Full name', 'name', f.name, 'Enter their name')}
@@ -509,11 +512,12 @@ const people = (() => {
     const items = accounts(s).map(([ico, name, , shade], index) => {
       const type = accountTypes[ico];
       if (!`${name} ${type}`.toLowerCase().includes(query.trim().toLowerCase())) return '';
-      const blocked = tooLow(s, index);
+      const empty = !entry(s).incoming && available(s, index) <= 0;
+      const blocked = empty || tooLow(s, index);
       const selected = !blocked && index === s.account;
-      const status = blocked ? '<small>Insufficient funds</small>' : '';
+      const status = blocked && !empty ? '<small>Insufficient funds</small>' : '';
       return `<button class="pRow pAccountRow" data-go="accountChoice:${index}" aria-pressed="${selected}" ${blocked ? 'disabled' : ''}>
-        ${accountStamp(ico, shade)}<span>${name}<small>${type}</small></span>
+        ${accountStamp(ico, shade)}<span>${name}<small>${empty ? noMoney : type}</small></span>
         <span class="pFunds">${money(s, available(s, index))}${status}</span>
         ${blocked ? icon('lock', 17) : `<span class="pRadio">${selected ? icon('check', 14) : ''}</span>`}</button>`;
     });
@@ -567,12 +571,15 @@ const people = (() => {
   const netLabel = (s, n) => (n ? direction(n) + ' · ' + money(s, n) : 'Settled');
   function fundField(s, incoming) {
     const data = fundViews.peopleFunds(s);
+    const label = incoming ? 'Allocate to' : 'Money source';
+    if (!data && !fundViews.hasActive(s))
+      return `<div class="field">${label} · Optional<button class="box pAccountField" disabled>${smallIcon('coin', 'stone')}<b>Unallocated</b><span>No active fund yet</span>${icon('lock', 16)}</button></div>`;
     if (!data) return '';
     const f = data.options.find((x) => x.id === s.fund);
     const text =
       (f ? fundViews.mark(f) : smallIcon('coin', 'stone')) +
       `<b>${escape(f?.name || 'Unallocated')}</b><span>${money(s, f?.value ?? data.free)}</span>`;
-    return `<div class="field">${incoming ? 'Allocate to' : 'Money source'} · Optional${btn(text + icon('down', 16), incoming ? 'pFundIn' : 'pFunds', 'box pAccountField')}</div>`;
+    return `<div class="field">${label} · Optional${btn(text + icon('down', 16), incoming ? 'pFundIn' : 'pFunds', 'box pAccountField')}</div>`;
   }
   function fundPicker(s) {
     const data = fundViews.peopleFunds(s),
@@ -580,9 +587,10 @@ const people = (() => {
     const options = [{ ico: 'coin', tint: 'stone', name: 'Unallocated', value: data.free }, ...data.options];
     const rows = options
       .map((x) => {
-        const low = !incoming && x.value < s.value;
+        const empty = !incoming && x.value <= 0;
+        const low = empty || (!incoming && x.value < s.value);
         const selected = x.id === s.fund;
-        return `<button class="pRow pAccountRow" aria-pressed="${selected}" ${low ? 'disabled' : ''} data-go="peopleFund:${x.id ?? 'none'}">${fundViews.mark(x)}<span>${escape(x.name)}</span><span class="pFunds">${money(s, x.value)}${low ? '<small>Insufficient funds</small>' : ''}</span><span class="pRadio">${selected ? icon('check', 14) : ''}</span></button>`;
+        return `<button class="pRow pAccountRow" aria-pressed="${selected}" ${low ? 'disabled' : ''} data-go="peopleFund:${x.id ?? 'none'}">${fundViews.mark(x)}<span>${escape(x.name)}${empty ? `<small>No money in ${escape(data.a.name)}</small>` : ''}</span><span class="pFunds">${money(s, x.value)}${low && !empty ? '<small>Insufficient funds</small>' : ''}</span>${low ? icon('lock', 17) : `<span class="pRadio">${selected ? icon('check', 14) : ''}</span>`}</button>`;
       })
       .join('');
     return sheet(
@@ -615,7 +623,7 @@ const people = (() => {
         ? 'You need an active default account to record a write-off. No money will move.'
         : s.error;
     return wrap(
-      head(title, focusId(p)) +
+      head(title + (write ? helpDot('writeoff') : ''), focusId(p)) +
         identity(p) +
         toggle +
         info +
@@ -628,7 +636,7 @@ const people = (() => {
           false,
           gift,
           undefined,
-          tx.inputRow('calendar', `data-field="day" type="date" aria-label="Date" value="${escape(s.day || '')}"`) +
+          dateRow('data-field="day"', s.day) +
             tx.inputRow('edit', `data-field="note" aria-label="${write ? 'Reason' : 'Note'}" placeholder="${write ? 'Why are you writing this off?' : 'What was this for?'}" value="${escape(s.note || '')}"`),
         ) +
         (message ? `<div class="pNotice pError">${icon('warn', 19)}${message}</div>` : '') +
@@ -695,7 +703,7 @@ const people = (() => {
   function management(s, id) {
     const p = s.person,
       name = first(p);
-    if (id === 'pMenu')
+    if (id === 'pMenu' || id === 'pKeep')
       return sheet(
         detail(s),
         '<h2>Manage ' +
@@ -708,7 +716,9 @@ const people = (() => {
             ? option('archive', 'Restore person', 'Return to active people', 'pRestore')
             : option('edit', 'Edit person', 'Photo, contact details and notes', 'pEdit') +
               option('archive', 'Archive person', 'Keep their history', 'pArchive', 'gold')) +
-          option('bin', 'Delete person', 'Remove from this profile', 'pDelete', 'rose') +
+          (p.history.length
+            ? lockedRow('bin', 'Delete person', p.archived ? 'Their past entries must be kept' : 'Has past entries. Archive them instead')
+            : option('bin', 'Delete person', 'Remove from this profile', 'pDelete', 'rose')) +
           link('Cancel', focusId(p)),
         focusId(p),
       );
@@ -741,17 +751,9 @@ const people = (() => {
         'lock',
         'Settle the balance first',
         netLabel(s, p.net) +
-          '. Record a repayment or write off the debt before archiving or deleting this person.',
+          '. Record a repayment or write off the debt before archiving this person.',
         'View money actions',
         'pActions',
-        'gold',
-      ],
-      pKeep: [
-        'ledger',
-        'Keep the history',
-        name + ' has recorded transactions and can’t be deleted. Archiving keeps these entries available.',
-        p.archived ? 'View history' : 'Archive instead',
-        p.archived ? 'pHistory' : 'pArchive',
         'gold',
       ],
     }[id];
@@ -794,7 +796,7 @@ const people = (() => {
     else if (id === 'pActions') content = actions(s);
     else if (id === 'pHistory' || id === 'pFundHistory') content = historyView(s);
     else if (id === 'pFunds' || id === 'pFundIn') content = fundPicker(s);
-    else if (id === 'pFundLow') content = form(s, id);
+    else if (id === 'pFundLow' || id === 'pNoFund') content = form(s, id);
     else if (id === 'pFundReview') content = review(s, id);
     else if (pickerIds.includes(id)) content = accountPicker(s);
     else if (['pLow', 'pMissing'].includes(id) || types[id.slice(1)]) content = form(s, id);

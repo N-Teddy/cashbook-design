@@ -313,7 +313,7 @@ const sharedFundViews = (() => {
         moneyTabs('sfOverview') +
         (any
           ? sectionLine(
-              'Shared funds',
+              'Shared funds' + helpDot('shared'),
               icon('sliders', 16) + (s.filter === 'All' ? 'Filter' : s.filter),
               'sfFilter',
             ) + `<div class="aResults">${cards(s)}</div>`
@@ -469,13 +469,15 @@ const sharedFundViews = (() => {
         box(
           accounts(s)
             .map((a, i) =>
-              row(
-                accountIcon(a),
-                esc(a.name),
-                kinds[a.type][1],
-                'sf:account:' + i,
-                icon(a === selected ? 'check' : 'next', 18),
-              ),
+              !receiving && a.balance <= 0
+                ? blockedRow(accountIcon(a), esc(a.name), noMoney, cash(s, a.balance))
+                : row(
+                    accountIcon(a),
+                    esc(a.name),
+                    kinds[a.type][1],
+                    'sf:account:' + i,
+                    icon(a === selected ? 'check' : 'next', 18),
+                  ),
             )
             .join(''),
         ),
@@ -632,10 +634,11 @@ const sharedFundViews = (() => {
           : '',
     );
   }
+  const sharedHead = (h, back, n) => flowHead(h, back, ['Details', 'Rules', 'Review'], n);
   function editor(s) {
     const d = s.draft;
     return wrap(
-      head('New shared fund', 'sfOverview') +
+      sharedHead('New <em>shared fund</em>', 'sfOverview', 1) +
         btn(pic(d) + named(d, 'Icon and colour') + icon('palette', 20), 'sfStyle', 'acctHero') +
         field('Fund name', 'name', d.name, 'Family reunion') +
         field('Description · Optional', 'description', d.description, 'What are you collecting for?') +
@@ -650,7 +653,7 @@ const sharedFundViews = (() => {
     const toggle = (key, label, sub) =>
       `<button class="aSwitch" role="switch" aria-checked="${d[key]}" data-go="sf:toggle:${key}"><span>${label}<small>${sub}</small></span><i class="toggle ${d[key] ? 'on' : ''}"></i></button>`;
     return wrap(
-      head('Collection rules', 'sfCreate') +
+      sharedHead('Collection <em>rules</em>', 'sfCreate', 2) +
         choice(
           'Default receiving account',
           accountIcon(d.account),
@@ -683,7 +686,7 @@ const sharedFundViews = (() => {
       (done
         ? `<div class="aSuccess">${scene(f, 'check')}<h1>Shared fund <em>created</em></h1><p>${esc(f.name)} is ready for its first contribution.</p></div>` +
           box(line('Target', f.goal ? cash(s, f.goal) : 'None'))
-        : head(review ? 'Review shared fund' : 'Fund information', review ? 'sfRules' : home(f)) +
+        : (review ? sharedHead('Review <em>shared fund</em>', 'sfRules', 3) : head('Fund information', home(f))) +
           hero +
           (list.length
             ? btn(

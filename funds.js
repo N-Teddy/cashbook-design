@@ -48,6 +48,7 @@ const fundViews = (() => {
     fPay: 'Payment account',
     fPayee: 'Paid to',
     fSplit: 'Split between accounts',
+    fSplitPick: 'Add an account to the split',
     fLow: 'Insufficient fund balance',
     fLimited: 'Not enough in this account',
     fSpendReview: 'Review expense',
@@ -71,6 +72,7 @@ const fundViews = (() => {
     fReleased: 'Money released',
     fHistory: 'Fund statement',
     fFilters: 'Statement filters',
+    fSpending: 'Fund spending',
     fRecord: 'Linked person',
     fLinked: 'Linked transfer',
     fSplitRecord: 'Split expense details',
@@ -86,7 +88,7 @@ const fundViews = (() => {
     fArchived: 'Archived funds',
     fRead: 'Archived details',
     fRestore: 'Restore fund',
-    fUsed: 'Keep transaction history',
+    fUsed: 'Delete unavailable',
     fDelete: 'Delete unused fund',
   };
   group('Funds');
@@ -240,7 +242,21 @@ const fundViews = (() => {
           other: list[2],
         },
         { name: 'Salary allocation', value: 30000, date: '12 Dec', account: mobile, kind: 'Allocation' },
-        { name: 'Initial allocation', value: 240000, date: '28 Nov', account: bank, kind: 'Allocation' },
+        ...[
+          ['Clinic visit', -35000, '10 Dec', bank, 'Healthcare & Medical'],
+          ['Taxi to the clinic', -4000, '10 Dec', mobile, 'Transportation'],
+          ['Roof repair', -18000, '5 Dec', bank, 'Housing & Rent'],
+          ['Medicine', -8000, '29 Nov', mobile, 'Healthcare & Medical'],
+        ].map(([name, value, date, account, category]) => ({
+          name,
+          value,
+          date,
+          account,
+          kind: 'Expense',
+          purposeType: 'Expense',
+          meta: tx.labels(category, 'Family'),
+        })),
+        { name: 'Initial allocation', value: 305000, date: '28 Nov', account: bank, kind: 'Allocation' },
       ];
       if (contacts.list[0] && id !== 'fEmpty' && id !== 'fFirst')
         contacts.list[0].history.unshift([
@@ -274,6 +290,7 @@ const fundViews = (() => {
         bank.balance = 1234567540123;
         bank.parts[0] = 1111111100000;
       }
+      if (id === 'fFrom') add('School fees', 2);
       if (['fSingle', 'fDefault'].includes(id)) f = list[1];
       if (['fGoal', 'fReached', 'fEditGoal'].includes(id)) f = list[2];
       if (id === 'fEditGoal') s.goalDirect = true;
@@ -304,13 +321,13 @@ const fundViews = (() => {
         });
         bank.parts[0] -= 50000;
         bank.balance -= 50000;
-        s.record = 5;
+        s.record = f.rows.length - 1;
       }
     }
     s.f = f;
     for (const [kind, flow] of Object.entries(actions)) if (flow.includes(id)) s.kind = kind;
     if (['fPerson', 'fContact', 'fImport', 'fReceive'].includes(id)) s.kind = 'deposit';
-    if (['fLow', 'fLimited', 'fPay', 'fPayee', 'fSplit', 'fCategory'].includes(id)) s.kind = 'spend';
+    if (['fLow', 'fLimited', 'fPay', 'fPayee', 'fSplit', 'fSplitPick', 'fCategory'].includes(id)) s.kind = 'spend';
     if (['fChoose', 'fFrom', 'fCross', 'fDestination', 'fMismatch', 'fOnly'].includes(id))
       s.kind = 'transfer';
     if (['fSource', 'fInitialAccount', 'fStart'].includes(id)) s.kind = 'initial';
@@ -327,9 +344,14 @@ const fundViews = (() => {
           ? tx.labels('Family support', 'Family')
           : tx.labels(null, 'Personal');
     if (id === 'fCategory') tx.picker(s.meta, 'Expense', true);
-    if (['fLimited', 'fSplit', 'fPay'].includes(id)) s.amount = 75000;
+    if (['fLimited', 'fSplit', 'fSplitPick', 'fPay'].includes(id)) s.amount = 75000;
     if (id === 'fLow') s.amount = 350000;
-    if (id === 'fSplit') s.split = [50000, 0, 25000];
+    if (id === 'fSplit' || id === 'fSplitPick') {
+      book.list[1].parts[f.id] = 20000;
+      book.list.push({ ...book.list[1], name: 'Rainy day', type: 4, icon: 'grow', tint: 'lilac', balance: 120000, parts: [40000], rows: [] });
+      s.split = [40000, 15000, 20000, 0];
+      s.splitWith = [0, 1, 2];
+    }
     if (id === 'fSplitRecord') {
       Object.assign(s, {
         kind: 'spend',
@@ -418,7 +440,7 @@ const fundViews = (() => {
       ${f ? btn(pic(f) + named(f, kinds[f.type][0] + (f.default ? ' · Default fund' : '')) + icon('next', 16), 'fInfo', 'acWho') : ''}
       <div class="aTop"><button class="acEye" aria-label="${hidden ? 'Show' : 'Hide'} balances" data-go="fund:hide">${f ? 'Fund balance' : 'Allocated money'}${icon(hidden ? 'hide' : 'eye', 17)}</button><span>${f ? countText(count(s, f)) : active(s).length + ' fund' + (active(s).length === 1 ? '' : 's')}</span></div>
       ${big(s, used)}
-      ${hidden ? '' : f ? progress(s, f, true) : `<div class="aBar"><i style="width:${money ? (100 * used) / money : 0}%"></i></div><div class="aLegend ${money >= 1000000000 ? 'fLong' : ''}">${legend('Total balance', money)}${legend('Unallocated', money - used)}</div>`}
+      ${hidden ? '' : f ? progress(s, f, true) : `<div class="aBar"><i style="width:${money ? (100 * used) / money : 0}%"></i></div><div class="aLegend ${money >= 1000000000 ? 'fLong' : ''}">${legend('Total balance', money)}${legend('Unallocated' + helpDot('unallocated'), money - used)}</div>`}
       ${!hidden && used ? `${s.open ? `<div class="aParts"><h3>${f ? 'Held in' : 'Allocated by account'}</h3>${rows}</div>` : ''}<button class="aExpand" aria-expanded="${s.open}" data-go="fund:expand">${s.open ? 'Hide' : 'View'} account breakdown${icon('down', 16)}</button>` : ''}
       ${f || used >= 1e9 ? '' : envelopeArt}</section>`;
   }
@@ -438,7 +460,7 @@ const fundViews = (() => {
         .map((f) =>
           btn(
             `<i class="acStub ${f.tint}">${pic(f)}</i><span class="acMain"><span class="aTop"><span class="aName">${esc(f.name)}</span>${f.default ? star : ''}</span><small>${count(s, f) ? countText(count(s, f)) : archived ? 'Archived' : 'No money yet'}</small>
-            <span class="aFoot">${big(s, balance(s, f), 21, 120)}</span>${progress(s, f)}</span>`,
+            <span class="aFoot">${big(s, balance(s, f), 21, 185)}</span>${progress(s, f)}</span>`,
             'fund:open:' + f.id,
             'aCard',
           ),
@@ -481,6 +503,99 @@ const fundViews = (() => {
     );
   }
 
+  function entries(s, rows, full) {
+    const f = s.f;
+    return txList(
+      rows.map((r) => ({
+        mark: r.person
+          ? people.avatar(r.person)
+          : smallIcon(
+              { Transfer: 'swap', Allocation: 'coin', Release: 'open' }[r.kind] || (r.value > 0 ? 'wallet' : 'basket'),
+              r.reversed ? 'stone' : r.value > 0 ? 'mint' : 'gold',
+            ),
+        label: esc(r.name),
+        sub: (full ? '' : esc(r.date) + ' · ') + (r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')),
+        more: full ? tx.trail(r) : '',
+        value: r.value,
+        date: esc(r.date),
+        to: 'fund:record:' + f.rows.indexOf(r),
+        cls: r.reversed ? 'fVoid' : '',
+      })),
+      (n) => cash(s, n),
+      s.hidden,
+      full,
+    );
+  }
+  // What left the fund as an expense. Moves between funds and reversed entries are not spending.
+  const spentIn = (f, period) =>
+    f.rows.filter(
+      (r) =>
+        r.value < 0 &&
+        !r.reversed &&
+        (r.kind === 'Expense' || r.purposeType === 'Expense') &&
+        (period === 'All time' || r.date.includes(period.slice(0, 3))),
+    );
+  function tally(rows, partsOf) {
+    const map = new Map();
+    for (const r of rows)
+      for (const [key, value] of partsOf(r)) {
+        const x = map.get(key) || map.set(key, { key, amount: 0, count: 0 }).get(key);
+        x.amount += Math.abs(value);
+        x.count++;
+      }
+    return [...map.values()].sort((a, b) => b.amount - a.amount);
+  }
+  const byCategory = (rows) => tally(rows, (r) => [[r.meta?.category || null, r.value]]);
+  // A split expense counts once in each account that paid part of it.
+  const byAccount = (f, rows) =>
+    tally(rows, (r) =>
+      r.deltas ? r.deltas.filter((d) => d.fund === f && d.value < 0).map((d) => [d.account, d.value]) : [[r.account, r.value]],
+    );
+  function shares(s, list, mark, name, whole = sum(list.map((x) => x.amount))) {
+    return list
+      .map((x) =>
+        reportViews.row(
+          mark(x.key),
+          name(x.key),
+          cash(s, x.amount),
+          reportViews.bar(x.amount, list[0].amount),
+          `${x.count === 1 ? '1 expense' : x.count + ' expenses'} · ${Math.round((100 * x.amount) / whole)}%`,
+        ),
+      )
+      .join('');
+  }
+  const categoryShares = (s, list, whole) =>
+    shares(
+      s,
+      list,
+      (c) => (c ? organize.markItem(c, 20) : smallIcon('ledger', 'stone')),
+      (c) => (c ? esc(c.name) : 'Uncategorized'),
+      whole,
+    );
+  function spending(s) {
+    const f = s.f,
+      period = (s.spendPeriod ??= 'December'),
+      rows = spentIn(f, period),
+      added = sum(f.rows.filter((r) => r.value > 0 && !r.reversed && (period === 'All time' || r.date.includes(period.slice(0, 3)))).map((r) => r.value));
+    const large = Math.max(added, balance(s, f)) >= 1e9;
+    const tile = (name, v) => `<div><span>${name}</span>${big(s, v, 16, large ? 205 : 98)}</div>`;
+    return wrap(
+      head('Fund spending', 'fDetail') +
+        `<div class="pChips">${['December', 'November', 'All time'].map((p) => btn(p, 'fund:spendPeriod:' + p, p === period ? 'picked' : '')).join('')}</div>` +
+        `<section class="aBalance fHero">${btn(pic(f) + named(f, period === 'All time' ? 'Since it was created' : period + ' 2026') + icon('next', 16), 'fDetail', 'acWho')}
+        <div class="aTop"><button class="acEye" aria-label="${s.hidden ? 'Show' : 'Hide'} amounts" data-go="fund:hide">Spent${icon(s.hidden ? 'hide' : 'eye', 17)}</button><span>${rows.length === 1 ? '1 expense' : rows.length + ' expenses'}</span></div>
+        ${big(s, sum(rows.map((r) => -r.value)))}
+        <div class="aLegend ${large ? 'fLong' : ''}">${tile('Added', added)}${tile('Left in the fund', balance(s, f))}</div></section>` +
+        (rows.length
+          ? sectionLine('By category') +
+            box(categoryShares(s, byCategory(rows))) +
+            sectionLine('By account') +
+            box(shares(s, byAccount(f, rows), (a) => accountStamp(a.icon, a.tint), (a) => esc(a.name))) +
+            sectionLine('Expenses') +
+            entries(s, rows, true)
+          : `<div class="acEmpty">${spot('calendar')}<h2>Nothing spent${period === 'All time' ? ' yet' : ' in ' + period}</h2><p>Expenses paid from ${esc(f.name)} will appear here.</p></div>`),
+    );
+  }
   function history(s, full = false) {
     const f = s.f;
     const rows = f.rows.filter(
@@ -496,30 +611,21 @@ const fundViews = (() => {
             .includes(s.q.toLowerCase())),
     );
     return rows.length
-      ? txList(
-          rows.slice(0, full ? undefined : 3).map((r) => ({
-            mark: r.person
-              ? people.avatar(r.person)
-              : smallIcon(
-                  { Transfer: 'swap', Allocation: 'coin', Release: 'open' }[r.kind] || (r.value > 0 ? 'wallet' : 'basket'),
-                  r.reversed ? 'stone' : r.value > 0 ? 'mint' : 'gold',
-                ),
-            label: esc(r.name),
-            sub: (full ? '' : esc(r.date) + ' · ') + (r.reversed ? 'Reversed' : esc(r.account?.name || 'Multiple accounts')),
-            more: full ? tx.trail(r) : '',
-            value: r.value,
-            date: esc(r.date),
-            to: 'fund:record:' + f.rows.indexOf(r),
-            cls: r.reversed ? 'fVoid' : '',
-          })),
-          (n) => cash(s, n),
-          s.hidden,
-          full,
-        )
+      ? entries(s, full ? rows : rows.slice(0, 3), full)
       : f.rows.length
         ? blank('search', 'No matching entries', 'Try a different search or filter.')
         : `<div class="acEmpty">${spot('sprout')}<h2>No entries yet</h2>
              <p>Your first allocation or payment will appear here.</p></div>`;
+  }
+  // The fund's top spending, on its own page; a fund that never paid for anything has no card.
+  function spentCard(s) {
+    const month = spentIn(s.f, 'December'),
+      rows = month.length ? month : spentIn(s.f, 'All time');
+    if (!rows.length) return '';
+    return (
+      sectionLine(month.length ? 'Spent in December' : 'Spent so far', 'See all' + icon('next', 15), 'fSpending') +
+      box(categoryShares(s, byCategory(rows).slice(0, 2), sum(rows.map((r) => -r.value))))
+    );
   }
   function detail(s) {
     const f = s.f;
@@ -537,6 +643,7 @@ const fundViews = (() => {
       ) +
         hero(s, f) +
         (f.archived ? msg('Restore this fund to use it again.') : tools) +
+        spentCard(s) +
         (f.rows.length ? sectionLine('Recent activity', 'See all' + icon('next', 15), 'fHistory') : '') +
         history(s),
       f.archived ? foot(btn('Restore fund', 'fRestore')) : '',
@@ -569,7 +676,7 @@ const fundViews = (() => {
             .join('')
         : '';
     return wrap(
-      head('Entry details', 'fHistory') +
+      head('Entry details', s.recordBack || 'fHistory') +
         `<div class="fReceipt">${smallIcon(r.value > 0 ? 'incoming' : 'outgoing', r.value > 0 ? 'mint' : 'gold')}<h2>${esc(r.name)}</h2>${big(s, r.value)}<small>${r.reversed ? 'Reversed' : r.kind + ' · ' + (r.value > 0 ? 'Money in' : 'Money out')}</small></div>` +
         box(
           line('Date', esc(r.date)) +
@@ -612,7 +719,7 @@ const fundViews = (() => {
   function editor(s) {
     const d = s.draft;
     return wrap(
-      head(s.editing ? 'Edit fund' : 'New fund', s.editing ? 'fOptions' : 'fType') +
+      (s.editing ? head('Edit fund', 'fOptions') : fundHead('New <em>fund</em>', 'fType', 2)) +
         btn(pic(d) + named(d, 'Icon and colour') + icon('palette', 20), 'fStyle', 'acctHero') +
         field('Fund name', 'name', d.name, 'e.g. School fees') +
         choice('Fund type', fundArt(kinds[d.type][1]), kinds[d.type][0], 'fund:retype') +
@@ -667,7 +774,7 @@ const fundViews = (() => {
       head(d.goal ? 'Edit savings target' : 'Set a savings target', 'fund:goalBack') +
         `<div class="aPreview">${mark(d)}${esc(d.name)}</div>` +
         moneyInput(s, 'target', 'Target') +
-        field('Target date · Optional', 'deadline', s.deadline, '', 'date') +
+        dateField('Target date · Optional', 'data-f="deadline"', s.deadline, { kind: 'future', optional: true }) +
         msg(
           s.error || 'Track your progress as you set money aside. You can still spend from this fund.',
           !!s.error,
@@ -675,6 +782,7 @@ const fundViews = (() => {
       foot(btn('Save target', 'fund:setGoal'), d.goal ? link('Remove target', 'fund:removeGoal') : ''),
     );
   }
+  const fundHead = (h, back, n) => flowHead(h, back, ['Type', 'Details', 'Starting money', 'Review'], n);
   const isInitial = (s) => s.kind === 'initial';
   const source = (s) => (isInitial(s) ? s.source : s.kind === 'allocate' ? null : s.f);
   const receiving = (s) => s.kind === 'deposit';
@@ -758,7 +866,7 @@ const fundViews = (() => {
         false,
         external(s),
         undefined,
-        tx.inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(s.date)}"`) +
+        dateRow('data-f="date"', s.date) +
           tx.inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(s.note)}"`),
       );
     const error =
@@ -771,7 +879,9 @@ const fundViews = (() => {
         fNoFree: 'All your money is allocated. Move money from another fund instead.',
       }[id];
     return wrap(
-      head(heading, initial ? 'fStart' : external(s) ? 'fDetail' : k === 'allocate' ? 'fAdd' : 'fMove') +
+      (initial
+        ? fundHead('Starting <em>money</em>', 'fStart', 3)
+        : head(heading, external(s) ? 'fDetail' : k === 'allocate' ? 'fAdd' : 'fMove')) +
         btn(
           pic(fund) + named(fund, initial ? 'New fund' : cash(s, balance(s, f)) + ' in fund') + icon('next', 17),
           initial ? 'fund:editor' : 'fund:select',
@@ -801,24 +911,57 @@ const fundViews = (() => {
       'aForm',
     );
   }
+  // Why an account cannot pay from the chosen source.
+  const whyEmpty = (s, a) =>
+    a.balance <= 0 ? noMoney : source(s) ? `No ${esc(source(s).name)} money here` : 'No unallocated money';
+  // s.split holds an amount per account; s.splitWith is which of them are in the split, in order.
+  function splitStatus(s) {
+    const given = sum(s.splitWith.map((i) => s.split[i])),
+      left = s.amount - given;
+    return `<div class="fSplitBar"><i style="width:${Math.min(100, (100 * given) / s.amount)}%"></i></div><span>${cash(s, given)} of ${cash(s, s.amount)}</span><b class="${left ? 'off' : ''}">${left > 0 ? cash(s, left) + ' left' : left < 0 ? cash(s, left) + ' too much' : icon('check', 14) + 'All assigned'}</b>`;
+  }
   function split(s) {
+    const ac = accounts(s),
+      picked = s.splitWith;
     return wrap(
       head('Split payment', 'fSpend') +
-        `<div class="aStatement">${mark(s.f)}<span class="fName">${esc(s.f.name)}</span>${big(s, s.amount, 18, 108)}</div>` +
-        '<p>Enter how much you paid from each account.</p>' +
-        accounts(s)
-          .map((a, i) =>
-            held(a, s.f)
-              ? `<label class="fSplit">${accountStamp(a.icon, a.tint)}<span>${esc(a.name)}<small>${cash(s, held(a, s.f))} available</small></span><input aria-label="${esc(a.name)}" data-f="part${i}" inputmode="numeric" value="${num(s.split[i] || 0)}"></label>`
-              : '',
-          )
-          .join('') +
-        box(
-          line('Payment total', cash(s, s.amount)) +
-            line('Split total', `<span class="fSum">${cash(s, sum(s.split))}</span>`),
-        ) +
+        `<div class="acctHero ready">${pic(s.f)}${named(s.f, 'Paid from this fund')}<div><small>Payment total</small><b>${cash(s, s.amount)}</b></div></div>` +
+        `<div class="fSplitStatus" role="status">${splitStatus(s)}</div>` +
+        `<div class="pBox fSplits">${picked
+          .map((i) => {
+            const a = ac[i],
+              can = available(s, a);
+            return `<div class="fSplit ${s.split[i] > can ? 'over' : ''}">${btn(
+              accountStamp(a.icon, a.tint) + `<span><b>${esc(a.name)}${icon('down', 13)}</b><small>${cash(s, can)} available</small></span>`,
+              'fund:splitChange:' + i,
+              'fSplitWho',
+            )}<input aria-label="Amount from ${esc(a.name)}" data-f="part${i}" inputmode="numeric" placeholder="0" value="${s.split[i] ? num(s.split[i]) : ''}">${picked.length > 2 ? `<button class="fSplitDrop" aria-label="Remove ${esc(a.name)}" data-go="fund:splitRemove:${i}">${icon('close', 16)}</button>` : ''}</div>`;
+          })
+          .join('')}</div>` +
+        (picked.length < ac.length ? btn(icon('plus', 17) + 'Add another account', 'fund:splitAdd', 'fSplitAdd') : '') +
         (s.error ? msg(s.error, true) : ''),
       foot(btn('Apply split', 'fund:useSplit'), link('Use one account', 'fund:single')),
+    );
+  }
+  function splitPicker(s) {
+    const slot = s.splitSlot ?? -1;
+    return sheet(
+      split(s),
+      `<h2>${slot < 0 ? 'Add an account' : 'Change account'}</h2>` +
+        box(
+          accounts(s)
+            .map((a, i) => {
+              const stamp = accountStamp(a.icon, a.tint),
+                can = available(s, a);
+              if (i === slot) return row(stamp, esc(a.name), cash(s, can) + ' available', 'fSplit', icon('check', 17));
+              if (s.splitWith.includes(i)) return blockedRow(stamp, esc(a.name), 'Already in this split', cash(s, can));
+              if (can <= 0) return blockedRow(stamp, esc(a.name), whyEmpty(s, a), cash(s, 0));
+              return row(stamp, esc(a.name), cash(s, can) + ' available', 'fund:splitPick:' + i);
+            })
+            .join(''),
+        ) +
+        link('Cancel', 'fSplit'),
+      'fSplit',
     );
   }
 
@@ -872,14 +1015,26 @@ const fundViews = (() => {
     } else if (fundPick) {
       rows = active(s)
         .filter((x) => s.selectCurrent || isInitial(s) || x !== (s.pulling ? s.other : s.f))
-        .map((x) => row(mark(x), esc(x.name), cash(s, balance(s, x)), 'fund:choose:' + x.id))
+        .map((x) =>
+          // Only a fund that money is taken from needs some; receiving funds can be empty.
+          id === 'fFrom' && !receiving(s) && s.kind !== 'allocate' && balance(s, x) <= 0
+            ? blockedRow(mark(x), esc(x.name), 'No money in this fund', cash(s, 0))
+            : row(mark(x), esc(x.name), cash(s, balance(s, x)), 'fund:choose:' + x.id),
+        )
         .join('');
     } else {
       const dest = id === 'fDestination';
       rows = accounts(s)
         .map((a, i) => {
           const v = dest ? a.balance : available(s, a);
-          const blocked = dest ? a === s.a : !receiving(s) && v <= 0;
+          const blocked = dest && a === s.a;
+          if (!dest && !receiving(s) && v <= 0)
+            return blockedRow(
+              accountStamp(a.icon, a.tint),
+              esc(a.name),
+              whyEmpty(s, a),
+              cash(s, v),
+            );
           const hint =
             dest && a === s.a
               ? 'Source account'
@@ -942,11 +1097,11 @@ const fundViews = (() => {
     return wrap(
       (done
         ? ''
-        : head(
-            'Review ' +
-              (initial
-                ? 'fund'
-                : k === 'spend'
+        : initial
+          ? fundHead('Review <em>fund</em>', v ? formId(s) : 'fStart', 4)
+          : head(
+              'Review ' +
+                (k === 'spend'
                   ? 'expense'
                   : k === 'deposit'
                     ? 'deposit'
@@ -955,8 +1110,8 @@ const fundViews = (() => {
                       : k === 'allocate'
                         ? 'allocation'
                         : 'transfer'),
-            initial && !v ? 'fStart' : formId(s),
-          )) +
+              formId(s),
+            )) +
         `<div class="fReceipt">${done ? scene(d, { allocate: 'in', deposit: 'in', spend: 'out', release: 'out', initial: 'check' }[k] || 'swap') : mark(d)}<h2>${done ? flow[4] : esc(d.name)}</h2>${big(s, v)}<small>${done ? esc(d.name) : flow[0]}</small></div>` +
         box(info) +
         (done
@@ -1000,16 +1155,9 @@ const fundViews = (() => {
         'bin',
         'rose',
       ],
-      fUsed: [
-        'Keep the history',
-        name + ' has past entries. Archive it to keep the statement available.',
-        'Archive instead',
-        'fArchive',
-        'ledger',
-      ],
       fRemaining: [
         'Money still set aside',
-        'Move or release the remaining ' + cash(s, balance(s, f)) + ' before removing this fund.',
+        'Move or release the remaining ' + cash(s, balance(s, f)) + ' before archiving this fund.',
         'Release money',
         'fund:begin:release',
         'coin',
@@ -1100,7 +1248,7 @@ const fundViews = (() => {
         );
       case 'fType':
         return wrap(
-          head('Choose fund type', s.retype ? 'fund:editor' : 'funds') +
+          (s.retype ? head('Choose fund type', 'fund:editor') : fundHead('Choose fund <em>type</em>', 'funds', 1)) +
             '<p>What are you setting money aside for?</p>' +
             `<div class="fTypes">${kinds.map(([label, ico, , sub], index) => btn(`${fundArt(ico)}<b>${label}</b><small>${sub}</small>`, 'fund:type:' + index, 'fType')).join('')}</div>`,
         );
@@ -1114,7 +1262,7 @@ const fundViews = (() => {
         return target(s);
       case 'fStart':
         return wrap(
-          head('Starting money', 'fund:editor') +
+          fundHead('Starting <em>money</em>', 'fund:editor', 3) +
             '<p>How would you like to start ' +
             esc(s.draft.name) +
             '?</p>' +
@@ -1153,6 +1301,7 @@ const fundViews = (() => {
           f.archived ? '' : foot(btn('Edit fund', 'fund:edit')),
         );
       case 'fOptions':
+      case 'fUsed':
         return sheet(
           detail(s),
           `<h2>${esc(f.name)}</h2>` +
@@ -1168,7 +1317,13 @@ const fundViews = (() => {
             (!f.default ? opt('star', 'Make default', 'Suggest for new entries', 'fDefault', 'lilac') : '') +
             opt('ledger', 'View statement', 'All entries for this fund', 'fHistory') +
             opt('archive', 'Archive fund', 'Keep your history', 'fund:remove:archive', 'stone') +
-            opt('bin', 'Delete fund', 'Only available for unused funds', 'fund:remove:delete', 'rose'),
+            (f.rows.length
+              ? lockedRow('bin', 'Delete fund', 'Has past entries. Archive it instead')
+              : balance(s, f)
+                ? lockedRow('bin', 'Delete fund', 'Move or release its money first')
+                : f.default && active(s).length > 1
+                  ? lockedRow('bin', 'Delete fund', 'Choose another default first')
+                  : opt('bin', 'Delete fund', 'Never used, so it can be removed', 'fund:remove:delete', 'rose')),
           'fDetail',
         );
       case 'fAdd':
@@ -1227,8 +1382,12 @@ const fundViews = (() => {
         return form(s);
       case 'fSplit':
         return split(s);
+      case 'fSplitPick':
+        return splitPicker(s);
       case 'fHistory':
         return statement(s);
+      case 'fSpending':
+        return spending(s);
       case 'fFilters':
         return sheet(
           statement(s),
@@ -1262,7 +1421,6 @@ const fundViews = (() => {
       case 'fBlocked':
       case 'fOnly':
       case 'fDefault':
-      case 'fUsed':
       case 'fArchive':
       case 'fRestore':
       case 'fRemaining':
@@ -1704,23 +1862,62 @@ const fundViews = (() => {
         return formId(s);
       }
       case 'split': {
+        const ac = accounts(s);
         let left = s.amount;
-        s.split = accounts(s).map((a) => {
+        s.split = ac.map((a) => {
           const part = Math.min(left, available(s, a));
           left -= part;
           return part;
         });
+        // Start from two accounts, even when one alone could pay.
+        const able = ac.map((_, n) => n).filter((n) => available(s, ac[n]) > 0);
+        const used = able.filter((n) => s.split[n]);
+        s.splitWith = [...used, ...able.filter((n) => !s.split[n])].slice(0, Math.max(2, used.length));
         return 'fSplit';
       }
+      case 'splitAdd':
+      case 'splitChange':
+        s.splitSlot = cmd === 'splitAdd' ? -1 : i;
+        return 'fSplitPick';
+      case 'splitPick': {
+        const can = available(s, accounts(s)[i]),
+          slot = s.splitSlot ?? -1;
+        if (slot < 0) {
+          // A new account takes what is still unassigned.
+          s.split[i] = Math.max(0, Math.min(s.amount - sum(s.split), can));
+          s.splitWith.push(i);
+        } else {
+          s.split[i] = Math.min(s.split[slot], can);
+          s.split[slot] = 0;
+          s.splitWith[s.splitWith.indexOf(slot)] = i;
+        }
+        return 'fSplit';
+      }
+      case 'splitRemove':
+        s.split[i] = 0;
+        s.splitWith = s.splitWith.filter((n) => n !== i);
+        return 'fSplit';
       case 'single':
         s.split = null;
         return 'fSpend';
-      case 'useSplit':
-        if (sum(s.split) !== s.amount || accounts(s).some((a, i) => s.split[i] > available(s, a))) {
-          s.error = 'Match the payment total using the available amount in each account.';
-          return current;
+      case 'useSplit': {
+        const ac = accounts(s),
+          over = s.splitWith.find((n) => s.split[n] > available(s, ac[n]));
+        if (over !== undefined) {
+          s.error = `${esc(ac[over].name)} has only ${cash(s, available(s, ac[over]))} available.`;
+          return 'fSplit';
+        }
+        if (sum(s.split) !== s.amount) {
+          s.error = 'The amounts must add up to ' + cash(s, s.amount) + '.';
+          return 'fSplit';
+        }
+        s.splitWith = s.splitWith.filter((n) => s.split[n]);
+        if (s.splitWith.length === 1) {
+          s.a = ac[s.splitWith[0]];
+          s.split = null;
         }
         return 'fSpend';
+      }
       case 'review':
         if (!s.amount || !s.date) {
           s.error = 'Enter a positive amount and choose a date.';
@@ -1729,8 +1926,10 @@ const fundViews = (() => {
         if (
           s.split &&
           (sum(s.split) !== s.amount || accounts(s).some((a, i) => s.split[i] > available(s, a)))
-        )
+        ) {
+          s.error = 'The payment total changed. Update the amounts below.';
           return 'fSplit';
+        }
         if (!receiving(s) && !s.split && s.amount > maxAmount(s)) {
           if (outgoing(s)) return s.amount > balance(s, f) ? 'fLow' : 'fLimited';
           s.error = 'Only ' + cash(s, maxAmount(s)) + ' is available. Change the amount or source.';
@@ -1742,16 +1941,21 @@ const fundViews = (() => {
         return actions[s.kind][3];
       case 'record':
         s.record = i;
+        s.recordBack = current === 'fSpending' ? current : '';
         return 'fRecord';
       case 'entry': {
         const [fundId, index] = v.split('-').map(Number);
         s.f = s.list[fundId];
         s.record = index;
+        s.recordBack = '';
         return 'fRecord';
       }
       case 'personHistory':
         s.contacts.person = f.rows[s.record || 0].person;
         return 'pHistory';
+      case 'spendPeriod':
+        s.spendPeriod = v;
+        return current;
       case 'period':
         s.period = v;
         return current;
@@ -1821,15 +2025,18 @@ const fundViews = (() => {
         }
         if (part) {
           s.split[Number(k.slice(4))] = value;
-          root.querySelector('.fSum').textContent = cash(s, sum(s.split));
+          root.querySelector('.fSplitStatus').innerHTML = splitStatus(s);
+          input.closest('.fSplit').classList.toggle('over', value > available(s, accounts(s)[Number(k.slice(4))]));
         } else if (k === 'notes' || k === 'name') s.draft[k] = value;
         else s[k] = value;
       };
     }
   }
 
+  const peopleState = (p) => state(p.noFunds ? 'fEmpty' : 'funds', p.base, demo.large);
+  const hasActive = (p) => active(peopleState(p)).length > 0;
   function peopleFunds(p) {
-    const s = state('funds', p.base, demo.large);
+    const s = peopleState(p);
     const a = accounts(s)[p.account];
     if (!a || !active(s).length) return null;
     return {
@@ -1896,5 +2103,5 @@ const fundViews = (() => {
     named,
     scene,
   };
-  return { has, view, route, bind, mark, peopleFunds, postPerson, entryLink, ui, workspace: state };
+  return { has, view, route, bind, mark, peopleFunds, hasActive, postPerson, entryLink, ui, workspace: state };
 })();

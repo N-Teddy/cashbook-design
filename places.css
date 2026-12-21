@@ -34,17 +34,6 @@
   margin-left: auto;
   color: var(--muted);
 }
-.plField.plCompact {
-  width: auto;
-  min-height: 34px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-}
-.plCompact > svg:last-child {
-  display: none;
-}
 .plTrail {
   gap: 4px;
 }

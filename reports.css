@@ -1,11 +1,12 @@
 /* Reports and review. The hero, dividers and medallions come from the shared .acRoot rules.
    Bar colours were checked for colour-blind separation in both modes; every bar also has its
    value written beside it, so colour never carries the number alone. */
-.rpRoot {
+.rpRoot,
+.fRoot {
   --rp-in: #0e8052;
   --rp-out: #d9952a;
 }
-.night .rpRoot {
+.night :is(.rpRoot, .fRoot) {
   --rp-in: #52b08a;
   --rp-out: #b0802c;
 }
@@ -74,10 +75,32 @@
   border-radius: 4px;
   background: var(--rp-in);
 }
-.rpBar.out i {
-  background: var(--rp-out);
+/* By account: a ring around the account's picture, split between money in and money out. */
+.rpRow > .rpRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
 }
-.rpRoot .rpMain small {
+.rpRing > svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+.rpRing > svg circle {
+  fill: none;
+  stroke: var(--rp-in);
+  stroke-width: 6;
+}
+.rpRing > svg .out {
+  stroke: var(--rp-out);
+}
+.rpRing .token {
+  width: 42px;
+  height: 42px;
+}
+.pRoot .rpMain small {
   font-size: 12px;
 }
 .rpDot {
@@ -150,7 +173,7 @@
   font-size: 12px;
   font-weight: 550;
 }
-.night .rpRoot .oIcon {
+.night :is(.rpRoot, .fRoot) .oIcon {
   background: color-mix(in srgb, var(--accent) 25%, #22362e);
   color: color-mix(in srgb, var(--accent) 35%, white);
 }

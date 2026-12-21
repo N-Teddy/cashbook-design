@@ -38,7 +38,7 @@ const collections = (() => {
     coArchived: 'Archived collections',
     coRestore: 'Restore collection',
     coDelete: 'Delete unused collection',
-    coBlocked: 'Deletion blocked',
+    coBlocked: 'Delete unavailable',
   };
   const focusScreens = {
     focusMode: 'Choose a focus',
@@ -248,7 +248,7 @@ const collections = (() => {
     const b = book(),
       archived = s.tab === 'Archived';
     const top = head(
-      archived ? 'Archived collections' : 'Collections',
+      archived ? 'Archived collections' : 'Collections' + helpDot('labels'),
       archived ? action(() => (s.tab = 'Active')) : s.back,
       archived
         ? ''
@@ -370,7 +370,7 @@ const collections = (() => {
     const current = b.focus;
     const managing = isFocus && current;
     return wrap(
-      head(label, back) +
+      head(label + (isFocus ? helpDot('focus') : ''), back) +
         (managing
           ? `<div class="coCurrent">${art(current)}${badge()}<h2>${esc(current.name)}</h2><small>${esc(b.duration)}</small>
       <div>${B('View collection', () => setDetail(s, current), 'link')}${B(
@@ -413,11 +413,9 @@ const collections = (() => {
     );
   }
 
-  const dateField = (label, key, value) =>
-    `<label class="field">${label}<input data-co="${key}" type="date" class="box" value="${value}"></label>`;
   function presetGrid(s) {
     return wrap(
-      head('New collection', jump(s, s.origin || 'collections')) +
+      flowHead('New <em>collection</em>', jump(s, s.origin || 'collections'), ['Cover', 'Details'], 1) +
         '<p>Start with an illustration or add your own cover.</p><div class="coPresets">' +
         presets
           .map((name, i) =>
@@ -466,7 +464,15 @@ const collections = (() => {
       } else commit(s);
     }
     return wrap(
-      head(s.edit ? 'Edit collection' : 'New collection', jump(s, s.edit ? 'coDetail' : 'coPresets')) +
+      (s.edit
+        ? head('Edit collection', jump(s, 'coDetail'))
+        : flowHead(
+            'New <em>collection</em>',
+            jump(s, 'coPresets'),
+            // Focus Mode adds one last step, its confirmation sheet.
+            s.auto ? ['Cover', 'Details', 'Focus'] : ['Cover', 'Details'],
+            s.modal.startsWith('focus') ? 3 : 2,
+          )) +
         btn(art(d) + '<span>' + icon('camera', 16) + 'Change cover</span>', modal(s, 'coCover'), 'plCover') +
         input('Collection name', 'name', 'e.g. Trip to Kribi') +
         input('Description · Optional', 'note', 'What are you tracking?') +
@@ -749,7 +755,6 @@ const collections = (() => {
   }
   function confirmStatus(s, id) {
     const c = s.c,
-      linked = rows(c).length,
       b = book();
     const choices = {
       coClose: [
@@ -766,13 +771,8 @@ const collections = (() => {
       coArchive: ['Archive', 'Hide this collection from new entries. You can restore it later.'],
       coRestore: ['Restore', 'This collection will return to ' + c.status + '.'],
       coDelete: ['Delete', 'This unused collection will be removed. This can’t be undone.'],
-      coBlocked: [
-        'Archive',
-        plural(linked) + ' still linked. Archive this collection to preserve its history.',
-      ],
     };
     const [verb, info, status] = choices[id],
-      blocked = id === 'coBlocked',
       danger = id === 'coDelete';
     const confirm = () => {
       if (active(c)) b.focus = null;
@@ -788,15 +788,18 @@ const collections = (() => {
       }
     };
     return (
-      smallIcon(danger ? 'bin' : blocked ? 'warn' : status ? 'folder' : 'archive', danger ? 'rose' : 'gold') +
+      smallIcon(danger ? 'bin' : status ? 'folder' : 'archive', danger ? 'rose' : 'gold') +
       '<h2>' +
-      (blocked ? 'Collection in use' : verb + ' ' + esc(c.name) + '?') +
+      verb +
+      ' ' +
+      esc(c.name) +
+      '?' +
       '</h2><p>' +
       info +
       (active(c) ? ' Focus Mode will end.' : '') +
       '</p>' +
       foot(
-        blocked && c.archived ? '' : B(verb + ' collection', confirm, danger ? 'primary pDanger' : 'primary'),
+        B(verb + ' collection', confirm, danger ? 'primary pDanger' : 'primary'),
         B('Go back', () => dismiss(s), 'link'),
       )
     );
@@ -864,8 +867,8 @@ const collections = (() => {
     if (id === 'coDates')
       return (
         '<h2>Collection dates</h2><p>These dates describe your event. You can still record late expenses.</p>' +
-        dateField('Start date', 'start', s.range.start) +
-        dateField('End date', 'end', s.range.end) +
+        dateField('Start date', 'data-co="start"', s.range.start, { kind: '' }) +
+        dateField('End date', 'data-co="end"', s.range.end, { kind: '' }) +
         error +
         foot(
           B('Apply dates', () => {
@@ -932,7 +935,7 @@ const collections = (() => {
         cancel
       );
     }
-    if (id === 'coMenu')
+    if (id === 'coMenu' || id === 'coBlocked')
       return (
         '<h2>' +
         esc(c.name) +
@@ -968,7 +971,13 @@ const collections = (() => {
           modal(s, c.archived ? 'coRestore' : 'coArchive'),
           'gold',
         ) +
-        opt('bin', 'Delete collection', '', modal(s, rows(c).length ? 'coBlocked' : 'coDelete'), 'rose') +
+        (rows(c).length
+          ? lockedRow(
+              'bin',
+              'Delete collection',
+              'Has ' + plural(rows(c).length) + (c.archived ? ', so it must be kept' : '. Archive it instead'),
+            )
+          : opt('bin', 'Delete collection', 'Never used, so it can be removed', modal(s, 'coDelete'), 'rose')) +
         cancel
       );
     if (id === 'coReassign')
@@ -1077,7 +1086,7 @@ const collections = (() => {
             ),
           )
           .join('') +
-        (s.duration === until[3] ? dateField('End focus on', 'deadline', s.deadline) : '') +
+        (s.duration === until[3] ? dateField('End focus on', 'data-co="deadline"', s.deadline, { kind: 'future' }) : '') +
         error +
         foot(
           B('Use duration', () => {

@@ -9,7 +9,8 @@ let current = Object.hasOwn(pages, initialScreen) ? initialScreen : 'daily',
   account = 1,
   fromSettings = false,
   stackIds = [],
-  shown = null;
+  shown = null,
+  inApp = false; // The last move came from inside the phone, not from the preview's own controls.
 let previewTheme = (() => {
   try {
     return localStorage.getItem('cashbook-preview-theme') === 'Dark' ? 'Dark' : 'Light';
@@ -58,6 +59,8 @@ function device(id) {
       ['shop', 'family'].includes(demo.base)
     )
       content = content.replaceAll('Personal', variants[demo.base].title);
+    if (id === 'settings' && ['shop', 'family'].includes(demo.base))
+      content = content.replace('for Personal', 'for ' + variants[demo.base].title);
     if (fromSettings && id === 'enable')
       content = content.replace('data-go="confirmbio"', 'data-go="protect"');
     if (['type', 'account', 'ready', 'home', 'another', 'resume'].includes(id) || id.startsWith('kind'))
@@ -182,6 +185,13 @@ function render() {
     const recent = main.querySelector('[data-id="recent"] .homeScroll');
     if (recent) recent.scrollTop = 9999;
   }
+  // The date screens are a form with its calendar open; in Preview it opens once, on arrival.
+  if (mode === 'gallery' || current !== shown)
+    for (const id of ['txDate', 'txMonth']) {
+      const control = main.querySelector(`[data-id="${id}"] [data-date]`);
+      if (control) openDate(control, { months: id === 'txMonth', live: mode === 'view' });
+    }
+  helpViews.after(current !== shown, inApp);
   shown = mode === 'view' ? current : null;
   resize();
   window.scrollTo(0, 0);
@@ -251,6 +261,7 @@ function resize() {
 }
 function go(to, inside = false) {
   if (!to) return;
+  inApp = inside;
   if (inside && tx.handle(to)) return;
   if (inside && to !== 'toggleTheme') collections.route(to);
   if (to !== 'toggleTheme') tx.navigate(to,inside);

@@ -68,8 +68,8 @@ const reportViews = (() => {
   }
 
   // One labelled bar: the value is always written out, the bar only compares.
-  const bar = (part, whole, cls = '') =>
-    `<i class="rpBar ${cls}"><i style="width:${whole ? (100 * part) / whole : 0}%"></i></i>`;
+  const bar = (part, whole) =>
+    `<i class="rpBar"><i style="width:${whole ? (100 * part) / whole : 0}%"></i></i>`;
   const row = (mark, name, value, bars, note) =>
     `<div class="rpRow">${mark}<span class="rpMain"><span><b>${name}</b><b>${value}</b></span>${bars}<small>${note}</small></span></div>`;
   const share = (x, whole) => plural(x.count, 'entry') + ' · ' + (whole ? Math.round((100 * x.amount) / whole) : 0) + '%';
@@ -77,14 +77,22 @@ const reportViews = (() => {
     `<i class="token" style="background:color-mix(in srgb,${color} 16%,var(--paper));color:${color}">${icon(ico, 20)}</i>`;
   const categoryRow = (r) => (x) =>
     row(organize.markItem(x.key, 20), esc(x.key.name), cash(x.amount), bar(x.amount, r.categories[0].amount), share(x, r.expense));
-  const accountRow = (r) => (x) => {
+  // Money in and money out as two arcs of one ring, starting at the top. A small side keeps a visible sliver.
+  function ring(mark, into, out) {
+    const both = into && out;
+    const share = both ? Math.max(5, Math.min(95, (100 * into) / (into + out))) : into ? 100 : 0;
+    const gap = both ? 2 : 0;
+    const arc = (cls, from, size) =>
+      size ? `<circle class="${cls}" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="${size - gap} 100" stroke-dashoffset="${-from - gap / 2}"/>` : '';
+    return `<span class="rpRing"><svg viewBox="0 0 64 64" aria-hidden="true">${arc('in', 0, share)}${arc('out', share, 100 - share)}</svg>${mark}</span>`;
+  }
+  const accountRow = (x) => {
     const a = book.list.find((a) => a.name === x.key);
-    const most = Math.max(...r.accounts.flatMap((y) => [y.in, y.out]));
     return row(
-      a ? accountStamp(a.icon, a.tint) : smallIcon('wallet', 'sky'),
+      ring(a ? accountStamp(a.icon, a.tint) : smallIcon('wallet', 'sky'), x.in, x.out),
       esc(x.key),
       (hide || x.in === x.out ? '' : x.in > x.out ? '+' : '−') + cash(Math.abs(x.in - x.out)),
-      bar(x.in, most) + bar(x.out, most, 'out'),
+      '',
       `<i class="rpDot"></i>In ${cash(x.in)}<i class="rpDot out"></i>Out ${cash(x.out)}`,
     );
   };
@@ -129,7 +137,7 @@ const reportViews = (() => {
               'oIntro rpInvite',
             )) +
         part('Where it went', 'rpCategories', r.categories, categoryRow(r), 4) +
-        part('By account', 'rpAccounts', r.accounts, accountRow(r)) +
+        part('By account', 'rpAccounts', r.accounts, accountRow) +
         part('By place', 'rpPlaces', r.places, placeRow(r)) +
         part('By tag', 'rpTags', r.tags, tagRow(r)),
     );
@@ -137,7 +145,7 @@ const reportViews = (() => {
   function breakdown(s, r, id) {
     const [title, list, each, lead] = {
       rpCategories: ['Spending by category', r.categories, categoryRow(r), cash(r.expense) + ' spent'],
-      rpAccounts: ['By account', r.accounts, accountRow(r), plural(r.accounts.length, 'account') + ' used'],
+      rpAccounts: ['By account', r.accounts, accountRow, plural(r.accounts.length, 'account') + ' used'],
       rpPlaces: ['By place', r.places, placeRow(r), plural(r.places.length, 'place') + ' visited'],
       rpTags: ['By tag', r.tags, tagRow(r), plural(r.tags.length, 'tag') + ' used'],
     }[id];
@@ -213,5 +221,5 @@ const reportViews = (() => {
     if (key === 'hide') demo.hidden = !demo.hidden;
     return current === 'rpPeriod' ? 'reports' : current;
   }
-  return { has, view, route };
+  return { has, view, route, row, bar };
 })();

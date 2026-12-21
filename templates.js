@@ -13,6 +13,7 @@ const templates = (() => {
     tpIncome: 'Income template',
     tpGift: 'Gift template',
     tpTransfer: 'Transfer template',
+    tpOpen: 'Expense template · Any account',
     tpAmount: 'Default or variable amount',
     tpAccount: 'Default account',
     tpFund: 'Choose a fund',
@@ -140,7 +141,10 @@ const templates = (() => {
           ];
     if (list.length) {
       list[1].meta.place = lib.places.find((p) => p.name === 'La Terrasse');
+      list[0].meta.tags = tx.labels(null, 'Business').tags;
+      list[1].meta.tags = tx.labels(null, 'Weekend').tags;
       list[2].meta.tags = tx.labels(null, 'Family').tags;
+      list[7].meta.tags = tx.labels(null, 'Family').tags;
     }
     return (lib.templateStore = { list, book, contacts });
   }
@@ -177,7 +181,7 @@ const templates = (() => {
       .list.filter((t) => active(t) && (t.uses.length || t.favorite))
       .sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.uses.length - a.uses.length)
       .slice(0, 3);
-  const description = (t) => label(t) + ' · ' + (t.account ? esc(t.account.name) : 'Choose account');
+  const description = (t) => label(t) + ' · ' + (t.account ? esc(t.account.name) : 'Any account');
   const title = (t) =>
     `<div class="tpTitle">${mark(t, 23)}<span>${esc(t.name)}<small>${description(t)}</small></span></div>`;
   // A template is a pre-filled slip: tinted stub with its picture, perforated from the details.
@@ -190,6 +194,11 @@ const templates = (() => {
   // The jade card that heads a template's own screens.
   const hero = (t, sub = description(t)) =>
     `<div class="acctHero ready tpHero">${mark(t, 26)}<span><span class="aName">${esc(t.name) || 'New template'}</span><small>${sub}</small></span><div><small>Amount</small>${ask(t)}</div></div>`;
+  const finds = (t, q) =>
+    [t.name, t.meta.category?.name, ...t.meta.tags.map((x) => x.name)]
+      .join('\n')
+      .toLowerCase()
+      .includes(q.trim().replace(/^#/, '').toLowerCase());
   function item(s, t, compact = false) {
     const menu = () => {
       s.t = t;
@@ -199,7 +208,7 @@ const templates = (() => {
       return `<div class="tpItem">${B(mark(t, 19) + '<span>' + esc(t.name) + '<small>' + description(t) + '</small></span><b>' + amountText(t) + '</b>', () => (t.archived ? detail(s, t) : use(s, t)), 'tpMain')}</div>`;
     return `<div class="tpSlip">${B(
       stub(t) +
-        `<span class="acMain"><span class="aTop"><span class="aName">${esc(t.name)}</span>${t.favorite ? star(true) : ''}</span><small>${description(t)}</small><span class="aFoot">${ask(t)}<small>${t.uses.length ? 'Used ' + t.uses.length + '×' : 'Not used yet'}</small></span></span>`,
+        `<span class="acMain"><span class="aTop"><span class="aName">${esc(t.name)}</span>${t.favorite ? star(true) : ''}</span><small>${description(t)}</small>${tx.trail({ meta: { tags: t.meta.tags } })}<span class="aFoot">${ask(t)}<small>${t.uses.length ? 'Used ' + t.uses.length + '×' : 'Not used yet'}</small></span></span>`,
       () => (t.archived ? detail(s, t) : use(s, t)),
       'tpGo',
     )}${round('dotsMore', 'Options for ' + esc(t.name), action(menu))}</div>`;
@@ -256,7 +265,7 @@ const templates = (() => {
       );
     const controls = archived
       ? ''
-      : (picker || filtered ? search('Search templates', s.q) : '') +
+      : (picker || filtered ? search('Name, category or tag', s.q) : '') +
         (s.entry ? '' : chips(['All', ...types], s.type, (v) => (s.type = v)));
     const items = source.filter(
       (t) =>
@@ -265,7 +274,8 @@ const templates = (() => {
           (!s.favorite || t.favorite) &&
           (!s.account || s.account === t.account) &&
           (!s.category || s.category === t.meta.category) &&
-          t.name.toLowerCase().includes(s.q.trim().toLowerCase())),
+          (!s.tag || t.meta.tags.includes(s.tag)) &&
+          finds(t, s.q)),
     );
     if (s.sort === 'Name') items.sort((a, b) => a.name.localeCompare(b.name));
     if (s.sort === 'Most used') items.sort((a, b) => b.uses.length - a.uses.length);
@@ -280,7 +290,7 @@ const templates = (() => {
         favorites
           .map((t) =>
             B(
-              `<div>${mark(t, 21)}${star(true)}</div><span>${esc(t.name)}</span><b>${amountText(t)}</b><small>${esc(t.account?.name || 'Choose account')}</small>`,
+              `<div>${mark(t, 21)}${star(true)}</div><span>${esc(t.name)}</span><b>${amountText(t)}</b><small>${esc(t.account?.name || 'Any account')}</small>`,
               () => use(s, t),
               'tpCard',
             ),
@@ -289,12 +299,12 @@ const templates = (() => {
         '</div>'
       : '';
     const reset = () =>
-      Object.assign(s, { favorite: false, account: null, category: null, type: 'All', q: '' });
+      Object.assign(s, { favorite: false, account: null, category: null, tag: null, type: 'All', q: '' });
     const filters =
-      !archived && (s.favorite || s.account || s.category)
+      !archived && (s.favorite || s.account || s.category || s.tag)
         ? B(
             esc(
-              [s.favorite ? 'Favorites' : '', s.account?.name, s.category?.name].filter(Boolean).join(' · '),
+              [s.favorite ? 'Favorites' : '', s.account?.name, s.category?.name, s.tag && '#' + s.tag.name].filter(Boolean).join(' · '),
             ) + icon('close', 15),
             reset,
             'plChip',
@@ -340,13 +350,13 @@ const templates = (() => {
   function tab(s) {
     const exit = s.exit ? action(close) : 'quickAdd';
     const items = store().list.filter(
-      (t) => active(t) && t.name.toLowerCase().includes(s.q.trim().toLowerCase()),
+      (t) => active(t) && finds(t, s.q),
     );
     const content =
       '<div class="tpChooser tpTab"><h2>Add a transaction</h2><div class="oSegment">' +
       btn('New transaction', exit, '') +
       '<button class="selected" aria-pressed="true">Templates</button></div>' +
-      search('Search templates', s.q) +
+      search('Name, category or tag', s.q) +
       (items.length
         ? box(items.map((t) => item(s, t, true)).join(''))
         : blank('list', 'No templates here', 'Try another name or create a template.')) +
@@ -538,7 +548,8 @@ const templates = (() => {
   function fields(s, setup) {
     const d = s.d,
       transfer = d.type === 'Transfer',
-      gift = d.type === 'Gift';
+      gift = d.type === 'Gift',
+      optional = setup ? ' · Optional' : ''; // Only the name is required; what is left empty is asked when recording.
     const choose = (name, key, mark, text, sub = '') =>
       choice(
         name,
@@ -552,7 +563,7 @@ const templates = (() => {
       );
     const amountField = setup
       ? choose(
-          'Amount',
+          'Amount' + optional,
           'tpAmount',
           smallIcon('coin', 'gold'),
           d.amount ? cash(d.amount) : 'Enter amount each time',
@@ -584,19 +595,21 @@ const templates = (() => {
       : '';
     const person = gift
       ? choose(
-          d.received ? 'From' : 'To',
+          (d.received ? 'From' : 'To') + optional,
           'person',
           d.person ? people.avatar(d.person) : smallIcon('user', 'mint'),
           esc(d.person?.name || (setup ? 'Ask me each time' : 'Choose a person')),
         )
       : '';
     const from = accountChoice(
-      incoming(d) ? 'Receive in' : transfer ? 'From account' : 'Pay from',
+      (incoming(d) ? 'Receive in' : transfer ? 'From account' : 'Pay from') + optional,
       'account',
     );
     const funding = transfer
-      ? accountChoice('To account', 'to')
-      : choose(
+      ? accountChoice('To account' + optional, 'to')
+      : !fundViews.hasActive(tx.context())
+        ? `<div class="field">Fund · Optional${lockedRow('coin', 'Unallocated', 'No active fund yet')}</div>`
+        : choose(
           'Fund · Optional',
           'fund',
           d.fund ? fundViews.mark(d.fund) : smallIcon('coin', 'mint'),
@@ -626,7 +639,7 @@ const templates = (() => {
         false,
         false,
         behavior,
-        (setup ? '' : tx.inputRow('calendar', `data-f="date" type="date" aria-label="Date" value="${esc(d.date)}"`)) +
+        (setup ? '' : dateRow('data-f="date"', d.date)) +
           tx.inputRow('edit', `data-f="note" aria-label="Note" placeholder="Add a note" maxlength="70" value="${esc(d.note)}"`),
       )
     );
@@ -646,8 +659,10 @@ const templates = (() => {
       else show(s, s.returnTo || 'list');
     });
     return wrap(
-      head(heading, backTo) +
-        hero(d, setup ? label(d) + ' template' : description(d)) +
+      (setup && s.task === 'new'
+        ? flowHead(d.type + ' <em>template</em>', backTo, ['Type', 'Details'], 2)
+        : head(heading, backTo)) +
+        hero(d, setup ? label(d) + ' template' : d.account ? description(d) : label(d)) +
         (setup ? field('Template name', 'name', d.name, 'e.g. Morning transport') : '') +
         (s.task === 'from' && setup
           ? '<small>Choose which details to reuse. The original transaction stays unchanged.</small>'
@@ -830,13 +845,16 @@ const templates = (() => {
   function picker(s) {
     const d = s.d,
       key = s.modal;
-    const selecting = key === 'category' || key === 'filterAccount';
+    const selecting = { category: 'category', filterAccount: 'account', filterTag: 'tag' }[key];
     const category = key === 'category',
+      tag = key === 'filterTag',
       person = key === 'person',
       fund = key === 'fund',
       collection = key === 'tpSpecific';
     const list = category
       ? tx.library().categories.filter(active)
+      : tag
+        ? tx.library().tags.filter(active)
       : person
         ? store().contacts.filter(active)
         : fund
@@ -847,7 +865,7 @@ const templates = (() => {
     const options = list.filter((x) => x.name.toLowerCase().includes((s.query || '').trim().toLowerCase()));
     const choose = (x) => {
       if (selecting) {
-        s[category ? 'category' : 'account'] = x;
+        s[selecting] = x;
         s.modal = 'tpFilters';
       } else {
         if (collection) {
@@ -861,7 +879,7 @@ const templates = (() => {
       s.query = '';
     };
     const thumb = (x) =>
-      category
+      category || tag
         ? organize.markItem(x)
         : person
           ? people.avatar(x)
@@ -871,14 +889,14 @@ const templates = (() => {
               ? smallIcon('folder', 'lilac')
               : stamp(x);
     const selected = selecting
-      ? category
-        ? s.category
-        : s.account
+      ? s[selecting]
       : collection
         ? d.meta.collection
         : d[key];
     const heading = category
       ? 'Choose category'
+      : tag
+        ? 'Choose tag'
       : person
         ? 'Choose person'
         : fund
@@ -893,7 +911,7 @@ const templates = (() => {
       s.modal = selecting ? 'tpFilters' : collection ? 'tpFocus' : '';
     });
     const unset = selecting
-      ? 'All ' + (category ? 'categories' : 'accounts')
+      ? 'All ' + (category ? 'categories' : tag ? 'tags' : 'accounts')
       : fund
         ? 'Unallocated'
         : s.screen === 'form' && !collection
@@ -908,18 +926,31 @@ const templates = (() => {
             : ''
           : category
             ? x.purpose
+            : tag
+              ? ''
             : collection
               ? 'Active'
               : cash(x.balance) + ' balance';
+    // While recording (not when setting a default), money can only leave what holds some.
+    const spending = s.screen !== 'form' && !selecting && d && !incoming(d);
+    const why = (x) =>
+      !spending
+        ? ''
+        : key === 'account' && x.balance <= 0 && x.type !== 5
+          ? noMoney
+          : fund && d.account && !(d.account.parts[x.id] > 0)
+            ? 'No money in ' + esc(d.account.name)
+            : '';
+    const noFree = spending && fund && d.account && available({ ...d, fund: null }) <= 0;
     return wrap(
       head(heading, backAction) +
         search('Search', s.query) +
         (unset
           ? box(
-              row(
+              noFree ? lockedRow('wallet', unset, 'No unallocated money') : row(
                 smallIcon(fund ? 'wallet' : 'list', 'mint'),
                 unset,
-                '',
+                unset === 'Ask me each time' ? 'You choose when you record' : '',
                 action(() => choose(null)),
                 !selected ? icon('check', 18) : '',
               ),
@@ -930,7 +961,7 @@ const templates = (() => {
           ? box(
               options
                 .map((x) =>
-                  row(
+                  why(x) ? blockedRow(thumb(x), esc(x.name), why(x)) : row(
                     thumb(x),
                     esc(x.name),
                     sub(x),
@@ -961,6 +992,7 @@ const templates = (() => {
         toggle('Favorites only', 'Show starred templates', s.favorite, () => (s.favorite = !s.favorite)) +
         opt('wallet', 'Account', esc(s.account?.name || 'All accounts'), overlay(s, 'filterAccount')) +
         opt('grid', 'Category', esc(s.category?.name || 'All categories'), overlay(s, 'category'), 'sky') +
+        opt('hashtag', 'Tag', esc(s.tag?.name || 'All tags'), overlay(s, 'filterTag'), 'gold') +
         foot(
           B('Show templates', () => dismiss(s)),
           B(
@@ -970,6 +1002,7 @@ const templates = (() => {
                 sort: 'Recent',
                 account: null,
                 category: null,
+                tag: null,
                 favorite: false,
                 type: 'All',
                 modal: '',
@@ -1119,7 +1152,12 @@ const templates = (() => {
     const icons = ['outgoing', 'incoming', 'gift', 'swap'];
     const ideasOnly = s.screen === 'ideas';
     return wrap(
-      head(ideasOnly ? 'Suggested templates' : 'New template', goTo(s, ideasOnly ? 'new' : 'list')) +
+      flowHead(
+        ideasOnly ? 'Suggested <em>templates</em>' : 'New <em>template</em>',
+        goTo(s, ideasOnly ? 'new' : 'list'),
+        ['Type', 'Details'],
+        1,
+      ) +
         (ideasOnly
           ? '<p>Pick a starting point. You can change every detail before saving.</p>'
           : '<p>What kind of entry do you repeat?</p>' +
@@ -1141,7 +1179,7 @@ const templates = (() => {
   function draw(s) {
     formState = s;
     const page = () => {
-      if (['account', 'to', 'person', 'fund', 'tpSpecific', 'filterAccount', 'category'].includes(s.modal))
+      if (['account', 'to', 'person', 'fund', 'tpSpecific', 'filterAccount', 'filterTag', 'category'].includes(s.modal))
         return picker(s);
       const main = () => {
         switch (s.screen) {
@@ -1298,6 +1336,7 @@ const templates = (() => {
       tpIncome: salary,
       tpGift: gift,
       tpTransfer: transfer,
+      tpOpen: internet,
       tpAmount: ride,
       tpAccount: coffee,
       tpFund: rent,

@@ -1557,3 +1557,15 @@ small {
   width: 38px;
   height: 38px;
 }
+
+.flowHead {
+  margin-bottom: 20px;
+  padding-top: 3px;
+}
+.pRoot .flowHead h1 {
+  font-size: 32px;
+  letter-spacing: -1.42px;
+}
+.flowHead:has(+ p) {
+  margin-bottom: 0;
+}

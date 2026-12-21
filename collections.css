@@ -15,9 +15,6 @@
   flex-wrap: nowrap;
   gap: 7px;
 }
-.coRoot .pHead + .pChips button {
-  flex: 1;
-}
 .coCard,
 .coHero,
 .coCurrent,
