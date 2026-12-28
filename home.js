@@ -287,7 +287,7 @@ function sidePanel(id, state) {
       section(tr('Other profiles', 'Autres profils')) +
       alternatives.join('') +
       btn(icon('plus', 20) + tr('Create a profile', 'Créer un profil'), 'profile', 'outline') +
-      link(tr('Manage profiles', 'Gérer les profils'), 'settings')
+      link(tr('Manage profiles', 'Gérer les profils'), 'stProfiles')
     );
   }
   return (
@@ -310,7 +310,7 @@ function sidePanel(id, state) {
     ) +
     section(tr('General', 'Général')) +
     (business ? choice('lock', tr('Lock profile', 'Verrouiller le profil'), 'unlock', '') : '') +
-    choice('gear', tr('Settings', 'Paramètres'), 'settings') +
+    choice('gear', tr('Settings', 'Paramètres'), 'stHub') +
     choice('help', tr('Help & support', 'Aide et support'), 'help') +
     choice('idea', tr('Suggestions & improvements', 'Suggestions et améliorations'), 'feedback') +
     `<div class="exit">${choice('out', tr('Sign out', 'Se déconnecter'), 'signout', '')}</div>`
@@ -335,7 +335,7 @@ function popup(id) {
           ['user', 'Lend money', 'lilac'],
           ['people', 'Borrow money', 'stone'],
         ]
-          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ({incoming:'txIncome',outgoing:'txExpense',swap:'aTransfer',coin:'fDeposit'})[ico] || '', 'shortcut'))
+          .map(([ico, label, tint]) => btn(smallIcon(ico, tint) + label, ({incoming:'txIncome',outgoing:'txExpense',swap:'aTransfer',coin:'fDeposit',user:'pLendTo',people:'pBorrowFrom'})[ico], 'shortcut'))
           .join('')}</div>`)
   }</div>`;
 }

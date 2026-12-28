@@ -997,3 +997,27 @@ body.night .phone .pRoot .pOption.locked {
   color: inherit;
   font-size: 13px;
 }
+
+/* Lend or borrow from the + button: the sheet lists people over whatever screen was open. */
+.pwOver {
+  display: contents;
+}
+.pwHead {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.pwList .pOption {
+  min-height: 66px;
+}
+/* The dark theme fills option rows unless they sit directly in the sheet; these sit in its list. */
+body.night .phone .pRoot .pTray .pPicker .pOption {
+  background-color: transparent;
+}
+.pwList .pBox {
+  margin-top: 8px;
+}
+.pwNone {
+  margin: 30px 0 12px;
+  color: var(--muted);
+  text-align: center;
+}

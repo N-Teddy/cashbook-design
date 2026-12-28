@@ -59,6 +59,21 @@ const people = (() => {
   };
   group('People');
   for (const [id, label] of Object.entries(screens)) page(id, label, '', 'app');
+  // Lending or borrowing from the + button: the sheet goes on to ask who it is with.
+  const starts = {
+    pLendTo: 'Lend money · Choose a person',
+    pBorrowFrom: 'Borrow money · Choose a person',
+    pWhoMany: 'Choose a person · Long list',
+    pWhoNone: 'Choose a person · Name not found',
+    pWhoNew: 'Choose a person · New person',
+    pWhoFirst: 'Lend money · No one yet',
+    pWhoCreate: 'New person · Then the loan',
+    pWhoForm: 'Lend money · Person chosen',
+    pWhoDone: 'Entry saved · From the + button',
+  };
+  group('Lend & borrow');
+  for (const [id, label] of Object.entries(starts)) page(id, label, '', 'app');
+  Object.assign(screens, starts);
   const has = (id) => Object.hasOwn(screens, id);
   const escape = (value) =>
     String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -108,6 +123,7 @@ const people = (() => {
         ['Repayment', 20000, '9 Dec', 'Cash'],
         ['You lent', -20000, '4 Dec', 'Cash'],
       ];
+    if (['pLendTo', 'pBorrowFrom', 'pWhoNew', 'pWhoForm', 'pWhoDone'].includes(id)) list.length = 4;
     if (id === 'pNew' || id === 'pClear') {
       list.length = id === 'pNew' ? 3 : 5;
       for (const p of list) {
@@ -135,6 +151,7 @@ const people = (() => {
     const type =
       {
         pBorrow: 'Borrow',
+        pBorrowFrom: 'Borrow',
         pFundIn: 'Borrow',
         pRepay: 'Repay',
         pGift: 'Gift',
@@ -149,9 +166,13 @@ const people = (() => {
       list[0].net -= 15000;
       list[0].history.unshift(['Repayment', 15000, '17 Dec', 'MTN MoMo']);
     }
+    if (id === 'pWhoDone') {
+      list[0].net += 15000;
+      list[0].history.unshift(['You lent', -15000, '17 Dec', 'MTN MoMo']);
+    }
     return {
       fund: ['pFundReview', 'pFundLow'].includes(id) ? 0 : undefined,
-      list: id === 'pEmpty' || base === 'home' ? [] : list,
+      list: id === 'pEmpty' || id === 'pWhoFirst' || base === 'home' ? [] : list,
       person: list[index],
       type,
       meta: type === 'Gift' ? tx.labels('Gifts', 'Family') : tx.labels(null, 'School fees'),
@@ -159,7 +180,7 @@ const people = (() => {
       manyAccounts: id === 'pMany',
       noFunds: id === 'pNoFund',
       filter: 'All',
-      query: id === 'pSearch' ? 'Friend' : '',
+      query: id === 'pSearch' ? 'Friend' : id === 'pWhoNone' ? 'Kev' : '',
       selections: [],
       account: 0,
       day: '2026-12-17',
@@ -169,11 +190,13 @@ const people = (() => {
           ? { ...list[0] }
           : id === 'pPhoto'
             ? { ...contacts[1] }
-            : { name: '', net: 0, history: [] },
+            : { name: id === 'pWhoCreate' ? 'Kevin Abena' : '', net: 0, history: [] },
       editing: id === 'pEdit',
       zoom: 1,
       overlay: '',
       queue: [],
+      // Set while a loan started from the + button is being recorded: where it began, and what was under the sheet.
+      plus: Object.hasOwn(starts, id) ? { from: '' } : null,
     };
   }
 
@@ -339,8 +362,59 @@ const people = (() => {
   }
   const input = (label, key, val, placeholder, type = 'text') =>
     `<label class="field">${label}<input type="${type}" data-field="${key}" class="box" value="${escape(val || '')}" placeholder="${placeholder}"></label>`;
+  // From the + button. The sheet lists people over whatever was open; with no one yet, it asks to add someone.
+  const whoFor = (s) => (s.type === 'Borrow' ? 'pBorrowFrom' : 'pLendTo');
+  const everyone = (s) => s.list.filter((p) => !p.archived);
+  function whoRows(s) {
+    const q = s.query.trim();
+    const found = everyone(s).filter((p) => [p.name, p.relation].join(' ').toLowerCase().includes(q.toLowerCase()));
+    return (
+      (q
+        ? option('addFriend', `Add “${escape(q)}”`, 'As a new person', 'whoType')
+        : option('addFriend', 'New person', 'Someone who is not in this list', 'pWhoNew')) +
+      (found.length
+        ? `<div class="pBox">${found.map((p) => btn(identity(p) + personStatus(s, p), 'who:' + s.list.indexOf(p), 'pRow')).join('')}</div>`
+        : `<p class="pwNone">No one in People is called “${escape(q)}”.</p>`)
+    );
+  }
+  function who(s, id) {
+    const borrow = s.type === 'Borrow',
+      leave = s.plus.from || goHome;
+    const add =
+      option('address', 'Choose from contacts', 'Only the people you pick are added', 'pContacts') +
+      option('edit', 'Add manually', 'Type their name yourself', 'manual', 'gold');
+    const top = (back, label, title, sub) =>
+      `<div class="pPickerHead pwHead">${round('back', label, back)}<div><h2>${title}</h2><small>${sub}</small></div></div>`;
+    const long = everyone(s).length > 5;
+    const tray =
+      id === 'pWhoFirst'
+        ? `<div class="pArt">${[3, 0, 2].map((face) => avatar({ face })).join('')}${spark()}</div><h2>Add the person first</h2>
+      <p>No one is in People yet. ${borrow ? 'What you borrow is recorded with a person, so CashBook can keep track of what you owe them.' : 'A loan is recorded with a person, so CashBook can keep track of what they owe you.'}</p>` +
+          add +
+          link('Not now', leave)
+        : id === 'pWhoNew'
+          ? `<div class="pPicker">${top(whoFor(s), 'Back to the list', 'New person', borrow ? 'Then record what you borrow' : 'Then record the loan')}${add}</div>`
+          : `<div class="pPicker ${long ? 'pExpanded' : ''}">${top('quickAdd', 'Back to transaction types', borrow ? 'Borrow from' : 'Lend to', types[s.type][2])}${long ? search(s.query, 'Search people') : ''}<div class="pAccountList pwList">${whoRows(s)}</div></div>`;
+    // Under the sheet: the screen the + was tapped on, or Home when the tile is shown on its own.
+    const ground = s.plus.ground || `<div class="surface" inert>${homeSurface(s.app)}</div>`;
+    return `${ground}<div class="pRoot acRoot ppRoot pwOver"><button class="scrim" aria-label="Dismiss" data-go="${leave}"></button><div class="tray pTray"><i></i>${tray}</div></div>`;
+  }
+  // A loan asked for from the + sheet: keep what was under the sheet, then ask who it is with.
+  function startLoan(s, to, from) {
+    const under = main.querySelector('.phone .body')?.cloneNode(true);
+    under?.querySelectorAll('.scrim, .tray').forEach((el) => el.remove());
+    for (const el of under?.children || []) el.inert = true;
+    Object.assign(s, {
+      type: to === 'pBorrowFrom' ? 'Borrow' : 'Lend',
+      query: '',
+      overlay: '',
+      error: '',
+      plus: { from, ground: under?.innerHTML || '' },
+    });
+    return everyone(s).length ? to : 'pWhoFirst';
+  }
   function addView(s, id) {
-    const back = fromList(s);
+    const back = s.plus ? whoFor(s) : fromList(s);
     if (id === 'pSource')
       return sheet(
         overview(s, back),
@@ -359,7 +433,7 @@ const people = (() => {
       );
     if (id === 'pContacts')
       return wrap(
-        flowHead('Choose <em>contacts</em>', 'pAccess', ['Choose', 'Review'], 1) +
+        flowHead('Choose <em>contacts</em>', s.plus ? back : 'pAccess', ['Choose', 'Review'], 1) +
           search('', 'Search contacts') +
           `<div class="pBox pResults">${contactRows(s)}</div>`,
         foot(btn('Review selection', 'importPeople')),
@@ -382,10 +456,13 @@ const people = (() => {
       ${input('Full name', 'name', f.name, 'Enter their name')}
       ${input('Phone number · Optional', 'phone', f.phone, '+237 6XX XXX XXX', 'tel')}
       ${input('Relationship · Optional', 'relation', f.relation, 'Friend, family, colleague…')}
-      ${input('Notes · Optional', 'note', f.note, 'Add a note')}</div>`,
+      ${input('Notes · Optional', 'note', f.note, 'Add a note')}</div>` +
+        (s.plus && !s.queue.length
+          ? `<div class="pNotice">${icon('ledger', 18)}<span>Next, the amount you ${s.type === 'Borrow' ? 'borrow from' : 'lend'} them.</span></div>`
+          : ''),
       foot(
         btn(
-          s.editing ? 'Save changes' : s.queue.length ? 'Save and review next' : 'Save person',
+          s.editing ? 'Save changes' : s.queue.length ? 'Save and review next' : s.plus ? 'Save and continue' : 'Save person',
           'savePerson',
         ),
       ),
@@ -623,7 +700,7 @@ const people = (() => {
         ? 'You need an active default account to record a write-off. No money will move.'
         : s.error;
     return wrap(
-      head(title + (write ? helpDot('writeoff') : ''), focusId(p)) +
+      head(title + (write ? helpDot('writeoff') : ''), s.plus ? whoFor(s) : focusId(p)) +
         identity(p) +
         toggle +
         info +
@@ -696,7 +773,9 @@ const people = (() => {
           ? '<p>This reduces the outstanding debt without changing any account balance.</p>'
           : ''),
       done
-        ? foot(btn('Back to ' + first(p), focusId(p)), link('All people', 'people'))
+        ? s.plus
+          ? foot(btn('Done', s.plus.from || goHome), link('View ' + first(p), focusId(p)))
+          : foot(btn('Back to ' + first(p), focusId(p)), link('All people', 'people'))
         : foot(btn(write ? 'Confirm write-off' : 'Save entry', 'postEntry'), link('Edit entry', 'p' + t)),
     );
   }
@@ -771,7 +850,7 @@ const people = (() => {
   let live;
   function view(id, state) {
     const s = mode === 'gallery' ? sample(id) : (live ??= sample(id, state.base));
-    Object.assign(s, { base: state.base, unit: state.unit, hidden: state.hidden });
+    Object.assign(s, { base: state.base, unit: state.unit, hidden: state.hidden, app: state });
     if (id === 'pFundHistory') {
       if (mode === 'gallery') s.person.history.unshift(['Deposit', 20000, '17 Dec', 'MTN MoMo · Emergency']);
       else fundViews.peopleFunds(s);
@@ -781,6 +860,9 @@ const people = (() => {
       s.error =
         'Emergency has 50,000 ' + s.unit + ' in this account. Choose another source or lower the amount.';
     }
+    // Three tiles show screens that already exist, as they are when the loan started from the + button.
+    id = { pWhoCreate: 'pCreate', pWhoForm: 'pLend', pWhoDone: 'pSuccess' }[id] || id;
+    if (Object.hasOwn(starts, id)) return who(s, id);
     let content;
     if (s.overlay === 'quick')
       content =
@@ -809,17 +891,38 @@ const people = (() => {
       live = null;
       return to;
     }
+    const asks = to === 'pLendTo' || to === 'pBorrowFrom';
     if (!has(current)) {
-      if (to === 'people') {
-        if (!live || live.base !== demo.base) live = sample(to, demo.base);
-        return fromList(live);
+      if (live && !asks) live.plus = null;
+      if (to === 'people' || asks) {
+        if (!live || live.base !== demo.base) live = sample('people', demo.base);
+        return asks ? startLoan(live, to, current === 'quickAdd' ? '' : current) : fromList(live);
       }
       return to;
     }
     const s = live,
       p = s.person;
+    if (asks && (s.overlay === 'quick' || !s.plus)) return startLoan(s, to, 'people');
     s.overlay = '';
     s.error = '';
+    if (s.plus) {
+      const from = s.plus.from;
+      // Leaving the loan: the sheet was dismissed, the entry is done, or the person's page was opened.
+      if (to === (from || goHome) || to === 'people' || ['pOwed', 'pOwing', 'pSettled'].includes(to)) s.plus = null;
+      else if (to === 'quickAdd') {
+        // Back from the list of people to the kinds of entry.
+        s.plus = null;
+        if (from !== 'people') return to;
+        s.overlay = 'quick';
+        return fromList(s);
+      } else if (asks) {
+        s.query = '';
+        return everyone(s).length ? to : 'pWhoFirst';
+      } else if (to.startsWith('who:')) {
+        s.person = s.list[Number(to.slice(4))];
+        to = 'p' + s.type; // the new entry is set up further down
+      }
+    }
     if (to === 'quickAdd') {
       s.overlay = 'quick';
       return current;
@@ -837,8 +940,9 @@ const people = (() => {
       s.person = s.list[Number(to.slice(7))];
       return focusId(s.person);
     }
-    if (to === 'pContacts' && current === 'pAccess') s.selections = [];
-    if (to === 'manual' || to === 'importPeople' || (to === 'pEdit' && current !== 'pPhoto')) {
+    if (to === 'pContacts' && ['pAccess', 'pWhoFirst', 'pWhoNew'].includes(current)) s.selections = [];
+    // whoType: the name typed in the list's search becomes the new person's name.
+    if (['manual', 'whoType', 'importPeople'].includes(to) || (to === 'pEdit' && current !== 'pPhoto')) {
       s.editing = to === 'pEdit';
       s.importing = to === 'importPeople';
       s.queue = s.importing ? [...s.selections] : [];
@@ -846,7 +950,7 @@ const people = (() => {
         ? { ...p }
         : s.importing
           ? { ...s.queue.shift() }
-          : { name: '', history: [], net: 0 };
+          : { name: to === 'whoType' ? s.query.trim() : '', history: [], net: 0 };
       return s.editing ? 'pEdit' : 'pCreate';
     }
     if (to === 'pPhoto') {
@@ -877,7 +981,11 @@ const people = (() => {
       }
       s.query = '';
       s.filter = 'All';
-      return s.editing ? focusId(s.person) : fromList(s);
+      if (s.editing) return focusId(s.person);
+      if (!s.plus) return fromList(s);
+      // From the + button: several contacts added go back to the list, one goes straight on to the loan.
+      if (s.importing && s.selections.length > 1) return whoFor(s);
+      to = 'p' + s.type;
     }
     if (to === 'pArchive' || to === 'pDelete') {
       if (p.net) return 'pDebt';
@@ -994,6 +1102,17 @@ const people = (() => {
     const s = live;
     const find = (sel) => phone.querySelector('.pScreen ' + sel);
     if (s.overlay) return;
+    const names = phone.querySelector('.pwList');
+    if (names) {
+      const box = phone.querySelector('.pTray input[type=search]');
+      if (box)
+        box.oninput = () => {
+          s.query = box.value;
+          names.innerHTML = whoRows(s);
+          names.scrollTop = 0;
+        };
+      return;
+    }
     if (pickerIds.includes(current)) {
       const search = phone.querySelector('.pPicker input');
       if (search)

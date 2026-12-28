@@ -1,0 +1,150 @@
+/* Loading states: bars and discs stand where the awaited content will land. */
+.ld .ldBar {
+  --o: 0.15;
+  display: inline-block;
+  width: calc(var(--w) * 0.5em);
+  max-width: 100%;
+  height: clamp(7px, 0.62em, 15px);
+  border-radius: 99px;
+  /* The text colour of the spot it stands in: dark on paper, light on the green cards. */
+  background: currentColor;
+  opacity: var(--o);
+  vertical-align: middle;
+}
+.ld .ldDisc {
+  --o: 1;
+  background: color-mix(in srgb, var(--ink) 9%, transparent) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  opacity: var(--o);
+}
+.ld .ldDisc > * {
+  visibility: hidden;
+}
+.ld svg.ldDisc:is(.pFace, .face) {
+  border-radius: 50%;
+}
+.ld .ldGone {
+  visibility: hidden;
+}
+/* Rows fade out downwards and lose their colour: colour is information, and it is not there yet. */
+.ld [style*='--i'] {
+  opacity: calc(1 - var(--i) * 0.3);
+}
+.ld [style*='--i'] > * {
+  filter: grayscale(1);
+}
+.ld :is(.mini, .tpCard, .oChip)[style*='--i'] {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.ld [style*='--i'] .tpAsk {
+  padding: 0;
+  border: 0;
+}
+/* Progress stays an empty track; the dashed thread between entries waits for the entries. */
+.ld :is(.aBar i, .fProgress span, .rpBar i) {
+  display: none;
+}
+.ld .day .entry::before,
+.ld .day .entry::after {
+  content: none;
+}
+/* Today's screens, kept only to compare: nothing under the header but a spinner, or nothing at all. */
+.ld .ldCut ~ :not(.ldSpin) {
+  display: none;
+}
+.ld .ldSpin {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 60px auto 0;
+  border: 3px solid color-mix(in srgb, var(--green) 22%, transparent);
+  border-top-color: var(--green);
+  border-radius: 50%;
+}
+.night.ld .ldSpin {
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  border-top-color: var(--ink);
+}
+.ld .primary .ldSpin {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 10px 0 0;
+  border-width: 2.4px;
+  border-color: #ffffff55;
+  border-top-color: #fff;
+  vertical-align: -3px;
+}
+.ld .ldLocked .link {
+  opacity: 0.4;
+}
+/* A saved copy is on screen: a thin line says the fresh one is on its way, and takes no room. */
+.ld .ldSync {
+  flex: none;
+  height: 3px;
+  margin-bottom: -3px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+.ld .ldSync::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: 3px;
+  background: #2f8a66;
+  translate: 80% 0;
+}
+.night.ld .ldSync::before {
+  background: #94e6ba;
+}
+/* After about eight seconds the outline stays and this joins it. */
+.ld .ldNote {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 0 26px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ld .ldNote b {
+  color: var(--ink);
+  font-size: 16px;
+}
+/* One soft pulse, in Preview only: thirty phones pulsing at once in the gallery says nothing more. */
+@media (prefers-reduced-motion: no-preference) {
+  .preview .ld :is(.ldBar, .ldDisc) {
+    animation: ldPulse 1.5s ease-in-out infinite;
+  }
+  .preview .ld .ldSpin {
+    animation: ldTurn 0.8s linear infinite;
+  }
+  .preview .ld .ldSync::before {
+    animation: ldSlide 1.3s ease-in-out infinite;
+  }
+}
+@keyframes ldPulse {
+  50% {
+    opacity: calc(var(--o) * 0.5);
+  }
+}
+@keyframes ldTurn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ldSlide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 265% 0;
+  }
+}

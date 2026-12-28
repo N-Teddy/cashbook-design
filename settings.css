@@ -1,0 +1,235 @@
+/* Settings: the All tools cards and rows, a profile card on top, and a label that says what each group affects. */
+.stRoot .toolCard + .toolCard,
+.stRoot .pNotice + .toolCard,
+.stRoot .toolCard + .pNotice,
+.stRoot .stPreview + .toolCard {
+  margin-top: 14px;
+}
+.stRoot .toolRow {
+  min-height: 60px;
+}
+.stRoot .toolRow .face {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.stRoot div.toolRow {
+  display: flex;
+  align-items: center;
+}
+.stValue {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.stLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 3px 9px;
+}
+.stLabel h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+.stLabel small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The profile's own corner. */
+.stWho {
+  margin-top: 2px;
+  padding: 17px 14px 14px;
+}
+.toolHome.stWho > div:first-child {
+  justify-content: flex-start;
+  gap: 13px;
+  margin: 0 4px 15px;
+}
+.stWho .face {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+.stWho b {
+  display: block;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.toolHome.stWho small {
+  display: block;
+  margin-top: 2px;
+  color: #cfe5d4;
+  font-size: 12px;
+  font-weight: 550;
+}
+.stPair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stPair button {
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 11px;
+  border-radius: 15px;
+  background: #ffffff1c;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  text-align: left;
+}
+.stPair svg {
+  flex: none;
+}
+.stPair .stAlert {
+  background: #ffca62;
+  color: #4a2b05;
+}
+.toolHome.stWho .stAlert small {
+  color: inherit;
+}
+
+/* The way out sits at the very end, below everything that can be changed. */
+.stEnd {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 28px 0 24px;
+}
+.stEnd .choice span {
+  flex: none;
+}
+.stEnd .exit {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.stEnd .choice {
+  width: 100%;
+  height: 54px;
+  justify-content: center;
+  gap: 10px;
+}
+body .phone .stRoot .stEnd > .link {
+  color: var(--debit);
+  font-size: 14px;
+}
+.stEnd > small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Sub-screens. */
+.stRoot .stLead {
+  margin: 0 2px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.stRoot .stHint {
+  display: block;
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+.stRoot p.stHint {
+  margin-top: 18px;
+  text-align: center;
+}
+.stRoot .stHint .link {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+}
+.stRoot .pPhoto .face {
+  width: 94px;
+  height: 94px;
+}
+.stRoot .stFixed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+}
+/* Spelled out this far so the dark theme's own button, link and row colours do not win. */
+body .phone .pRoot.stRoot .pOption:has(.rose) {
+  color: var(--debit);
+}
+body .phone .stRoot .primary.pDanger {
+  background: #a23f2f;
+  color: #fff;
+}
+.stRoot .aFilterChoice {
+  min-height: 58px;
+}
+.stRoot .aFilterChoice span {
+  text-align: left;
+}
+.stRoot .aFilterChoice small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+.stFormats {
+  margin: 9px 0 14px;
+  padding: 3px 14px;
+  border-radius: 22px;
+  background: var(--paper);
+}
+.stRoot .pChips {
+  flex-wrap: wrap;
+  margin: 9px 0 4px;
+}
+/* What the reminder will look like on the lock screen. */
+.stPreview {
+  padding: 22px 16px;
+  border-radius: 22px;
+  background: #e5f1e4;
+}
+body.night .phone .stPreview {
+  background: #29483b;
+}
+.stPreview > div {
+  display: flex;
+  gap: 11px;
+  padding: 12px 13px;
+  border-radius: 17px;
+  background: var(--paper);
+  box-shadow: 0 6px 18px #0d392e1f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.stPreview svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.stPreview small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.stPreview b {
+  display: block;
+  font-size: 14px;
+}
