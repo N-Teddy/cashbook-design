@@ -1,0 +1,242 @@
+/* The exported PDF: an A4 sheet (595 x 842, 1px = 1pt) stands where the phone does. */
+:root {
+  --pfz: var(--scale);
+}
+/* Opened alone, the sheet is shown at the size a PDF reader gives it at 100%. */
+body.view {
+  --pfz: 1.3;
+}
+.card:has(.pdf) .caption,
+.card:has(.pdf) .open,
+.frame:has(.pdf) {
+  width: calc(595px * var(--pfz));
+}
+.frame:has(.pdf) {
+  height: calc(842px * var(--pfz));
+}
+.card:has(.pdf) .open {
+  border-radius: 3px;
+}
+.grid:has(.pdf) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.phone.pdf {
+  width: 595px;
+  height: 842px;
+  border-radius: 3px;
+  background: #fff;
+  transform: scale(var(--pfz));
+  color-scheme: light;
+}
+.phone.pdf > :is(.status, .handle) {
+  display: none;
+}
+/* Paper stays white when the preview is in dark mode. */
+body .phone.pdf > .body.body {
+  height: 100%;
+  padding: 0;
+  background: #fff;
+}
+@media (max-width: 1100px) {
+  .grid:has(.pdf) {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 860px) {
+  :root,
+  body.view {
+    --pfz: calc(var(--scale) * 0.655);
+  }
+}
+
+/* The sheet itself. Only what an HTML page printed by the phone can do. */
+.pf {
+  --pfInk: #14332b;
+  --pfSoft: #5d6b64;
+  --pfRule: #dfe4da;
+  height: 100%;
+  padding: 36px 40px 0;
+  position: relative;
+  color: var(--pfInk);
+  font: 400 9.5px/1.35 Roboto, 'Noto Sans', Arial, sans-serif;
+  letter-spacing: 0;
+}
+.pfJakarta {
+  font-family: Jakarta, sans-serif;
+}
+.pfBrand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pfBrand svg {
+  width: 20px;
+  height: 20px;
+}
+.pfBrand i {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 9px;
+  color: var(--pfSoft);
+}
+.pfTitle {
+  margin-top: 26px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+}
+.pfWhen {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pfLead {
+  margin-top: 2px;
+  color: var(--pfSoft);
+}
+.pfSum {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  margin: 18px 0 20px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f5ee;
+  /* A printer keeps the fills only with this. */
+  print-color-adjust: exact;
+}
+.pfSum div {
+  padding: 11px 16px 12px;
+}
+.pfSum div + div {
+  border-left: 1px solid #d6dfd2;
+}
+.pfSum span {
+  display: block;
+  font-size: 8.5px;
+  color: var(--pfSoft);
+}
+.pfSum b {
+  display: block;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.pfSum div:last-child {
+  background: #174c3c;
+  border-left: 0;
+  color: #fff;
+}
+.pfSum div:last-child span {
+  color: #cfe3d6;
+}
+.pf table,
+.pfOld table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pf th {
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--pfInk);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--pfSoft);
+  text-align: left;
+}
+.pf td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--pfRule);
+  vertical-align: top;
+}
+.pf :is(th, td):first-child {
+  width: 74px;
+  white-space: nowrap;
+}
+.pf td:first-child {
+  color: var(--pfSoft);
+}
+.pf td:nth-child(2) {
+  padding-right: 14px;
+  font-weight: 600;
+}
+.pf td:nth-child(2) span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 400;
+  color: var(--pfSoft);
+}
+.pf :is(th, td):nth-child(3) {
+  width: 92px;
+}
+.pf :is(th, td):last-child {
+  width: 84px;
+  text-align: right;
+  white-space: nowrap;
+}
+.pf td:last-child {
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The sign carries the meaning; the colour only helps, so a black and white print loses nothing. */
+.pfIn td:last-child {
+  color: #17694d;
+}
+.pfOff td:nth-child(n + 2) {
+  color: #838f89;
+  font-weight: 400;
+}
+.pfNote {
+  margin-top: 12px;
+  max-width: 400px;
+  font-size: 8.5px;
+  color: var(--pfSoft);
+}
+.pfFoot {
+  position: absolute;
+  inset: auto 40px 24px;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 7px;
+  border-top: 1px solid var(--pfRule);
+  font-size: 8.5px;
+  color: var(--pfSoft);
+}
+
+/* Today's export, as the app prints it now. */
+.pfOld {
+  padding: 28px;
+  color: #17332b;
+  font: 12px/1.25 Roboto, 'Noto Sans', Arial, sans-serif;
+  letter-spacing: 0;
+}
+.pfOldTitle {
+  font-size: 20px;
+  font-weight: 700;
+}
+.pfOldLead {
+  margin: 4px 0 18px;
+  color: #6b7c75;
+}
+.pfOld :is(th, td) {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e4e0d4;
+  text-align: left;
+  vertical-align: top;
+}
+.pfOld th {
+  font-size: 11px;
+  color: #6b7c75;
+}
+.pfOld :is(.n, td:first-child) {
+  white-space: nowrap;
+}
+.pfOld .n {
+  text-align: right;
+}
